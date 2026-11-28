@@ -43,7 +43,10 @@ export interface StudioContent {
   sheet: {
     eyebrow: string;
     titles: Record<SheetFeature, string>;
+    // The first PRO_BULLETS bullets are Pro features: members who already have
+    // Pro (early Lifetime, old Pro) see them marked as included.
     bullets: string[];
+    included: string;
     monthly: string;
     yearly: string;
     perMonth: (price: string) => string;
@@ -56,7 +59,10 @@ export interface StudioContent {
     error: string;
     legacyNote: string;
   };
+  signOut: string;
 }
+
+export const PRO_BULLETS = 2;
 
 const EN: StudioContent = {
   name: 'Studio',
@@ -78,6 +84,7 @@ const EN: StudioContent = {
   signIn: 'Sign in',
   saveStudio: 'Save your Studio',
   backToSite: 'Back to the site',
+  signOut: 'Sign out',
   homeLabel: 'Back to whounfollowed.co',
   plan: { free: 'Free', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Early Lifetime' },
   comingLater: 'Coming later',
@@ -103,6 +110,7 @@ const EN: StudioContent = {
       goals: 'Track a goal and get check-ins',
       insights: 'See which of your photos work, and why',
     },
+    included: 'In your plan',
     bullets: [
       'Every Radar chart, fix and list unlocked',
       'Compare any two exports and see who left',
@@ -142,6 +150,7 @@ const ES: StudioContent = {
   signIn: 'Iniciar sesión',
   saveStudio: 'Guarda tu Studio',
   backToSite: 'Volver al sitio',
+  signOut: 'Cerrar sesión',
   homeLabel: 'Volver a whounfollowed.co',
   plan: { free: 'Gratis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'De por vida (primeros)' },
   comingLater: 'Próximamente',
@@ -167,6 +176,7 @@ const ES: StudioContent = {
       goals: 'Sigue una meta y recibe seguimientos',
       insights: 'Descubre qué fotos funcionan y por qué',
     },
+    included: 'En tu plan',
     bullets: [
       'Todos los gráficos, arreglos y listas del Radar',
       'Compara dos exportaciones y mira quién se fue',
@@ -206,6 +216,7 @@ const PT: StudioContent = {
   signIn: 'Entrar',
   saveStudio: 'Salve seu Studio',
   backToSite: 'Voltar ao site',
+  signOut: 'Sair',
   homeLabel: 'Voltar para whounfollowed.co',
   plan: { free: 'Grátis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Vitalício (primeiros)' },
   comingLater: 'Em breve',
@@ -231,6 +242,7 @@ const PT: StudioContent = {
       goals: 'Acompanhe uma meta e receba check-ins',
       insights: 'Veja quais fotos funcionam e por quê',
     },
+    included: 'No seu plano',
     bullets: [
       'Todos os gráficos, ajustes e listas do Radar',
       'Compare duas exportações e veja quem saiu',

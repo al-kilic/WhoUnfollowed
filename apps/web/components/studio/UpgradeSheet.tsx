@@ -7,7 +7,8 @@ import { PRO_AI_PRICE_USD, perMonth } from '@/lib/pricing';
 import { getYouContent } from './you/you.content';
 import { startCheckout } from '@/lib/checkoutClient';
 import { useStudio } from './StudioContext';
-import type { SheetFeature } from './studio.content';
+import { useAuth } from '@/components/AuthProvider';
+import { PRO_BULLETS, type SheetFeature } from './studio.content';
 
 type Billing = 'monthly' | 'yearly';
 
@@ -18,7 +19,11 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
   const s = c.sheet;
   // Early Lifetime members pay less for Pro AI (coupons applied at checkout,
   // lib/launchOffers.ts), so the sheet says so.
-  const insider = coach.state?.plan === 'earlyLifetime';
+  // The coach state never loads for them (no Pro AI yet), so the account flag decides.
+  const { isInsider } = useAuth();
+  const insider = tier === 'pro' && (isInsider || coach.state?.plan === 'earlyLifetime');
+  // Radar and compare are already theirs: mark those bullets as included.
+  const hasProAlready = tier === 'pro';
   const [billing, setBilling] = useState<Billing>('yearly');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -49,9 +54,11 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
               {insider && earlyPrices && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{getYouContent(locale).early.sheet(`$${earlyPrices.monthly}`, `$${earlyPrices.yearly}`)}</p>}
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 9 }}>
-              {s.bullets.map((b) => (
+              {s.bullets.map((b, i) => (
                 <li key={b} className="s-row" style={{ alignItems: 'flex-start', fontSize: 13.5 }}>
-                  <Check size={16} style={{ color: 'var(--accent)', marginTop: 1 }} />{b}
+                  <Check size={16} style={{ color: 'var(--accent)', marginTop: 1, flexShrink: 0 }} />
+                  <span className="s-grow">{b}</span>
+                  {hasProAlready && i < PRO_BULLETS && <span className="s-badge" style={{ height: 18, fontSize: 11, flexShrink: 0 }}>{s.included}</span>}
                 </li>
               ))}
             </ul>

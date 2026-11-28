@@ -12,6 +12,7 @@ import { UpgradeProCard } from './UpgradeProCard';
 import { UsageNote } from './coach/UsageNote';
 import { Avatar } from './you/YouAvatar';
 import { SampleGate } from './sample/SampleGate';
+import { SignOutButton } from './you/SignOutButton';
 
 type Nav = { onNavigate?: (() => void) | undefined };
 const SIDE_KEY = 'wu:studio-side';
@@ -61,7 +62,10 @@ function Sidebar({ onNavigate, mini, onToggle }: Nav & { mini?: boolean; onToggl
         {tier === 'anon' && <Link href="/signup" onClick={onNavigate} className="s-btn sec wide">{c.saveStudio}</Link>}
         <div className="s-sideft">
           <Link href="/" className="s-row" style={{ gap: 5 }} title={c.backToSite}><ArrowLeft size={13} /><span className="s-nl">{c.backToSite}</span></Link>
-          <ThemeToggle />
+          <span className="s-sideacts">
+            {tier !== 'anon' && <SignOutButton label={c.signOut} iconOnly />}
+            <ThemeToggle />
+          </span>
         </div>
       </div>
     </aside>

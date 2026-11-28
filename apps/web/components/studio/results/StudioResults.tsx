@@ -49,7 +49,7 @@ function Lists({ d }: { d: RadarData }) {
   useEffect(() => { router.prefetch('/app/history'); }, [router]);
   const [tab, setTab] = useState<Tab>('noBack');
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'date', asc: true });
+  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'date', asc: false });
   const { visited, mark } = useVisited(triageKeyOf(d.snapshot));
   const [filter, setFilter] = useState<Filter>('all');
   const [shown, setShown] = useState(PAGE);
@@ -63,7 +63,8 @@ function Lists({ d }: { d: RadarData }) {
     if (tab === 'noBack' && filter !== 'all') r = r.filter((x) => (filter === 'untriaged' ? !triage.get(x.username) : triage.get(x.username) === filter));
     const dir = sort.asc ? 1 : -1;
     if (sort.key === 'name') return [...r].sort((x, y) => dir * x.username.localeCompare(y.username));
-    return [...r].sort((x, y) => dir * ((x.followedAt ?? Infinity) - (y.followedAt ?? Infinity)));
+    // Newest first by default; rows without a date stay at the end either way.
+    return [...r].sort((x, y) => (x.followedAt == null ? 1 : 0) - (y.followedAt == null ? 1 : 0) || dir * ((x.followedAt ?? 0) - (y.followedAt ?? 0)));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- lists is rebuilt from a and cmp each render
   }, [a, cmp, tab, q, sort, filter, triage]);
 
@@ -116,7 +117,7 @@ function Lists({ d }: { d: RadarData }) {
                   const on = sort.key === k;
                   const Ic = on && !sort.asc ? ArrowUp : ArrowDown;
                   const text = k === 'date' ? (on && !sort.asc ? t.newest : t.oldest) : (on && !sort.asc ? 'Z → A' : 'A → Z');
-                  return <button key={k} type="button" className={on ? 'on' : undefined} aria-pressed={on} title={k === 'date' ? t.date : t.name} onClick={() => { setSort(on ? { key: k, asc: !sort.asc } : { key: k, asc: true }); setShown(PAGE); }}><Ic size={13} />{text}</button>;
+                  return <button key={k} type="button" className={on ? 'on' : undefined} aria-pressed={on} title={k === 'date' ? t.date : t.name} onClick={() => { setSort(on ? { key: k, asc: !sort.asc } : { key: k, asc: k === 'name' }); setShown(PAGE); }}><Ic size={13} />{text}</button>;
                 })}
               </div>
               <button type="button" className="s-btn sec" onClick={csv} disabled={!rows.length} title={t.csvBody}><Download size={14} />{t.csv}</button>
