@@ -113,3 +113,5 @@
 .bl-plist a:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .bl-plist small { display: block; font: 500 11.5px/1.4 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
 .bl-plist b { font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--ink); }
+/* Anchored FAQ answers (#faq-...) clear the sticky header. */
+#faq, .bl-faq > div[id] { scroll-margin-top: 88px; }

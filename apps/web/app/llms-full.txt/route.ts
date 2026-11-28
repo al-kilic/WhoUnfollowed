@@ -18,7 +18,8 @@ export async function GET(): Promise<Response> {
   const latest = (await listBriefDates())[0];
   const brief = latest ? (await getBrief(latest, 'en', false))?.editions.find((e) => e.id === 'general')?.markdown : null;
 
-  const posts = BLOG_POSTS.map((p) => `## ${p.title}\nURL: ${SITE_URL}/blog/${p.slug}\nPublished: ${p.date}\n\n${p.body.trim()}${p.faq?.length ? `\n\n### Frequently asked questions\n\n${qa(p.faq)}` : ''}`).join('\n\n---\n\n');
+  // In-post #anchor links become full URLs here, since this file has no page to scroll.
+  const posts = BLOG_POSTS.map((p) => `## ${p.title}\nURL: ${SITE_URL}/blog/${p.slug}\nPublished: ${p.date}${p.updated ? `\nUpdated: ${p.updated}` : ''}\n\n${p.body.trim().replace(/\]\(#/g, `](${SITE_URL}/blog/${p.slug}#`)}${p.faq?.length ? `\n\n### Frequently asked questions\n\n${qa(p.faq)}` : ''}`).join('\n\n---\n\n');
 
   const body = `# WhoUnfollowed, full text
 

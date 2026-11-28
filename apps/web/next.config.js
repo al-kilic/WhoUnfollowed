@@ -68,13 +68,13 @@ const nextConfig = {
       // Merged posts land on the section of the pillar that answers them.
       { source: '/blog/instagram-unfollow-checker', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram#is-there-an-app-to-see-who-unfollowed-you-on-instagram', permanent: true },
       { source: '/blog/how-to-see-who-unfollowed-you-without-them-knowing', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram#can-you-see-who-unfollowed-you-without-them-knowing', permanent: true },
-      { source: '/blog/how-to-see-who-unfollowed-you-on-instagram-from-your-phone', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram', permanent: true },
+      { source: '/blog/how-to-see-who-unfollowed-you-on-instagram-from-your-phone', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram#faq-can-i-check-who-unfollowed-me-from-my-phone', permanent: true },
       { source: '/blog/how-to-see-who-unfollowed-you-on-instagram-on-a-computer', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram', permanent: true },
       { source: '/blog/who-unfollowed-me-on-instagram-or-threads-quick-answers', destination: '/blog/how-to-see-who-unfollowed-you-on-instagram#quick-answers', permanent: true },
       { source: '/blog/is-there-a-free-app-to-see-who-unfollowed-you-on-instagram', destination: '/blog/best-app-to-see-who-unfollowed-me-on-instagram-without-password#is-there-a-free-app-to-see-who-unfollowed-me', permanent: true },
       { source: '/blog/do-instagram-unfollow-apps-actually-work', destination: '/blog/best-app-to-see-who-unfollowed-me-on-instagram-without-password#do-who-unfollowed-me-apps-actually-work', permanent: true },
       { source: '/blog/instagram-follower-tracker-without-login', destination: '/blog/best-app-to-see-who-unfollowed-me-on-instagram-without-password#what-does-no-login-really-mean', permanent: true },
-      { source: '/blog/can-you-see-who-unfollowed-you-on-threads-for-free', destination: '/blog/how-to-see-who-unfollowed-you-on-threads', permanent: true },
+      { source: '/blog/can-you-see-who-unfollowed-you-on-threads-for-free', destination: '/blog/how-to-see-who-unfollowed-you-on-threads#faq-can-you-see-who-unfollowed-you-on-threads-for-free', permanent: true },
       { source: '/blog/what-is-a-good-follower-to-following-ratio-on-instagram', destination: '/blog/instagram-follow-ratio-what-it-means-how-to-improve-it#what-is-a-good-follower-to-following-ratio', permanent: true },
       // Launch 2026-11-28: the pre-launch waitlist page is gone; its links and
       // any indexed copy go to sign-up (free accounts, same as the waitlist made).

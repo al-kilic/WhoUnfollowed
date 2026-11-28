@@ -10,11 +10,13 @@ import { Icon } from '@/components/landing/atoms';
 import type { CompareDetailUiContent } from './detailContent';
 import type { CompareFaq } from './faq';
 
-export function CompareDetailContent({ c, others, ui, faq }: {
+export function CompareDetailContent({ c, others, ui, faq, updatedLabel }: {
   c: ResolvedComparison;
   others: ResolvedComparison[];
   ui: CompareDetailUiContent;
   faq: CompareFaq[];
+  /** "Updated November 27, 2026", already localized. */
+  updatedLabel: string;
 }) {
   return (
     <div style={{ minHeight: '100vh', background: T.bg, color: T.ink, fontFamily: T.sans }}>
@@ -45,6 +47,9 @@ export function CompareDetailContent({ c, others, ui, faq }: {
             {c.competitorName}
           </h1>
           <p style={{ fontSize: 15, color: T.inkDim, lineHeight: 1.65 }}>{c.excerpt}</p>
+          <p style={{ fontSize: 12, fontFamily: T.mono, color: T.inkDim, margin: '12px 0 0' }}>
+            <time dateTime={c.updated}>{updatedLabel}</time>
+          </p>
         </div>
 
         {/* Comparison table */}

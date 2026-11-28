@@ -1,6 +1,7 @@
 // The sections after a post body: FAQ, CTA, topic cluster, glossary and more
 // posts. Server only. Styles in styles/blog.css.
 import React from 'react';
+import { headingId } from './headingId';
 import Link from 'next/link';
 import { BlogCover } from './BlogArt';
 import { BlogCtaLink } from './BlogCtaLink';
@@ -16,11 +17,12 @@ const Arrow = () => (
 export function BlogFaq({ post }: { post: BlogPost }) {
   if (!post.faq || post.faq.length === 0) return null;
   return (
-    <section className="bl-sec">
+    <section className="bl-sec" id="faq">
       <h2 className="bl-h2">Frequently asked questions</h2>
       <div className="bl-faq">
         {post.faq.map((item, i) => (
-          <div key={i}>
+          // Each answer is linkable (#faq-<question>): redirects from merged posts land on one.
+          <div key={i} id={`faq-${headingId(item.q)}`}>
             <h3>{item.q}</h3>
             <p>{item.a}</p>
           </div>

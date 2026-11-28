@@ -3880,7 +3880,7 @@ And most of that data is not only yours. Your followers never agreed to be uploa
 
 Everything below comes from each company's own help pages as of this writing. Policies change, so check the current version before you rely on any of it.
 
-1. **Your upload can train future models.** OpenAI's [Data Controls FAQ](https://help.openai.com/en/articles/7730893-data-controls-faq) says new conversations are kept out of training only once you turn off "Improve the model for everyone." Perplexity's [data collection page](https://intercom.help/perplexity-ai/en/articles/11564572-data-collection-at-perplexity) says AI Data Retention is on by default for Free, Pro and Max users. On X, a setting under Privacy and safety, Data sharing and personalization, controls whether your [Grok](https://help.x.com/en/using-x/about-grok) interactions are used for training.
+1. **Your upload can train future models.** OpenAI's [Data Controls FAQ](https://help.openai.com/en/articles/7730893-data-controls-faq) says new conversations are kept out of training only once you turn off "Improve the model for everyone." Perplexity's [data collection page](https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity) says AI Data Retention is on by default for Free, Pro and Max users. On X, a setting under Privacy and safety, Data sharing and personalization, controls whether your [Grok](https://help.x.com/en/using-x/about-grok) interactions are used for training.
 2. **A person may read it.** Google's [Gemini privacy notice](https://support.google.com/gemini/answer/13594961) says a subset of chats is reviewed by human reviewers, that reviewed chats are kept for up to three years, and asks you not to enter confidential information you would not want a reviewer to see.
 3. **It stays around.** Microsoft's [Copilot privacy FAQ](https://support.microsoft.com/en-us/topic/privacy-faq-for-microsoft-copilot-27b3a435-8dc9-4b55-9a4b-58eeb9647a7f) says conversation activity is stored for 18 months by default, and that files you share are treated like any other conversation.
 4. **Where it is stored matters.** DeepSeek's [privacy policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html) says it collects, processes and stores personal data in the People's Republic of China.
@@ -3966,6 +3966,8 @@ You want a list of names, not a new copy of your data on someone else's server. 
 | Password-based tracker apps | Yes | Sometimes, until they get blocked | High: flagged logins, locked accounts | Often paid |
 | Browser extensions in your Instagram tab | No, but they act as you | Sometimes | Automated access Meta prohibits | Varies |
 | Your data export, compared over time | No | Yes, every one | None, it is your own data | Free for one export |
+
+The app stores make the risky row look normal. When we read the App Store listings of the 30 most-rated Instagram unfollower apps in November 2026, 12 needed your Instagram account and not one said it reads Instagram's own data export. [Read the study](/research/instagram-unfollower-apps).
 
 Here is what sits behind each row.
 

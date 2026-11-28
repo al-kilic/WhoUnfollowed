@@ -111,7 +111,7 @@ export default async function ComparePage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(comparisonJsonLd) }} />
-      <SitePage><CompareDetailContent c={resolved} others={others} ui={ui} faq={faq} /></SitePage>
+      <SitePage><CompareDetailContent c={resolved} others={others} ui={ui} faq={faq} updatedLabel={ui.updated.replace('{date}', new Date(`${c.updated}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }))} /></SitePage>
     </>
   );
 }

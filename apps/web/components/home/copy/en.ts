@@ -161,7 +161,7 @@ export const EN = {
     blurb: "See who doesn't follow you back on Instagram, Threads and TikTok, read in your own browser.",
     coffee: 'Buy us a coffee', other: 'Other', otherAria: 'Other amount', give: 'Donate this amount', note: 'Optional. Secure checkout by Stripe.', enter: 'Enter an amount first.', opening: 'Opening Stripe checkout...', failed: "Checkout didn't open. Try again in a moment.",
     product: 'Product', productLinks: ['Upload', 'Tools', 'Coach', 'Pricing', 'Open Studio'],
-    learnH: 'Learn', learnLinks: ['How It Works', 'Instagram', 'Threads', 'TikTok', 'Compare', 'Guides', 'Instagram Coach', 'Weekly Updates'],
+    learnH: 'Learn', learnLinks: ['How It Works', 'Instagram', 'Threads', 'TikTok', 'Compare', 'Guides', 'Instagram Coach', 'Weekly Updates', 'Unfollower App Study'],
     trust: 'Trust', trustLinks: ['Privacy', 'Terms', 'Cookies', 'Refunds', 'Accessibility', 'Security'],
     company: 'Company', companyLinks: ['About Us', 'What Is WhoUnfollowed?', "What's New", 'Source Code', 'Contact'],
     copy: '© {y} WhoUnfollowed. AGPL-3.0 web app, MPL-2.0 parser.', notAffiliated: 'Not affiliated with Instagram, Threads, Meta or TikTok.',

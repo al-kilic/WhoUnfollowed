@@ -75,7 +75,8 @@ export async function BriefPage({ locale, date }: { locale: AppLocale; date: str
   const canonical = `${SITE_URL}${getPathname({ href: pathFor(date), locale })}`;
   const when = b.date ? c.weekOf.replace('{date}', formatBriefDate(b.date, locale)) : '';
   const jsonLd = b.date && b.title ? {
-    '@context': 'https://schema.org', '@type': 'Article', headline: b.title, description: c.meta.description,
+    '@context': 'https://schema.org', '@type': 'Article', headline: b.title,
+    description: briefDescription(b.blocks, c.weekOf.replace('{date}', formatBriefDate(b.date, locale))) ?? c.meta.description,
     datePublished: b.date, dateModified: b.date, inLanguage: locale, mainEntityOfPage: canonical,
     author: { '@type': 'Person', name: 'Alan Kilic', url: `${SITE_URL}/author/alan-kilic` },
     publisher: { '@id': `${SITE_URL}/#organization` },

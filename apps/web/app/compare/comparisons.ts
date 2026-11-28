@@ -23,6 +23,8 @@ export interface CompareRow {
 export interface Comparison {
   slug: string;
   competitorName: string;
+  /** Last real content change, YYYY-MM-DD. Shown on the page and used as the sitemap lastmod; bump it when the comparison is re-checked or edited. */
+  updated: string;
   title: L;
   metaTitle: L;
   metaDescription: L;
@@ -38,6 +40,7 @@ export interface Comparison {
 export interface ResolvedComparison {
   slug: string;
   competitorName: string;
+  updated: string;
   title: string;
   metaTitle: string;
   metaDescription: string;
@@ -52,6 +55,7 @@ export function resolveComparison(c: Comparison, locale: AppLocale): ResolvedCom
   return {
     slug: c.slug,
     competitorName: c.competitorName,
+    updated: c.updated,
     title: c.title[locale],
     metaTitle: c.metaTitle[locale],
     metaDescription: c.metaDescription[locale],
@@ -77,6 +81,7 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'whounfollowed-vs-followers-unfollowers',
     competitorName: 'Followers & Unfollowers',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs Followers & Unfollowers',
       es: 'WhoUnfollowed vs Followers & Unfollowers',
@@ -135,6 +140,7 @@ A análise que você recebe é idêntica. A exposição não é.`,
   {
     slug: 'whounfollowed-vs-followmeter',
     competitorName: 'FollowMeter',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs FollowMeter',
       es: 'WhoUnfollowed vs FollowMeter',
@@ -193,6 +199,7 @@ O FollowMeter te dá conveniência. O WhoUnfollowed te dá a mesma informação 
   {
     slug: 'whounfollowed-vs-unfollowers-instagram',
     competitorName: 'Unfollowers for Instagram',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs Unfollowers for Instagram',
       es: 'WhoUnfollowed vs Unfollowers for Instagram',
@@ -245,6 +252,7 @@ O WhoUnfollowed foi criado especificamente porque essa troca é ruim. O Instagra
   {
     slug: 'whounfollowed-vs-followbuddy',
     competitorName: 'FollowBuddy',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs FollowBuddy',
       es: 'WhoUnfollowed vs FollowBuddy',
@@ -308,6 +316,7 @@ Nenhum dos dois apps vai fazer sua conta do Instagram ser banida. Isso é genuin
   {
     slug: 'whounfollowed-vs-reports-plus',
     competitorName: 'Reports+',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs Reports+',
       es: 'WhoUnfollowed vs Reports+',
@@ -366,6 +375,7 @@ A troca é real: o Reports+ é instantâneo e mostra mais dados de interação a
   {
     slug: 'whounfollowed-vs-nfollowers',
     competitorName: 'nFollowers',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs nFollowers',
       es: 'WhoUnfollowed vs nFollowers',
@@ -418,6 +428,7 @@ O WhoUnfollowed nunca mexe na sua conta. Você pede seu export de dados ao Insta
   {
     slug: 'whounfollowed-vs-fans',
     competitorName: 'FANS',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs FANS Unfollow Tracker',
       es: 'WhoUnfollowed vs FANS Unfollow Tracker',
@@ -478,6 +489,7 @@ A outra diferença é o que você pode conferir por conta própria. O FANS tem c
   {
     slug: 'whounfollowed-vs-unfollowify',
     competitorName: 'Unfollowify',
+    updated: '2026-11-27',
     title: {
       en: 'WhoUnfollowed vs Unfollowify',
       es: 'WhoUnfollowed vs Unfollowify',

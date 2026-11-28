@@ -38,9 +38,10 @@ function comparisonsSection(): string {
   return `## Comparisons\n${lines.join('\n')}`;
 }
 
-// Human labels for the paths in LOCALIZED_PATHS, keyed off that same list so
-// this can't list a path that isn't actually translated (or omit one that
-// is) without a build-time mismatch being obvious.
+// Human labels for the public, indexable paths in LOCALIZED_PATHS. Only
+// labelled paths are listed: the rest of that list is sign-in, account and
+// app routes (blocked in robots.txt or redirected), which have no place in
+// a guide for AI crawlers.
 const LOCALIZED_PATH_LABEL: Record<string, string> = {
   '/': 'Home',
   '/pricing': 'Pricing',
@@ -55,11 +56,16 @@ const LOCALIZED_PATH_LABEL: Record<string, string> = {
   '/about': 'About',
   '/contact': 'Contact',
   '/accessibility': 'Accessibility',
+  '/privacy': 'Privacy policy',
+  '/terms': 'Terms of service',
+  '/cookies': 'Cookie policy',
+  '/refund': 'Refund policy',
+  '/changelog': 'Changelog',
 };
 
 function languagesSection(): string {
-  const lines = LOCALIZED_PATHS.map((path) => {
-    const label = LOCALIZED_PATH_LABEL[path] ?? path;
+  const lines = LOCALIZED_PATHS.filter((path) => path in LOCALIZED_PATH_LABEL).map((path) => {
+    const label = LOCALIZED_PATH_LABEL[path];
     const es = path === '/' ? '/es' : `/es${path}`;
     const pt = path === '/' ? '/pt' : `/pt${path}`;
     return `- ${label}: ${SITE_URL}${es} (Spanish), ${SITE_URL}${pt} (Portuguese)`;
@@ -70,7 +76,7 @@ function languagesSection(): string {
 export async function GET(): Promise<Response> {
   const body = `# WhoUnfollowed
 
-> Privacy-first, open-source follower analysis for Instagram and Threads. Upload the data export Meta gives you and see who doesn't follow you back, who unfollowed you, and how your audience changes over time. Everything is processed in your browser. No password, no server, no Instagram or Threads API.
+> Privacy-first, open-source follower analysis for Instagram, Threads and TikTok. Upload the data export the platform gives you and see who doesn't follow you back, who unfollowed you, and how your audience changes over time. Everything is processed in your browser. No password, no server, no Instagram or Threads API.
 
 WhoUnfollowed reads the official "Download Your Information" ZIP that Meta provides for Instagram and Threads under GDPR Article 20. Instagram and Threads exports are analyzed separately, one profile per export. Unlike closed-source unfollower trackers, the entire web app is open source under AGPL-3.0 and the parsing engine specifically is MPL-2.0, so anyone can read the code and verify exactly what happens to their data instead of taking a privacy claim on faith. The free tier runs entirely client-side and needs no account.
 
@@ -111,6 +117,8 @@ ${CLUSTER_ORDER.map(guidesSection).join('\n\n')}
 ${comparisonsSection()}
 
 ## Key facts
+- Instagram, Threads and TikTok have no list of who unfollowed you and send no notification when someone does. Comparing two of your own data exports, taken at different times, is the only complete way to see it.
+- In November 2026 we read the App Store listings of the 30 most-rated Instagram unfollower apps: 12 need access to your Instagram account and none says it reads Instagram's official data export. Study and data: ${SITE_URL}/research/instagram-unfollower-apps.
 - Fully open source: the web app is AGPL-3.0 and the parser is MPL-2.0, both public at https://github.com/al-kilic/WhoUnfollowed. Anyone can audit exactly how data is processed.
 - No Instagram or Threads password is ever required. The tool reads a data export the user already owns.
 - Supports Instagram, Threads and TikTok. Threads exports use the same Accounts Center flow (JSON, All time, Followers and Following); only threads/followers.json, threads/following.json, and threads/recently_unfollowed_profiles.json are read.

@@ -160,7 +160,7 @@ export const ES: HomeCopy = {
     blurb: 'Mira quién no te sigue de vuelta en Instagram, Threads y TikTok, leído en tu propio navegador.',
     coffee: 'Invítanos a un café', other: 'Otra', otherAria: 'Otra cantidad', give: 'Donar esta cantidad', note: 'Opcional. Pago seguro con Stripe.', enter: 'Escribe una cantidad primero.', opening: 'Abriendo el pago de Stripe...', failed: 'El pago no se abrió. Inténtalo de nuevo en un momento.',
     product: 'Producto', productLinks: ['Subir', 'Herramientas', 'Coach', 'Precios', 'Abrir Studio'],
-    learnH: 'Aprende', learnLinks: ['Cómo funciona', 'Instagram', 'Threads', 'TikTok', 'Comparar', 'Guías', 'Coach de Instagram', 'Novedades semanales'],
+    learnH: 'Aprende', learnLinks: ['Cómo funciona', 'Instagram', 'Threads', 'TikTok', 'Comparar', 'Guías', 'Coach de Instagram', 'Novedades semanales', 'Estudio de apps (en inglés)'],
     trust: 'Confianza', trustLinks: ['Privacidad', 'Términos', 'Cookies', 'Reembolsos', 'Accesibilidad', 'Seguridad'],
     company: 'Empresa', companyLinks: ['Quiénes somos', '¿Qué es WhoUnfollowed?', 'Novedades', 'Código fuente', 'Contacto'],
     copy: '© {y} WhoUnfollowed. Web AGPL-3.0, analizador MPL-2.0.', notAffiliated: 'Sin relación con Instagram, Threads, Meta ni TikTok.',

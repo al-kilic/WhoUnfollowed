@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPost, BLOG_POSTS, CLUSTERS } from '../posts';
+import { relatedPosts } from '../relatedPosts';
+import { bodyFaq } from '../bodyFaq';
 import { BlogArticle } from '../BlogArticle';
 import { GLOSSARY_TERMS } from '../glossary';
 
@@ -49,7 +51,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = getPost(slug);
   if (!post) notFound();
 
-  const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const otherPosts = relatedPosts(post, BLOG_POSTS, CLUSTERS[post.cluster].pillarSlug);
   const published = new Date(post.date);
   const publishedISO = Number.isNaN(published.getTime()) ? undefined : published.toISOString();
   const updated = post.updated ? new Date(post.updated) : null;
@@ -104,12 +106,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     : null;
 
   // Structured Q&A that AI answer engines can extract and cite directly.
-  // Mirrors the visible "Frequently asked questions" section in BlogArticle.
-  const faqJsonLd = post.faq && post.faq.length > 0
+  // Mirrors the visible "Frequently asked questions" section in BlogArticle,
+  // or, for posts without one, the bold Q&A paragraphs in the body.
+  const faqItems = post.faq?.length ? post.faq : bodyFaq(post.body);
+  const faqJsonLd = faqItems.length > 0
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: post.faq.map((item) => ({
+        mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: { '@type': 'Answer', text: item.a },
