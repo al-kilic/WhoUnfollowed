@@ -4,6 +4,7 @@ import { COMPARISONS } from './compare/comparisons';
 import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
 import { listBriefDates } from '@/lib/briefs';
+import { shownLastModified } from './sitemapDates';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -53,8 +54,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const languages = Object.fromEntries(
       routing.locales.map((l) => [l, `${SITE_URL}${getPathname({ href: page.path, locale: l })}`]),
     );
+    const lastModified = shownLastModified(page.path);
     return routing.locales.map((locale) => ({
       url: `${SITE_URL}${getPathname({ href: page.path, locale })}`,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: page.changeFrequency,
       priority: page.priority,
       alternates: { languages },
@@ -68,7 +71,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const blogEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => {
-    const parsed = new Date(post.date);
+    // Last real edit when there is one, else the publish date.
+    const parsed = new Date(post.updated ?? post.date);
     return {
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: Number.isNaN(parsed.getTime()) ? undefined : parsed,

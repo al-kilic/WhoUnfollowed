@@ -265,15 +265,30 @@ jobs:
             "
             docker image prune -f
 
-      - name: Ping IndexNow
+      # IndexNow gets only what changed since the last deploy: URLs that are
+      # new, whose lastmod moved, or that left the sitemap (Bing asks for
+      # adds, updates and removals, not the whole site every time). The
+      # previous sitemap is kept in the Actions cache; with no cache the run
+      # only records a baseline.
+      - name: Restore the previous sitemap
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow/sitemap.xml
+          key: indexnow-sitemap-${{ github.run_id }}
+          restore-keys: indexnow-sitemap-
+
+      - name: Ping IndexNow with changed URLs
         run: |
+          set -euo pipefail
           sleep 10
-          urls=$(curl -s https://whounfollowed.co/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<loc>//;s#</loc>##')
-          if [ -z "$urls" ]; then
-            echo "sitemap.xml returned no URLs, skipping IndexNow ping"
-            exit 0
-          fi
-          url_list=$(printf '%s\n' "$urls" | jq -R . | jq -s .)
+          mkdir -p .indexnow
+          curl -sf https://whounfollowed.co/sitemap.xml -o .indexnow/current.xml || { echo "sitemap.xml fetch failed, skipping IndexNow"; exit 0; }
+          url_list=$(node scripts/indexnow/changed-urls.mjs .indexnow/sitemap.xml .indexnow/current.xml)
+          if grep -q '<loc>' .indexnow/current.xml; then mv .indexnow/current.xml .indexnow/sitemap.xml; fi
+          count=$(printf '%s' "$url_list" | jq 'length')
+          echo "IndexNow: $count changed URL(s)"
+          printf '%s' "$url_list" | jq -r '.[]'
+          if [ "$count" -eq 0 ]; then exit 0; fi
           curl -s -X POST https://api.indexnow.org/indexnow \
             -H "Content-Type: application/json" \
             -d "$(jq -n \
@@ -283,3 +298,10 @@ jobs:
               --argjson urlList "$url_list" \
               '{host: $host, key: $key, keyLocation: $keyLocation, urlList: $urlList}')" \
             -o /dev/null -w "IndexNow response: %{http_code}\n"
+
+      - name: Save this sitemap for the next deploy
+        if: always() && hashFiles('.indexnow/sitemap.xml') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow/sitemap.xml
+          key: indexnow-sitemap-${{ github.run_id }}

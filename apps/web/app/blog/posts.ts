@@ -12,6 +12,13 @@ export interface BlogPost {
   metaDescription: string;
   excerpt: string;
   date: string;
+  /**
+   * Date of the last real content change, same format as `date` ("July 2,
+   * 2026"). Set it whenever a published post is meaningfully edited: it feeds
+   * the sitemap lastmod, the Article dateModified and the IndexNow ping on
+   * deploy. Leave it out for posts never changed since publishing.
+   */
+  updated?: string;
   readTime: string;
   tag: string;
   primaryKeyword: string;

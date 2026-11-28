@@ -11,9 +11,9 @@ import { getCookiesContent } from './content';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
-  en: { title: 'Cookie Policy', description: 'How we use cookies and local storage on WhoUnfollowed.' },
-  es: { title: 'Política de Cookies', description: 'Cómo usamos las cookies y el almacenamiento local en WhoUnfollowed.' },
-  pt: { title: 'Política de Cookies', description: 'Como usamos cookies e armazenamento local no WhoUnfollowed.' },
+  en: { title: 'Cookie Policy: No Tracking Cookies', description: 'WhoUnfollowed sets no tracking or advertising cookies. Two functional cookies (sign-in and language), and your snapshots stay in local storage.' },
+  es: { title: 'Política de cookies: sin cookies de rastreo', description: 'WhoUnfollowed no usa cookies de rastreo ni de publicidad. Solo dos cookies funcionales (sesión e idioma), y tus snapshots se quedan en tu navegador.' },
+  pt: { title: 'Política de cookies: sem cookies de rastreamento', description: 'O WhoUnfollowed não usa cookies de rastreamento nem de publicidade. Só dois cookies funcionais (sessão e idioma), e seus snapshots ficam no navegador.' },
 };
 
 interface PageProps {

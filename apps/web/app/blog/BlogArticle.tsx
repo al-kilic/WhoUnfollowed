@@ -27,6 +27,12 @@ export function BlogArticle({ post, otherPosts }: { post: BlogPost; otherPosts: 
             <div className="bl-meta">
               <span className={`bl-tag ${post.tag}`}>{post.tag}</span>
               <span>{post.date}</span>
+              {post.updated && (
+                <>
+                  <span className="dot" aria-hidden="true" />
+                  <span>Updated {post.updated}</span>
+                </>
+              )}
               <span className="dot" aria-hidden="true" />
               <span>{post.readTime} read</span>
             </div>

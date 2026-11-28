@@ -21,14 +21,14 @@ const SEO_META: Record<AppLocale, { title: string; description: string; ogDescri
     home: 'Home', compare: 'Compare',
   },
   es: {
-    title: 'WhoUnfollowed vs Todos los Rastreadores de Seguidores de Instagram',
+    title: 'WhoUnfollowed vs otros rastreadores de seguidores de Instagram',
     description: 'Todos los demás rastreadores de Instagram piden tu contraseña. WhoUnfollowed no. Compara privacidad, riesgo de baneo, funciones y precios entre las principales apps.',
     ogDescription: 'Todos los demás rastreadores de Instagram piden tu contraseña. WhoUnfollowed no. Ve el desglose completo de privacidad, riesgo de baneo, funciones y precios.',
     twitterDescription: 'Todos los demás rastreadores de Instagram piden tu contraseña. WhoUnfollowed no. Ve el desglose completo.',
     home: 'Inicio', compare: 'Comparar',
   },
   pt: {
-    title: 'WhoUnfollowed vs Todos os Rastreadores de Seguidores do Instagram',
+    title: 'WhoUnfollowed vs outros rastreadores de seguidores do Instagram',
     description: 'Todos os outros rastreadores do Instagram pedem sua senha. O WhoUnfollowed não. Compare privacidade, risco de banimento, recursos e preços entre os principais apps.',
     ogDescription: 'Todos os outros rastreadores do Instagram pedem sua senha. O WhoUnfollowed não. Veja o detalhamento completo de privacidade, risco de banimento, recursos e preços.',
     twitterDescription: 'Todos os outros rastreadores do Instagram pedem sua senha. O WhoUnfollowed não. Veja o detalhamento completo.',
@@ -50,7 +50,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 
   return {
-    title: meta.title,
+    // The title already names the brand, so skip the " | WhoUnfollowed" template.
+    title: { absolute: meta.title },
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {

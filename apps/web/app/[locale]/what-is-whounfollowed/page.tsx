@@ -46,7 +46,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 
   return {
-    title: meta.title,
+    // The title already names the brand, so skip the " | WhoUnfollowed" template.
+    title: { absolute: meta.title },
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {

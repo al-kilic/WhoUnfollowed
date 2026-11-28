@@ -20,7 +20,7 @@ import { HM_FONTS } from '@/components/home/fonts';
 import { getPricingFaq } from './faq';
 import { getPricingContent } from './content';
 import { getPricingMore } from './pricingMore.content';
-import { PRO_AI_PRICE_SUMMARY } from '@/lib/pricing';
+import { PRO_AI_PRICE_SUMMARY, PRO_AI_PRICE_SUMMARY_ES, PRO_AI_PRICE_SUMMARY_PT } from '@/lib/pricing';
 import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
 import { isLifetimeMember } from '@/lib/flags';
 
@@ -28,23 +28,23 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string; ogDescription: string; home: string; pricing: string }> = {
   en: {
-    title: 'Pricing',
-    description: `Free to check who doesn't follow you back, no account needed. Pro AI (${PRO_AI_PRICE_SUMMARY}) adds a coach that remembers your account and shows exactly who unfollowed you. Cancel any time.`,
+    title: 'Pricing: Free, Pro AI and Lifetime',
+    description: `Free to see who doesn't follow you back, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY} and adds a coach that remembers your account.`,
     ogDescription: `Free forever, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY}, with a coach that remembers your account. Cancel any time.`,
     home: 'Home',
     pricing: 'Pricing',
   },
   es: {
-    title: 'Precios',
-    description: `Gratis para siempre, sin necesidad de cuenta. Pro AI (${PRO_AI_PRICE_SUMMARY}) suma un coach que recuerda tu cuenta y muestra exactamente quién te dejó de seguir. Cancela cuando quieras.`,
-    ogDescription: `Gratis para siempre, sin necesidad de cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY}, con un coach que recuerda tu cuenta. Cancela cuando quieras.`,
+    title: 'Precios: gratis, Pro AI y Lifetime',
+    description: `Gratis para ver quién no te sigue de vuelta, sin cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES} y suma un coach que recuerda tu cuenta.`,
+    ogDescription: `Gratis para siempre, sin necesidad de cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES}, con un coach que recuerda tu cuenta. Cancela cuando quieras.`,
     home: 'Inicio',
     pricing: 'Precios',
   },
   pt: {
-    title: 'Preços',
-    description: `Grátis para sempre, sem necessidade de conta. O Pro AI (${PRO_AI_PRICE_SUMMARY}) traz um coach que lembra da sua conta e mostra exatamente quem deixou de te seguir. Cancele quando quiser.`,
-    ogDescription: `Grátis para sempre, sem necessidade de conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY}, com um coach que lembra da sua conta. Cancele quando quiser.`,
+    title: 'Preços: grátis, Pro AI e Lifetime',
+    description: `Grátis para ver quem não te segue de volta, sem conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT} e traz um coach que lembra da sua conta.`,
+    ogDescription: `Grátis para sempre, sem necessidade de conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT}, com um coach que lembra da sua conta. Cancele quando quiser.`,
     home: 'Início',
     pricing: 'Preços',
   },

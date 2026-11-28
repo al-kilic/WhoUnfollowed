@@ -10,9 +10,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const AUTHOR_URL = `${SITE_URL}/author/alan-kilic`;
 
 export const metadata: Metadata = {
-  title: 'Alan Kilic, Founder of WhoUnfollowed',
+  title: { absolute: 'Alan Kilic, Founder of WhoUnfollowed' },
   description:
-    'Alan Kilic is the independent developer behind WhoUnfollowed, building privacy-first software under Alcatraz Studio. Read his guides on Instagram followers, unfollowers, and data privacy.',
+    'Alan Kilic is the independent developer behind WhoUnfollowed. Read his guides on Instagram followers, unfollowers and keeping your data private.',
   alternates: { canonical: AUTHOR_URL },
   openGraph: {
     type: 'profile',

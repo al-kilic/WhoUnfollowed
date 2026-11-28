@@ -11,9 +11,9 @@ import { getRefundContent } from './content';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
-  en: { title: 'Refund Policy', description: 'Our refund policy for WhoUnfollowed Pro AI, Refills and Lifetime.' },
-  es: { title: 'Política de Reembolsos', description: 'Nuestra política de reembolsos para WhoUnfollowed Pro AI, Recargas y Lifetime.' },
-  pt: { title: 'Política de Reembolso', description: 'Nossa política de reembolso para o WhoUnfollowed Pro AI, Recargas e Lifetime.' },
+  en: { title: 'Refund and Cancellation Policy', description: 'Refunds for Pro AI, Refills and Lifetime, how to cancel at any time, and your legal right to cancel. Try the free tool before you pay.' },
+  es: { title: 'Política de reembolsos y cancelación', description: 'Reembolsos de Pro AI, Recargas y Lifetime, cómo cancelar cuando quieras y tu derecho legal a cancelar. Prueba la herramienta gratis antes de pagar.' },
+  pt: { title: 'Política de reembolso e cancelamento', description: 'Reembolsos do Pro AI, Recargas e Lifetime, como cancelar quando quiser e seu direito legal de cancelar. Teste a ferramenta grátis antes de pagar.' },
 };
 
 interface PageProps {

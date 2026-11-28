@@ -11,7 +11,7 @@ const s = studyStats();
 const c = studyContent(s);
 
 export const metadata: Metadata = {
-  title: c.meta.title,
+  title: { absolute: c.meta.title },
   description: c.meta.description,
   alternates: { canonical: URL },
   openGraph: { type: 'article', title: c.meta.title, description: c.meta.description, url: URL, publishedTime: STUDY_DATE, images: [{ url: '/og/study/en', width: 1200, height: 630, alt: c.meta.title }] },

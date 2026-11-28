@@ -1,5 +1,5 @@
 import type { AppLocale } from '@/i18n/routing';
-import { PRO_AI_PRICE_SUMMARY } from '@/lib/pricing';
+import { PRO_AI_PRICE_SUMMARY, PRO_AI_PRICE_SUMMARY_ES, PRO_AI_PRICE_SUMMARY_PT } from '@/lib/pricing';
 
 export interface FaqItem { q: string; a: string; }
 
@@ -164,7 +164,7 @@ const ES: WhatIsContent = {
   faqEyebrow: 'Preguntas',
   faqHeadline: 'Respuestas rápidas.',
   faqItems: [
-    { q: '¿Es gratis WhoUnfollowed?', a: `Sí. Ver tu lista completa de no-seguidores, seguidores mutuos y fans es gratis y no necesita cuenta. Una cuenta gratis guarda dos exports y muestra cuántas personas se fueron. Pro AI (${PRO_AI_PRICE_SUMMARY}, cancela cuando quieras) muestra por nombre quién te dejó de seguir, guarda todos tus exports, añade Radar, gráficos de crecimiento y sincronización cifrada en la nube, e incluye un coach que recuerda tu cuenta, escribe posts con tu voz y los revisa antes de publicar.` },
+    { q: '¿Es gratis WhoUnfollowed?', a: `Sí. Ver tu lista completa de no-seguidores, seguidores mutuos y fans es gratis y no necesita cuenta. Una cuenta gratis guarda dos exports y muestra cuántas personas se fueron. Pro AI (${PRO_AI_PRICE_SUMMARY_ES}, cancela cuando quieras) muestra por nombre quién te dejó de seguir, guarda todos tus exports, añade Radar, gráficos de crecimiento y sincronización cifrada en la nube, e incluye un coach que recuerda tu cuenta, escribe posts con tu voz y los revisa antes de publicar.` },
     { q: '¿WhoUnfollowed necesita mi contraseña de Instagram o Threads?', a: 'No. WhoUnfollowed no tiene inicio de sesión de Instagram ni de Threads. Subes un archivo ZIP que Meta te envía directamente por correo. Tu contraseña nunca está involucrada.' },
     { q: '¿Instagram o Threads banearán mi cuenta por usar WhoUnfollowed?', a: 'No. WhoUnfollowed usa el export oficial de datos de Meta bajo el RGPD. No estás usando una API de terceros, ni raspando ninguna de las dos apps, ni violando ningún Término de Servicio.' },
     { q: '¿Cuánto tiempo toma obtener resultados?', a: 'Unos 15 minutos de principio a fin. 30 segundos para solicitar tu export, unos minutos para que Meta lo envíe por correo, y 2 segundos para que WhoUnfollowed lo procese.' },
@@ -235,7 +235,7 @@ const PT: WhatIsContent = {
   faqEyebrow: 'Perguntas',
   faqHeadline: 'Respostas rápidas.',
   faqItems: [
-    { q: 'O WhoUnfollowed é grátis?', a: `Sim. Ver sua lista completa de não-seguidores, seguidores mútuos e fãs é grátis e não precisa de conta. Uma conta grátis guarda dois exports e mostra quantas pessoas saíram. O Pro AI (${PRO_AI_PRICE_SUMMARY}, cancele quando quiser) mostra pelo nome quem deixou de te seguir, guarda todos os exports, adiciona Radar, gráficos de crescimento e sincronização criptografada na nuvem, e inclui um coach que lembra da sua conta, escreve posts com a sua voz e revisa antes de você publicar.` },
+    { q: 'O WhoUnfollowed é grátis?', a: `Sim. Ver sua lista completa de não-seguidores, seguidores mútuos e fãs é grátis e não precisa de conta. Uma conta grátis guarda dois exports e mostra quantas pessoas saíram. O Pro AI (${PRO_AI_PRICE_SUMMARY_PT}, cancele quando quiser) mostra pelo nome quem deixou de te seguir, guarda todos os exports, adiciona Radar, gráficos de crescimento e sincronização criptografada na nuvem, e inclui um coach que lembra da sua conta, escreve posts com a sua voz e revisa antes de você publicar.` },
     { q: 'O WhoUnfollowed precisa da minha senha do Instagram ou do Threads?', a: 'Não. O WhoUnfollowed não tem login do Instagram nem do Threads. Você envia um arquivo ZIP que a Meta te manda diretamente por email. Sua senha nunca está envolvida.' },
     { q: 'O Instagram ou o Threads vão banir minha conta por usar o WhoUnfollowed?', a: 'Não. O WhoUnfollowed usa o export oficial de dados da Meta sob o RGPD. Você não está usando uma API de terceiros, nem fazendo scraping de nenhum dos dois apps, nem violando nenhum Termo de Serviço.' },
     { q: 'Quanto tempo leva para ter os resultados?', a: 'Cerca de 15 minutos do início ao fim. 30 segundos para solicitar seu export, alguns minutos para a Meta enviar por email, e 2 segundos para o WhoUnfollowed processar.' },

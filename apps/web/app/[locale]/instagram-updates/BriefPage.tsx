@@ -30,18 +30,39 @@ async function load(locale: AppLocale, date: string | null) {
   return { dates, date: d, blocks: title ? blocks.slice(1) : blocks, title, niches };
 }
 
+// A description for one dated brief, built from its own news: the bold lead
+// of each item in the first list ("**You can now edit a Story.** ..."), so
+// each week's page has its own description instead of the archive page's.
+function briefDescription(blocks: Block[], lead: string): string | null {
+  const list = blocks.find((b): b is Extract<Block, { kind: 'ul' | 'ol' }> => b.kind === 'ul' || b.kind === 'ol');
+  const heads = (list?.items ?? [])
+    .map((item) => /^\*\*(.+?)\*\*/.exec(item)?.[1]?.trim())
+    .filter((h): h is string => Boolean(h))
+    .map((h) => (/[.!?]$/.test(h) ? h : `${h}.`));
+  if (!heads.length) return null;
+  let out = `${lead}:`;
+  for (const h of heads) {
+    if (out.length + h.length + 1 > 160 && out.endsWith('.')) break;
+    out += ` ${h}`;
+  }
+  return out;
+}
+
 export async function briefMetadata(locale: AppLocale, date: string | null): Promise<Metadata> {
   const c = getUpdatesPageContent(locale);
-  const { title } = date ? await load(locale, date) : { title: null };
-  const pageTitle = date && title ? `${title} (${formatBriefDate(date, locale)})` : c.meta.title;
+  const b = date ? await load(locale, date) : null;
+  const dated = Boolean(date && b?.title);
+  // A dated brief's headline is unique on its own; the date stays on the page.
+  const pageTitle = dated && b?.title ? b.title : c.meta.title;
+  const description = (dated && b?.date && briefDescription(b.blocks, c.weekOf.replace('{date}', formatBriefDate(b.date, locale)))) || c.meta.description;
   const canonical = getPathname({ href: pathFor(date), locale });
   const languages = Object.fromEntries(routing.locales.map((l) => [l, getPathname({ href: pathFor(date), locale: l })]));
   return {
-    title: pageTitle,
-    description: c.meta.description,
+    title: dated ? { absolute: pageTitle } : pageTitle,
+    description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en }, types: { 'application/rss+xml': `${SITE_URL}/feeds/instagram-updates.xml` } },
-    openGraph: { type: 'article', title: pageTitle, description: c.meta.description, url: `${SITE_URL}${canonical}`, locale: OG_LOCALE[locale], alternateLocale: ogAlternateLocales(locale), images: [{ url: `/og/updates/${locale}`, width: 1200, height: 630, alt: c.meta.title }] },
-    twitter: { title: pageTitle, description: c.meta.description, images: [`/og/updates/${locale}`] },
+    openGraph: { type: 'article', title: pageTitle, description, url: `${SITE_URL}${canonical}`, locale: OG_LOCALE[locale], alternateLocale: ogAlternateLocales(locale), images: [{ url: `/og/updates/${locale}`, width: 1200, height: 630, alt: c.meta.title }] },
+    twitter: { title: pageTitle, description, images: [`/og/updates/${locale}`] },
   };
 }
 

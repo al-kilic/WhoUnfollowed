@@ -6,7 +6,7 @@ export function studyContent(s: StudyStats) {
   return {
     meta: {
       title: 'Do Instagram Unfollower Apps Need Your Login? We Checked the Top 30',
-      description: `We read the App Store listings of the ${s.n} most-rated Instagram unfollower apps. ${s.needsAccount} need your account, ${s.unstated} don't say how they get your data, and none reads Instagram's own export.`,
+      description: `We read the App Store pages of the ${s.n} most-rated Instagram unfollower apps. ${s.needsAccount} need your account and none reads Instagram's own export.`,
     },
     eyebrow: 'Research · November 2026',
     h1: 'Do Instagram unfollower apps need your login?',

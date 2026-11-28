@@ -52,6 +52,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
   const published = new Date(post.date);
   const publishedISO = Number.isNaN(published.getTime()) ? undefined : published.toISOString();
+  const updated = post.updated ? new Date(post.updated) : null;
+  const modifiedISO = updated && !Number.isNaN(updated.getTime()) ? updated.toISOString() : publishedISO;
   const ogImage = post.image ? `${SITE_URL}${post.image}` : `${SITE_URL}/opengraph-image`;
   // Approximate word count from the raw body for richer Article metadata.
   const wordCount = post.body.split(/\s+/).filter(Boolean).length;
@@ -62,7 +64,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     headline: post.title,
     description: post.metaDescription,
     datePublished: publishedISO,
-    dateModified: publishedISO,
+    dateModified: modifiedISO,
     wordCount,
     author: { '@type': 'Person', '@id': `${SITE_URL}/author/alan-kilic#person`, name: 'Alan Kilic', url: `${SITE_URL}/author/alan-kilic` },
     publisher: {

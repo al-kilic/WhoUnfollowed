@@ -12,15 +12,15 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
   en: {
-    title: 'Accessibility',
+    title: 'Accessibility Statement',
     description: 'Our commitment to making WhoUnfollowed usable for everyone, including people using screen readers, keyboards, or other assistive technology.',
   },
   es: {
-    title: 'Accesibilidad',
+    title: 'Declaración de accesibilidad',
     description: 'Nuestro compromiso de hacer WhoUnfollowed usable para todos, incluyendo personas que usan lectores de pantalla, teclado u otra tecnología de asistencia.',
   },
   pt: {
-    title: 'Acessibilidade',
+    title: 'Declaração de acessibilidade',
     description: 'Nosso compromisso de tornar o WhoUnfollowed utilizável para todos, incluindo pessoas que usam leitores de tela, teclado ou outra tecnologia assistiva.',
   },
 };

@@ -16,9 +16,9 @@ import { CHANGELOG_ENTRIES } from './entries';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
-  en: { title: 'Changelog', description: 'What\'s new in WhoUnfollowed. Updates, fixes, and improvements.' },
-  es: { title: 'Registro de cambios', description: 'Novedades de WhoUnfollowed. Actualizaciones, correcciones y mejoras.' },
-  pt: { title: 'Changelog', description: 'Novidades do WhoUnfollowed. Atualizações, correções e melhorias.' },
+  en: { title: 'Changelog: What\'s New in WhoUnfollowed', description: 'Every update to WhoUnfollowed, newest first: new features, improvements and fixes to the Instagram, Threads and TikTok follower tools.' },
+  es: { title: 'Registro de cambios de WhoUnfollowed', description: 'Cada actualización de WhoUnfollowed, de la más reciente a la más antigua: funciones nuevas, mejoras y correcciones. Las entradas están en inglés.' },
+  pt: { title: 'Changelog do WhoUnfollowed', description: 'Cada atualização do WhoUnfollowed, da mais recente para a mais antiga: recursos novos, melhorias e correções. As entradas estão em inglês.' },
 };
 
 const tagStyles: Record<string, { color: string; bg: string }> = {
@@ -42,7 +42,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 
   return {
-    title: meta.title,
+    // The title already names the brand, so skip the " | WhoUnfollowed" template.
+    title: { absolute: meta.title },
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {

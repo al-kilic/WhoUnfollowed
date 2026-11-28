@@ -12,9 +12,9 @@ import { getTermsContent } from './content';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
-  en: { title: 'Terms of Service', description: 'The terms and conditions for using WhoUnfollowed.' },
-  es: { title: 'Términos de Servicio', description: 'Los términos y condiciones para usar WhoUnfollowed.' },
-  pt: { title: 'Termos de Serviço', description: 'Os termos e condições para usar o WhoUnfollowed.' },
+  en: { title: 'Terms of Service', description: 'The terms for using WhoUnfollowed: what the free tool and Pro AI include, your responsibilities, payments, and limits of liability.' },
+  es: { title: 'Términos de Servicio', description: 'Los términos para usar WhoUnfollowed: qué incluyen la herramienta gratis y Pro AI, tus responsabilidades, los pagos y los límites de responsabilidad.' },
+  pt: { title: 'Termos de Serviço', description: 'Os termos para usar o WhoUnfollowed: o que a ferramenta grátis e o Pro AI incluem, suas responsabilidades, pagamentos e limites de responsabilidade.' },
 };
 
 interface PageProps {

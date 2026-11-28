@@ -130,6 +130,9 @@ export function proAiPricesAt(now: Date = new Date()): Record<ProAiInterval, num
 // "$9.99 a month or $69 a year": for metadata, structured data and llms.txt.
 export const PRO_AI_PRICE_USD = proAiPricesAt();
 export const PRO_AI_PRICE_SUMMARY = `$${PRO_AI_PRICE_USD.monthly} a month or $${PRO_AI_PRICE_USD.yearly} a year`;
+// The same phrase for Spanish and Portuguese copy.
+export const PRO_AI_PRICE_SUMMARY_ES = `$${PRO_AI_PRICE_USD.monthly} al mes o $${PRO_AI_PRICE_USD.yearly} al año`;
+export const PRO_AI_PRICE_SUMMARY_PT = `$${PRO_AI_PRICE_USD.monthly} por mês ou $${PRO_AI_PRICE_USD.yearly} por ano`;
 
 // ─── Early Lifetime offers (founder, 2026-11-29) ─────────────────────────────
 // For Lifetime bought before Pro AI existed (lib/launchOffers.ts decides who):

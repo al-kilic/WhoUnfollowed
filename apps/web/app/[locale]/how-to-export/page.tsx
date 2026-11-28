@@ -14,15 +14,15 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string }> = {
   en: {
-    title: 'How to Export Instagram Followers & Following Data - Step-by-Step Guide (2026)',
+    title: 'Export Instagram Followers and Following: 2026 Guide',
     description: 'Step-by-step guide to downloading your Instagram or Threads followers and following list as a ZIP. Takes under 5 minutes. No third-party app, no password needed.',
   },
   es: {
-    title: 'Cómo Exportar tus Seguidores y Seguidos de Instagram: Guía Paso a Paso (2026)',
+    title: 'Cómo exportar tus seguidores de Instagram: guía 2026',
     description: 'Guía paso a paso para descargar tu lista de seguidores y seguidos de Instagram o Threads como un ZIP. Toma menos de 5 minutos. Sin apps de terceros, sin contraseña.',
   },
   pt: {
-    title: 'Como Exportar Seguidores e Seguindo do Instagram: Guia Passo a Passo (2026)',
+    title: 'Como exportar seus seguidores do Instagram: guia 2026',
     description: 'Guia passo a passo para baixar sua lista de seguidores e seguindo do Instagram ou do Threads como um ZIP. Leva menos de 5 minutos. Sem app de terceiros, sem senha.',
   },
 };

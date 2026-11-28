@@ -14,19 +14,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const SEO_META: Record<AppLocale, { title: string; description: string; ogDescription: string; twitterDescription: string }> = {
   en: {
     title: 'About WhoUnfollowed and Alan Kilic',
-    description: 'WhoUnfollowed is an independent, open-source product built by Alan Kilic under Alcatraz Studio. No VC funding, no team of twenty, no app that asks for your Instagram password.',
+    description: 'WhoUnfollowed is an independent, open-source product built by Alan Kilic under Alcatraz Studio. No VC money, and no app that asks for your password.',
     ogDescription: 'An independent product built by Alan Kilic under Alcatraz Studio. Every app ships open-source (AGPL-3.0), asks for the least access it needs, and never wants your password.',
     twitterDescription: 'The independent, privacy-first story behind WhoUnfollowed.',
   },
   es: {
     title: 'Acerca de WhoUnfollowed y Alan Kilic',
-    description: 'WhoUnfollowed es un producto independiente y de código abierto construido por Alan Kilic bajo Alcatraz Studio. Sin financiación de inversores, sin equipo de veinte personas, sin una app que pida tu contraseña de Instagram.',
+    description: 'WhoUnfollowed es un producto independiente y de código abierto de Alan Kilic, bajo Alcatraz Studio. Sin inversores y sin pedir tu contraseña.',
     ogDescription: 'Un producto independiente construido por Alan Kilic bajo Alcatraz Studio. Cada app se lanza de código abierto (AGPL-3.0), pide el mínimo acceso que necesita y nunca quiere tu contraseña.',
     twitterDescription: 'La historia independiente y de privacidad ante todo detrás de WhoUnfollowed.',
   },
   pt: {
     title: 'Sobre o WhoUnfollowed e Alan Kilic',
-    description: 'O WhoUnfollowed é um produto independente e de código aberto construído por Alan Kilic sob a Alcatraz Studio. Sem investimento de capital de risco, sem equipe de vinte pessoas, sem um app que pede sua senha do Instagram.',
+    description: 'O WhoUnfollowed é um produto independente e de código aberto de Alan Kilic, sob a Alcatraz Studio. Sem investidores e sem pedir sua senha.',
     ogDescription: 'Um produto independente construído por Alan Kilic sob a Alcatraz Studio. Cada app é lançado de código aberto (AGPL-3.0), pede o mínimo de acesso necessário e nunca quer sua senha.',
     twitterDescription: 'A história independente e com privacidade em primeiro lugar por trás do WhoUnfollowed.',
   },
@@ -46,7 +46,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   );
 
   return {
-    title: meta.title,
+    // The title already names the brand, so skip the " | WhoUnfollowed" template.
+    title: { absolute: meta.title },
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {
