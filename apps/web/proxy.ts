@@ -4,64 +4,12 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
 import { BETA_COOKIE, ROBOTS_DISALLOW_ALL, STAGING_MARK_COOKIE, betaCode, isBetaOpenPath, isValidBetaCookie, safeNext } from './lib/betaGate';
 
-// Lucia v3's default session cookie name. We hardcode it here on purpose:
-// importing `@/lib/auth/lucia` would pull the Drizzle/postgres adapter into
-// the proxy, which runs on every matched request and must stay DB-free.
-// (Keep in sync with lib/auth/lucia.ts if a custom `sessionCookie.name` is set.)
-const SESSION_COOKIE = 'auth_session';
-
-// Routes that require a valid session (any subscription status)
-// /account and /settings only redirect to Studio > You, which handles signed-out
-// visitors itself, so they need no session here.
-const AUTH_REQUIRED = ['/coach'];
-
-// Routes that require an account (subscription status checked server-side).
-// /dashboard is deliberately not here: it's the free/no-account entry point
-// too, showing a blurred, locked preview for anyone without Pro (including
-// logged-out visitors with a local snapshot). Its own page code already
-// handles user === null and defaults isPro to false.
-const ACTIVE_SUB_REQUIRED = ['/history'];
-
-// /account, /settings, and /history are migrated under app/[locale], so a
-// gated request can arrive locale-prefixed (e.g. /es/account) — strip that
-// prefix before matching against the lists above, or non-English visitors
-// would skip the gate entirely.
-const NON_DEFAULT_LOCALES = routing.locales.filter((l) => l !== routing.defaultLocale);
-const LOCALE_PREFIX_RE = new RegExp(`^/(${NON_DEFAULT_LOCALES.join('|')})(?=/|$)`);
-
-function withoutLocalePrefix(path: string): string {
-  return path.replace(LOCALE_PREFIX_RE, '') || '/';
-}
-
 const intlMiddleware = createIntlMiddleware(routing);
 
+// No route needs a session here any more. The ones that did (/coach and
+// /history) only redirect into Studio now, which handles signed-out visitors
+// itself; /account and /settings do the same. Real checks run server-side.
 function legacyMiddleware(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  const unprefixedPath = withoutLocalePrefix(path);
-
-  const needsGate =
-    AUTH_REQUIRED.some((p) => unprefixedPath.startsWith(p)) ||
-    ACTIVE_SUB_REQUIRED.some((p) => unprefixedPath.startsWith(p));
-
-  if (needsGate) {
-    // Edge-safe gate: only check that a session cookie is present. Full
-    // session validation (and subscription status) runs server-side in the
-    // page/route, which executes on the Node runtime and can reach the
-    // database. Protected server data (e.g. /api/sync) independently calls
-    // validateRequest().
-    const sessionId = request.cookies.get(SESSION_COOKIE)?.value;
-    // Local-only Pro preview (see lib/auth/devProPreview.ts), inlined to keep
-    // the middleware bundle free of server-only imports.
-    const devProPreview = process.env.NODE_ENV === 'development' && process.env.DEV_PRO_PREVIEW === '1';
-    if (!sessionId && !devProPreview) {
-      const localeMatch = path.match(LOCALE_PREFIX_RE);
-      const loginPath = localeMatch ? `/${localeMatch[1]}/login` : '/login';
-      return NextResponse.redirect(new URL(loginPath, request.url));
-    }
-    // Falls through to intlMiddleware below: these routes are migrated under
-    // app/[locale], so the request still needs locale negotiation/rewriting.
-  }
-
   return intlMiddleware(request);
 }
 
@@ -109,7 +57,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Auth-gated routes.
+    // Old routes that now redirect into Studio (still need locale negotiation).
     '/history/:path*',
     '/account/:path*',
     '/settings/:path*',

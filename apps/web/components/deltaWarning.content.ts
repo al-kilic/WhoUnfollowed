@@ -47,14 +47,14 @@ export interface DeltaWarningContent {
 }
 
 export const DELTA_WARNING_EN: DeltaWarningContent = {
-  topLabel: 'EXPORT WARNING',
+  topLabel: 'Export warning',
   headingPrefix: 'This looks like an',
   headingHighlight: 'incremental export',
   tip: ['An ', 'incremental export', ' is what Meta sends on a schedule. It only contains activity since your last export, not your full account history. To get complete data, manually request a new export and select '],
   allTime: 'All time',
   tipAfter: ' as the date range.',
   body: ['Scheduled exports from Instagram and Threads only include ', 'new activity since your last export', ', not your complete followers and following lists. Uploading this will produce incorrect results.'],
-  whyLabel: 'WHY WE THINK THIS',
+  whyLabel: 'Why we think this',
   reasons: {
     smallCountsOne: 'Only {followers} follower and {following} following detected. Full exports typically have hundreds or thousands.',
     smallCounts: 'Only {followers} followers and {following} following detected. Full exports typically have hundreds or thousands.',
@@ -62,7 +62,7 @@ export const DELTA_WARNING_EN: DeltaWarningContent = {
     massiveDrop: 'Follower count dropped over 80% compared to your previous snapshot.',
     limitedDateRange: 'None of your {followers} followers in this file followed you more than a year before the export. Unless your account is that new, the date range was shorter than All time.',
   },
-  whatLabel: 'WHAT TO DO',
+  whatLabel: 'What to do',
   step1: ['Go to the Instagram or Threads ', 'Accounts Center', ', then ', 'Your information and permissions', ', then ', 'Download your information'],
   step2: 'Request a new export and set the date range to',
   step3: 'Wait for the email from Meta, then upload the new ZIP here',
@@ -84,14 +84,14 @@ export const DELTA_WARNING_EN: DeltaWarningContent = {
 };
 
 export const DELTA_WARNING_ES: DeltaWarningContent = {
-  topLabel: 'AVISO SOBRE EL EXPORT',
+  topLabel: 'Aviso sobre el export',
   headingPrefix: 'Esto parece un',
   headingHighlight: 'export incremental',
   tip: ['Un ', 'export incremental', ' es lo que Meta envía de forma programada. Solo incluye la actividad desde tu último export, no el historial completo de tu cuenta. Para tener los datos completos, solicita un export nuevo a mano y elige '],
   allTime: 'Todo el tiempo',
   tipAfter: ' como rango de fechas.',
   body: ['Los exports programados de Instagram y Threads solo incluyen ', 'la actividad nueva desde tu último export', ', no tus listas completas de seguidores y seguidos. Si subes este, los resultados serán incorrectos.'],
-  whyLabel: 'POR QUÉ LO CREEMOS',
+  whyLabel: 'Por qué lo creemos',
   reasons: {
     smallCountsOne: 'Solo se detectaron {followers} seguidor y {following} seguidos. Los exports completos suelen tener cientos o miles.',
     smallCounts: 'Solo se detectaron {followers} seguidores y {following} seguidos. Los exports completos suelen tener cientos o miles.',
@@ -99,7 +99,7 @@ export const DELTA_WARNING_ES: DeltaWarningContent = {
     massiveDrop: 'El número de seguidores bajó más de un 80% respecto a tu snapshot anterior.',
     limitedDateRange: 'Ninguno de tus {followers} seguidores en este archivo te sigue desde hace más de un año antes del export. Salvo que tu cuenta sea así de nueva, el rango de fechas fue más corto que Todo el tiempo.',
   },
-  whatLabel: 'QUÉ HACER',
+  whatLabel: 'Qué hacer',
   step1: ['Ve al ', 'Centro de cuentas', ' de Instagram o Threads, luego a ', 'Tu información y permisos', ' y después a ', 'Descargar tu información'],
   step2: 'Solicita un export nuevo y pon el rango de fechas en',
   step3: 'Espera el correo de Meta y luego sube aquí el ZIP nuevo',
@@ -121,14 +121,14 @@ export const DELTA_WARNING_ES: DeltaWarningContent = {
 };
 
 export const DELTA_WARNING_PT: DeltaWarningContent = {
-  topLabel: 'AVISO SOBRE O EXPORT',
+  topLabel: 'Aviso sobre o export',
   headingPrefix: 'Isto parece um',
   headingHighlight: 'export incremental',
   tip: ['Um ', 'export incremental', ' é o que a Meta envia de forma programada. Ele só inclui a atividade desde o seu último export, não o histórico completo da sua conta. Para ter os dados completos, solicite um novo export manualmente e escolha '],
   allTime: 'Todo o período',
   tipAfter: ' como período.',
   body: ['Os exports programados do Instagram e do Threads só incluem ', 'a atividade nova desde o seu último export', ', não suas listas completas de seguidores e seguindo. Enviar este vai gerar resultados incorretos.'],
-  whyLabel: 'POR QUE ACHAMOS ISSO',
+  whyLabel: 'Por que achamos isso',
   reasons: {
     smallCountsOne: 'Só {followers} seguidor e {following} seguindo foram detectados. Exports completos costumam ter centenas ou milhares.',
     smallCounts: 'Só {followers} seguidores e {following} seguindo foram detectados. Exports completos costumam ter centenas ou milhares.',
@@ -136,7 +136,7 @@ export const DELTA_WARNING_PT: DeltaWarningContent = {
     massiveDrop: 'O número de seguidores caiu mais de 80% em relação ao seu snapshot anterior.',
     limitedDateRange: 'Nenhum dos seus {followers} seguidores neste arquivo segue você há mais de um ano antes do export. A não ser que sua conta seja nova assim, o período escolhido foi menor que Todo o período.',
   },
-  whatLabel: 'O QUE FAZER',
+  whatLabel: 'O que fazer',
   step1: ['Vá na ', 'Central de contas', ' do Instagram ou do Threads, depois em ', 'Suas informações e permissões', ' e então em ', 'Baixar suas informações'],
   step2: 'Solicite um novo export e defina o período como',
   step3: 'Espere o email da Meta e depois envie o novo ZIP aqui',

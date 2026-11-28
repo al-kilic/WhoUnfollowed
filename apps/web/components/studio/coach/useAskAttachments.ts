@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { AI_CHAT_LIMITS, type AiChatAttachments, type AiInsights } from '@ig-tracker/core';
-import { prepareCover } from '@/app/[locale]/coach/coverImage';
+import { prepareCover } from '@/components/studio/coach/core/coverImage';
 import { useSnapshotList, type SnapshotRecord } from '@/hooks/useSnapshots';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { getSampleRecords } from '@/lib/sample/sampleSnapshot';

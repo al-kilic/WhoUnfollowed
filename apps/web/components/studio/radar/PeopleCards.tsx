@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, User } from 'lucide-react';
-import { getDashboardContent } from '@/app/[locale]/dashboard/content';
+import { getDashboardContent } from '@/components/studio/radar/empty/content';
 import { Link } from '@/i18n/navigation';
 import { useStudio } from '../StudioContext';
 import type { RadarData } from './RadarGate';

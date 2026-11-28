@@ -32,9 +32,7 @@ describe('middleware with the staging gate off (production)', () => {
     for (const p of LEGACY) {
       expect(matchesLegacy(p), p).toBe(true);
       const res = await middleware(req(p));
-      // /history needs a session: unchanged auth redirect; others reach intl.
-      if (p.startsWith('/history')) expect(res.headers.get('location')).toContain('/login');
-      else expect(res.headers.get('x-test-intl'), p).toBe('1');
+      expect(res.headers.get('x-test-intl'), p).toBe('1');
     }
   });
 
@@ -49,9 +47,12 @@ describe('middleware with the staging gate off (production)', () => {
     }
   });
 
-  it('keeps the existing auth gate (no session on /coach goes to login)', async () => {
-    const res = await middleware(req('/es/coach'));
-    expect(res.headers.get('location')).toBe('https://staging.example.test/es/login');
+  it('no longer sends the old /coach and /history to login: their pages redirect into Studio', async () => {
+    for (const p of ['/es/coach', '/history']) {
+      const res = await middleware(req(p));
+      expect(res.headers.get('location'), p).toBeNull();
+      expect(res.headers.get('x-test-intl'), p).toBe('1');
+    }
   });
 });
 

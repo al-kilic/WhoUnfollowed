@@ -4,7 +4,7 @@ import type { AiCheck } from '@ig-tracker/core';
 import type { Format as AiPostFormat } from './formats';
 import { CircleAlert, CircleCheck, CircleX } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useStudio } from '../StudioContext';
 import { Ring } from '../Ring';
 import { getCreateContent } from './create.content';

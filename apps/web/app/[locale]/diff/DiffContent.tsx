@@ -154,7 +154,7 @@ function DiffPageInner({ locale, inStudio }: { locale: AppLocale; inStudio: bool
     return (
       <div style={{ minHeight: '100vh', background: T.bg, color: T.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
         <p style={{ color: T.terra, fontFamily: T.mono, fontSize: 14 }}>{error}</p>
-        <Link href={inStudio ? '/app/history' : '/history'} style={{ color: T.tealLight, fontSize: 13, fontFamily: T.sans }}>{c.backToHistory}</Link>
+        <Link href="/app/history" style={{ color: T.tealLight, fontSize: 13, fontFamily: T.sans }}>{c.backToHistory}</Link>
       </div>
     );
   }
@@ -185,7 +185,7 @@ function DiffPageInner({ locale, inStudio }: { locale: AppLocale; inStudio: bool
           <span style={{ fontFamily: T.serif, fontSize: 17, color: T.ink }}>WhoUnfollowed</span>
         </Link>
         <div className="flex items-center gap-3 sm:gap-6" style={{ fontSize: 13 }}>
-          <Link href="/history" style={{ color: T.inkDim, textDecoration: 'none' }}>{c.historyNav}</Link>
+          <Link href="/app/history" style={{ color: T.inkDim, textDecoration: 'none' }}>{c.historyNav}</Link>
           <ThemeToggle />
         </div>
       </nav>}

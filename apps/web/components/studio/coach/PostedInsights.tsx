@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Brain, Clock, Send, Sparkles, Target, TrendingUp, UserPlus } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useStudio } from '../StudioContext';
 import { FORMAT_ICON } from './formats';
 import { getPostedContent } from './posted.content';

@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import { platforms as allPlatforms } from '@ig-tracker/core';
 import { PlatformSwitcher } from '@/components/PlatformSwitcher';
-import { getDashboardContent } from '@/app/[locale]/dashboard/content';
-import { PlatformEmptyPanel } from '@/app/[locale]/dashboard/PlatformEmptyPanel';
+import { getDashboardContent } from '@/components/studio/radar/empty/content';
+import { PlatformEmptyPanel } from '@/components/studio/radar/empty/PlatformEmptyPanel';
 import { useRadarData } from '@/hooks/useRadarData';
 import type { ParsedSnapshot } from '@ig-tracker/core';
 import { useStudio } from '../StudioContext';

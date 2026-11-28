@@ -2,7 +2,7 @@
 
 import { BellRing, CalendarPlus, Download } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { localizedPathname } from '@/i18n/localizedPathname';
 import { buildIcs, googleCalendarLink, planDayAt, type CalEvent } from '@/lib/planIcs';
 import { useStudio } from '../StudioContext';

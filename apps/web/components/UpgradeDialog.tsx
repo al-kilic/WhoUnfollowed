@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { T } from '@/components/landing/tokens';
+import { Lock, Sparkles, Trash2, X } from 'lucide-react';
+import '@/styles/reveal.css';
 import { track, Events, trackUpgradeClick } from '@/lib/analytics';
 
 export interface UpgradeDialogContent {
@@ -37,97 +38,23 @@ export function UpgradeDialog({ oldestLabel, onDeleteOldest, onUpgrade, onClose,
   }, []);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="upgrade-title"
-      style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-    >
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}
-      />
-
-      {/* Panel */}
-      <div style={{
-        position: 'relative', width: '100%', maxWidth: 400,
-        borderRadius: 20, overflow: 'hidden',
-        background: T.bgCard,
-        border: '1px solid var(--t-border2)',
-        boxShadow: `0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px var(--t-surface2)`,
-        animation: 'ig-scale-in 0.25s cubic-bezier(0.16,1,0.3,1) both',
-      }}>
-        {/* Header bar */}
-        <div style={{ background: `linear-gradient(135deg, ${T.teal}, ${T.tealMid})`, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 30, height: 30, borderRadius: 9, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="5" y="11" width="14" height="11" rx="2" stroke="white" strokeWidth="1.8"/>
-                <path d="M8 11 V7 A4 4 0 0 1 16 7 V11" stroke="white" strokeWidth="1.8" strokeLinecap="round"/>
-              </svg>
-            </div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: 'rgba(255,255,255,0.9)', fontFamily: T.mono, textTransform: 'uppercase' }}>
-              {c.eyebrow}
-            </span>
+    <div role="dialog" aria-modal="true" aria-labelledby="upgrade-title" className="rv-dlg">
+      <div onClick={onClose} aria-hidden="true" className="rv-scrim" />
+      <div className="rv-card" style={{ maxWidth: 400 }}>
+        <button type="button" onClick={onClose} aria-label={c.close} className="rv-x"><X size={15} /></button>
+        <div className="rv">
+          <div className="rv-head">
+            <span className="rv-badge"><Lock size={12} aria-hidden="true" />{c.eyebrow}</span>
+            <h2 id="upgrade-title" className="rv-title">{c.title}</h2>
+            <p className="rv-body">{c.body}</p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label={c.close}
-            style={{ width: 28, height: 28, borderRadius: 8, border: 'none', background: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.22)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.12)'; }}
-          >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: '24px 24px 20px', display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div>
-            <h2 id="upgrade-title" style={{ fontFamily: T.serif, fontSize: 22, fontWeight: 400, color: T.ink, letterSpacing: '-0.01em', marginBottom: 8 }}>
-              {c.title}
-            </h2>
-            <p style={{ fontSize: 13, color: T.inkDim, lineHeight: 1.55 }}>
-              {c.body}
-            </p>
+          <div className="rv-box">
+            <span className="rv-lab">{c.oldestLabel}</span>
+            <b>{oldestLabel}</b>
           </div>
-
-          {/* Oldest snapshot */}
-          <div style={{ padding: '12px 16px', borderRadius: 12, background: 'var(--t-surface1)', border: '1px solid var(--t-border1)' }}>
-            <div style={{ fontSize: 10, color: T.inkMute, letterSpacing: '0.12em', textTransform: 'uppercase', fontFamily: T.mono, marginBottom: 6 }}>{c.oldestLabel}</div>
-            <div style={{ fontSize: 14, fontWeight: 600, color: T.ink, fontFamily: T.sans, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{oldestLabel}</div>
-          </div>
-
-          {/* Actions */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <button
-              onClick={onDeleteOldest}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 12, border: '1px solid var(--t-border2)', background: 'var(--t-surface1)', color: T.ink, fontSize: 13, fontWeight: 500, cursor: 'pointer', textAlign: 'left', fontFamily: T.sans, transition: 'background 0.15s' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--t-border1)'; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--t-surface1)'; }}
-            >
-              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={{ flexShrink: 0, color: T.inkDim }}>
-                <path d="M2 4 H13 M5 4 V2.5 A0.5 0.5 0 0 1 5.5 2 H9.5 A0.5 0.5 0 0 1 10 2.5 V4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
-                <path d="M4 4 L5 13 H10 L11 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              {c.deleteCta}
-            </button>
-
-            <button
-              onClick={() => { trackUpgradeClick('snapshot-limit'); onUpgrade(); }}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 12, border: 'none', background: T.teal, color: T.onTeal, fontSize: 13, fontWeight: 700, cursor: 'pointer', textAlign: 'left', fontFamily: T.sans, boxShadow: `0 8px 24px rgba(2,136,143,0.35)`, transition: 'background 0.15s' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = T.tealMid; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = T.teal; }}
-            >
-              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style={{ flexShrink: 0 }}>
-                <path d="M7.5 1 L9 5.5 H13.5 L10 8 L11.5 12.5 L7.5 10 L3.5 12.5 L5 8 L1.5 5.5 H6 Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/>
-              </svg>
-              {c.upgradeCta}
-            </button>
+          <div className="rv-cta">
+            <button type="button" className="rv-opt" onClick={onDeleteOldest}><Trash2 size={15} aria-hidden="true" />{c.deleteCta}</button>
+            <button type="button" className="rv-buy" onClick={() => { trackUpgradeClick('snapshot-limit'); onUpgrade(); }}><Sparkles size={15} aria-hidden="true" />{c.upgradeCta}</button>
           </div>
         </div>
       </div>

@@ -62,7 +62,7 @@ function Read({ stats }: { stats: Stats }) {
 
 // The setup questions and their strings load only when the dialog opens.
 const SetupQuestions = dynamic(async () => {
-  const [{ Onboarding }, { getCoachContent }] = await Promise.all([import('@/app/[locale]/coach/Onboarding'), import('@/app/[locale]/coach/content')]);
+  const [{ Onboarding }, { getCoachContent }] = await Promise.all([import('@/components/studio/coach/core/Onboarding'), import('@/components/studio/coach/core/content')]);
   return function SetupQuestions({ locale, onDone }: { locale: Parameters<typeof getCoachContent>[0]; onDone: () => void }) {
     return <Onboarding c={getCoachContent(locale)} locale={locale} onDone={onDone} />;
   };

@@ -13,7 +13,7 @@ export function wrapLinks(token: string, locale: AppLocale) {
     ...base,
     // Same open endpoint as reminders (counts as engagement), tagged as a wrap.
     open: `${base.open}&k=wrap`,
-    lastExport: `${APP_URL}${localizedPathname('/dashboard', locale)}?wrap=1&utm_source=wrap&utm_medium=email`,
+    lastExport: `${APP_URL}${localizedPathname('/app/radar', locale)}?wrap=1&utm_source=wrap&utm_medium=email`,
   };
 }
 

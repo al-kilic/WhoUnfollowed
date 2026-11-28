@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { quarterWrap } from '@ig-tracker/core';
 import { hasPendingRequests } from '@/lib/platform';
-import { getDashboardContent } from '@/app/[locale]/dashboard/content';
+import { getDashboardContent } from '@/components/studio/radar/empty/content';
 import {
   RadarModal, DATE_FNS_LOCALES,
 } from '@/components/radar/RadarModal';

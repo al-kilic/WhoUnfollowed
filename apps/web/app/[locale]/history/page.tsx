@@ -1,60 +1,11 @@
-import { redirect, notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { permanentRedirect, notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
-import { validateRequest } from '@/lib/auth/session';
-import { isProUser, getSubscriptionStatus } from '@/lib/flags';
-import { isUserVerified } from '@/lib/auth/verification';
-import { HistoryClient } from './HistoryClient';
-import { getGracePeriodEnd } from '@/lib/gracePeriod';
-import type { Metadata } from 'next';
-import { AnalyticsEvent } from '@/components/AnalyticsEvent';
-import { routing, type AppLocale } from '@/i18n/routing';
-import { getHistoryContent } from './content';
+import { getPathname } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
 
-// Personalized, auth-gated content (session, snapshots, subscription). Never
-// let this get swept into the [locale] layout's static generation.
-export const dynamic = 'force-dynamic';
-
-interface PageProps {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ welcome?: string }>;
-}
-
-// Private, per-user surface. robots.ts already disallows it, but the meta tag
-// also covers crawlers that fetch the page directly and ignore robots.txt.
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+// The old history page. It lives in Studio > Results > History now. Old links, bookmarks and emails land there.
+export default async function HistoryPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  return { title: getHistoryContent(locale).metaTitle, robots: { index: false, follow: false } };
-}
-
-export default async function HistoryPage({ params, searchParams }: PageProps) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
-  // Lets locale-aware Links read the locale without request headers (static rendering).
-  setRequestLocale(locale);
-
-  const { welcome } = await searchParams;
-  const { user } = await validateRequest();
-  if (user && !(await isUserVerified(user.id))) redirect('/verify-email');
-  const [isPro, status] = await Promise.all([
-    isProUser(),
-    getSubscriptionStatus(),
-  ]);
-
-  const gracePeriodEndsAt = await getGracePeriodEnd(user?.id ?? null, status);
-
-  return (
-    <>
-      {welcome === '1' && <AnalyticsEvent event="signup" />}
-      <HistoryClient
-        locale={locale as AppLocale}
-        userId={user?.id ?? null}
-        userEmail={user?.email ?? null}
-        isPro={isPro}
-        subscriptionStatus={status}
-        gracePeriodEndsAt={gracePeriodEndsAt}
-      />
-    </>
-  );
+  permanentRedirect(getPathname({ href: '/app/history', locale }));
 }

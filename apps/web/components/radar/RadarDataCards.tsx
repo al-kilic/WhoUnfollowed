@@ -12,7 +12,7 @@ import {
 import { T } from '@/components/landing/tokens';
 import { PLATFORM_NAME, platformOfHref } from '@/lib/platform';
 import { lockedContentStyle } from '@/components/ProLockOverlay';
-import type { DashboardContent } from '@/app/[locale]/dashboard/content';
+import type { DashboardContent } from '@/components/studio/radar/empty/content';
 
 // Kept in RadarModal.tsx so pages that only need these never load the charts.
 export { RadarModal, DATE_FNS_LOCALES } from './RadarModal';

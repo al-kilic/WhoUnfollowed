@@ -1234,3 +1234,12 @@ html.dark .studio .s-xnote { --wo: #f0895f; --wo-soft: color-mix(in srgb, #f0895
 .s-fb-c:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
 .s-fb-err { font-size: 12.5px; color: var(--bad); }
 .s-fb-ok { margin: 0; font-size: 13.5px; color: var(--ink); }
+.s-fb-moods button small { display: block; margin-top: 3px; font-size: 10px; color: var(--mute); line-height: 1; }
+.s-fb-moods button:has(small) { height: auto; padding: 7px 2px 6px; }
+/* Results feedback: a corner button and the box it opens (ResultsFeedback.tsx). */
+.s-fbl { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 8px 22px rgba(0, 0, 0, .22); cursor: pointer; transition: transform .2s; }
+.s-fbl:hover { transform: translateY(-2px); }
+.s-fbl:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.s-fbp { position: fixed; right: 20px; bottom: 78px; z-index: 70; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 110px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, .28); animation: s-fbp-in .25s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes s-fbp-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .s-fbp { animation: none; } .s-fbl { transition: none; } }

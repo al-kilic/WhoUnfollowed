@@ -2,7 +2,7 @@
 
 import { useEffect, type ComponentProps } from 'react';
 import { CalendarDays, Layers, TrendingUp } from 'lucide-react';
-import { HistoryClient } from '@/app/[locale]/history/HistoryClient';
+import { HistoryClient } from '@/components/studio/history/HistoryClient';
 import { useSnapshotList, type SnapshotRecord } from '@/hooks/useSnapshots';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { getSampleRecords } from '@/lib/sample/sampleSnapshot';

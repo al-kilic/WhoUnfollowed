@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { Camera, Check, Lock, X } from 'lucide-react';
 import { openExportPosts } from '@ig-tracker/core';
-import { prepareCover } from '@/app/[locale]/coach/coverImage';
+import { prepareCover } from '@/components/studio/coach/core/coverImage';
 import { filterImages } from '@/lib/imageCheck';
 import { useStudio } from '../../StudioContext';
 import { getMemoryContent } from './memory.content';

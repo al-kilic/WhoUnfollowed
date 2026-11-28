@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@/i18n/navigation';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { TOPUP_PRICE_USD } from '@/lib/pricing';
 import { useStudio } from '../StudioContext';
 import { getStudioCoachContent } from './studioCoach.content';

@@ -5,7 +5,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { es, pt } from 'date-fns/locale';
 import type { Locale as DateFnsLocale } from 'date-fns';
 import { T } from '@/components/landing/tokens';
-import type { DashboardContent } from '@/app/[locale]/dashboard/content';
+import type { DashboardContent } from '@/components/studio/radar/empty/content';
 
 // The Radar "what is this" modal and the date-fns locales, apart from
 // RadarDataCards so Studio's Radar pages don't pull in Recharts for them.

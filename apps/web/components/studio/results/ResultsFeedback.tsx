@@ -2,81 +2,108 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { X } from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { feedbackSchema, type FeedbackSentiment } from '@ig-tracker/core';
 import { getFeedbackWidgetContent } from '@/components/feedbackWidget.content';
 import { useSampleStore } from '@/lib/sample/sampleMode';
 import { useStudio } from '../StudioContext';
 
-// Asked once, right after a real parse: how it went, one quick reason, an
-// optional note. Same /api/feedback as the old results page (DB + Telegram).
-// Hidden in sample mode, and for good once sent or dismissed.
+// The feedback box on Results, like the old results page had (founder,
+// 2026-11-29): a small button in the corner, and a box that opens by itself
+// once, a while after real results load. A mood and one quick reply are
+// required (they are what we can count); the note is optional. Same
+// /api/feedback (DB + Telegram). Never in sample mode; gone for good once sent.
 const DONE_KEY = 'wu_results_feedback_done';
-const NOT_NOW: Record<string, string> = { en: 'Not now', es: 'Ahora no', pt: 'Agora não' };
+const AUTO_KEY = 'wu_results_feedback_auto';
+const AUTO_OPEN_MS = 60_000;
+
+const read = (k: string) => { try { return localStorage.getItem(k); } catch { return '1'; } };
+const mark = (k: string) => { try { localStorage.setItem(k, '1'); } catch { /* storage blocked */ } };
 
 export function ResultsFeedback() {
   const { locale } = useStudio();
   const c = getFeedbackWidgetContent(locale);
   const sample = useSampleStore((s) => s.on);
   const page = usePathname();
-  const [show, setShow] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(false);
   const [mood, setMood] = useState<FeedbackSentiment | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  useEffect(() => {
-    try { if (!localStorage.getItem(DONE_KEY)) setShow(true); } catch { /* storage blocked: skip */ }
-  }, []);
-  if (!show || sample) return null;
+  useEffect(() => { if (!read(DONE_KEY)) setReady(true); }, []);
 
-  const close = () => { try { localStorage.setItem(DONE_KEY, '1'); } catch { /* ignore */ } setShow(false); };
+  // Opens by itself once per browser, never over another dialog or the tour.
+  useEffect(() => {
+    if (!ready || sample || read(AUTO_KEY)) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const tryOpen = () => {
+      const busy = document.body.classList.contains('tutorial-active') || document.querySelector('[role="dialog"]:not(.s-fbp), [aria-modal="true"]');
+      if (busy) { timer = setTimeout(tryOpen, 2000); return; }
+      mark(AUTO_KEY);
+      setOpen(true);
+    };
+    timer = setTimeout(tryOpen, AUTO_OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [ready, sample]);
+
+  if (!ready || sample) return null;
+
   const meta = mood ? c.sentiments.find((s) => s.value === mood) : null;
+  const canSend = mood !== null && reason !== null && status !== 'sending';
   const send = async () => {
     const body = feedbackSchema.safeParse({ sentiment: mood, reason: reason ?? undefined, comment: comment.trim() || undefined, page });
-    if (!body.success) return;
+    if (!body.success) { setStatus('error'); return; }
     setStatus('sending');
     try {
       const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body.data) });
       if (!r.ok) throw new Error('failed');
       setStatus('sent');
-      try { localStorage.setItem(DONE_KEY, '1'); } catch { /* ignore */ }
+      mark(DONE_KEY);
+      setTimeout(() => { setOpen(false); setReady(false); }, 2200);
     } catch { setStatus('error'); }
   };
-
-  if (status === 'sent') return <section className="s-card s-fb" role="status"><p className="s-fb-ok">{c.thanks}</p></section>;
+  const toggle = () => { mark(AUTO_KEY); setOpen((o) => !o); };
 
   return (
-    <section className="s-card s-fb" aria-label={c.dialogAriaLabel}>
-      <div className="s-fb-h">
-        <b>{c.howsItGoing}</b>
-        <button type="button" className="s-fb-x" onClick={close} aria-label={NOT_NOW[locale] ?? NOT_NOW.en}><X size={14} /></button>
-      </div>
-      <div className="s-fb-moods" role="radiogroup" aria-label={c.radioGroupAriaLabel}>
-        {c.sentiments.map((s) => (
-          <button key={s.value} type="button" role="radio" aria-checked={mood === s.value} aria-label={s.label} title={s.label}
-            className={mood === s.value ? 'on' : undefined} onClick={() => { setMood(s.value); setReason(null); }}>
-            <span aria-hidden="true">{s.emoji}</span>
-          </button>
-        ))}
-      </div>
-      {meta && (
-        <div className="s-col s-fb-more">
-          <span className="s-sub-t">{c.pickReason}</span>
-          <div className="s-fb-reasons">
-            {meta.reasons.map((r) => (
-              <button key={r} type="button" className={`s-chip2${reason === r ? ' on' : ''}`} aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>
-            ))}
-          </div>
-          {reason && (
+    <>
+      <button type="button" className="s-fbl" onClick={toggle} aria-expanded={open} aria-label={open ? c.ariaToggleClose : c.ariaToggleOpen}>
+        {open ? <X size={18} /> : <MessageCircle size={19} />}
+      </button>
+      {open && (
+        <div className="s-card s-fb s-fbp" role="dialog" aria-label={c.dialogAriaLabel}>
+          {status === 'sent' ? <p className="s-fb-ok" role="status">{c.thanks}</p> : (
             <>
-              <textarea className="s-fb-c" rows={2} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={c.commentPlaceholder} aria-label={c.commentPlaceholder} />
+              <div className="s-fb-h">
+                <b>{c.howsItGoing}</b>
+                <button type="button" className="s-fb-x" onClick={() => setOpen(false)} aria-label={c.ariaToggleClose}><X size={14} /></button>
+              </div>
+              <div className="s-fb-moods" role="radiogroup" aria-label={c.radioGroupAriaLabel}>
+                {c.sentiments.map((s) => (
+                  <button key={s.value} type="button" role="radio" aria-checked={mood === s.value} title={s.label}
+                    className={mood === s.value ? 'on' : undefined} onClick={() => { setMood(s.value); setReason(null); }}>
+                    <span aria-hidden="true">{s.emoji}</span><small>{s.label}</small>
+                  </button>
+                ))}
+              </div>
+              {meta && (
+                <div className="s-col s-fb-more">
+                  <span className="s-sub-t">{c.pickReason}</span>
+                  <div className="s-fb-reasons">
+                    {meta.reasons.map((r) => (
+                      <button key={r} type="button" className={`s-chip2${reason === r ? ' on' : ''}`} aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>
+                    ))}
+                  </div>
+                  {reason && <textarea className="s-fb-c" rows={2} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={c.commentPlaceholder} aria-label={c.commentPlaceholder} />}
+                </div>
+              )}
               {status === 'error' && <span className="s-fb-err" role="alert">{c.errorMessage}</span>}
-              <button type="button" className="s-btn" onClick={send} disabled={status === 'sending'}>{status === 'sending' ? c.sending : c.sendFeedback}</button>
+              <button type="button" className="s-btn acc wide" onClick={() => void send()} disabled={!canSend}>{status === 'sending' ? c.sending : c.sendFeedback}</button>
             </>
           )}
         </div>
       )}
-    </section>
+    </>
   );
 }

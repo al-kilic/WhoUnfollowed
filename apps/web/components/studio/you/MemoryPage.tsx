@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Download, Lock, Trash2 } from 'lucide-react';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { useMemoryNotes } from '@/hooks/useMemoryNotes';
 import { useStudio } from '../StudioContext';

@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
@@ -17,6 +19,23 @@ import type { ExportUpload } from '@/hooks/useExportUpload';
 // the tab, Instagram and Threads in one ZIP, an incomplete ("delta") export,
 // the free snapshot limit, or a second export worth comparing.
 export function UploadDialogs({ d, c }: { d: ExportUpload['dialogs']; c: HomeContent['hero'] }) {
+  const dialog = <Dialog d={d} c={c} />;
+  // Rendered on <body> in a wrapper with the homepage's classes (its colors
+  // and fonts), not inside the page: layers in the hero painted over the
+  // dialog, dimmed it and clipped its bottom.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.className = document.getElementById('hm')?.className ?? 'hm';
+    el.style.cssText = 'position:relative;z-index:9999;min-height:0';
+    document.body.appendChild(el);
+    setHost(el);
+    return () => { el.remove(); };
+  }, []);
+  return host ? createPortal(dialog, host) : null;
+}
+
+function Dialog({ d, c }: { d: ExportUpload['dialogs']; c: HomeContent['hero'] }) {
   const router = useRouter();
   const locale = useLocale() as AppLocale;
 

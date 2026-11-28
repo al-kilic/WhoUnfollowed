@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import type { AiInsights } from '@ig-tracker/core';
-import { postAction } from '@/app/[locale]/coach/api';
-import { prepareCover } from '@/app/[locale]/coach/coverImage';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { postAction } from '@/components/studio/coach/core/api';
+import { prepareCover } from '@/components/studio/coach/core/coverImage';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { saveInsightsRun } from '@/lib/insightsThumbs';
 import { NO_NUMS, type PostNums } from '@/lib/insightsPick';
 import type { AppLocale } from '@/i18n/routing';

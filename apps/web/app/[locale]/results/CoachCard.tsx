@@ -7,8 +7,8 @@ import type { AppLocale } from '@/i18n/routing';
 import { T } from '@/components/landing/tokens';
 import { UpgradeLink } from '@/app/account/UpgradeLink';
 import { trackLockedView, track } from '@/lib/analytics';
-import { ReadCard } from '../coach/ReadCard';
-import { getCoachContent } from '../coach/content';
+import { ReadCard } from '@/components/studio/coach/core/ReadCard';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { getCoachCardContent } from './coachCard.content';
 import type { Seen } from '@/components/studio/coach/CoachSeen';
 

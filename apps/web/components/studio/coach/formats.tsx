@@ -2,7 +2,7 @@
 
 import type { ComponentType } from 'react';
 import { CircleDashed, Clapperboard, GalleryHorizontalEnd, Image as ImageIcon } from 'lucide-react';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useStudio } from '../StudioContext';
 
 import { FORMATS, type Format } from './postedMath';

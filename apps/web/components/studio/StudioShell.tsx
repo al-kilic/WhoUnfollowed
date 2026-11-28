@@ -38,7 +38,7 @@ function Account({ onNavigate }: Nav) {
   return (
     <Link href="/app/you" onClick={onNavigate} className="s-acct">
       {tier === 'anon' ? <span className="s-av"><UserRound size={15} /></span> : <span className="s-av ph"><Avatar size={28} /></span>}
-      <span className="s-nl" style={{ minWidth: 0 }}><b>{userEmail ?? c.notSignedIn}</b><small>{plan}</small></span>
+      <span className="s-nl" style={{ minWidth: 0 }}><b>{userEmail ?? c.notSignedIn}</b>{tier !== 'anon' && <small>{plan}</small>}</span>
     </Link>
   );
 }

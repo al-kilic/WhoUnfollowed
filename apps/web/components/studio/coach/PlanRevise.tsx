@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import type { AiPlan } from '@ig-tracker/core';
 import { MessageSquarePlus } from 'lucide-react';
-import { postAction } from '@/app/[locale]/coach/api';
+import { postAction } from '@/components/studio/coach/core/api';
 import type { Seen } from './CoachSeen';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useStudio } from '../StudioContext';
 import { getPlanContent } from './plan.content';
 import { AiError } from './AiError';

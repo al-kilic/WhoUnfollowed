@@ -6,7 +6,7 @@ import type { AppLocale } from '@/i18n/routing';
 import { trackUpgradeClick } from '@/lib/analytics';
 import { getStudioContent, type SheetFeature, type StudioContent } from './studio.content';
 import { UpgradeSheet } from './UpgradeSheet';
-import { useCoachState } from '@/app/[locale]/coach/useCoachState';
+import { useCoachState } from '@/components/studio/coach/core/useCoachState';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { earlyLifetimePricesAt } from '@/lib/pricing';
 

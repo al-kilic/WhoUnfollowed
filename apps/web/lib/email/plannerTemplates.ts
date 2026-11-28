@@ -9,7 +9,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 export function plannerLinks(token: string, locale: AppLocale) {
   const t = encodeURIComponent(token);
   return {
-    open: `${APP_URL}${localizedPathname('/dashboard', locale)}`,
+    open: `${APP_URL}${localizedPathname('/app/plan', locale)}`,
     unsubscribePage: `${APP_URL}${localizedPathname('/unsubscribe', locale)}?t=${t}&k=planner`,
     // Same one-click endpoint as reminders: it recognises both kinds of token.
     oneClick: `${APP_URL}/api/reminders/unsubscribe?t=${t}`,

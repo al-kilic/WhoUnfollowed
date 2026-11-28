@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { T } from '@/components/landing/tokens';
-import { getCoachContent } from '@/app/[locale]/coach/content';
-import { Onboarding } from '@/app/[locale]/coach/Onboarding';
-import type { CoachState } from '@/app/[locale]/coach/api';
+import { getCoachContent } from '@/components/studio/coach/core/content';
+import { Onboarding } from '@/components/studio/coach/core/Onboarding';
+import type { CoachState } from '@/components/studio/coach/core/api';
 import { useStudio } from '../StudioContext';
 import { PageHead } from '../PageHead';
 import { LockChip } from '../Lock';

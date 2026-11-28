@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { Gauge, Sparkles, Wrench } from 'lucide-react';
-import { getCoachContent } from '@/app/[locale]/coach/content';
+import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useStudio } from '../StudioContext';
 import { FORMAT_ICON, type Format } from './formats';
 import { getCreateContent } from './create.content';
