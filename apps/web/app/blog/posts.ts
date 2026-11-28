@@ -321,6 +321,7 @@ Is it safe to mass unfollow on Instagram? Unfollowing thoughtfully, at a human p
     metaDescription: 'Most follower trackers put your account at risk. Here\'s how to see who unfollowed you using Instagram\'s own data export, no password required.',
     excerpt: 'Every popular "who unfollowed me" tool works the same way: they ask for your Instagram password, then use it to call Instagram\'s API on your behalf. That\'s a TOS violation. Here\'s the safe alternative.',
     date: 'May 15, 2026',
+    updated: 'November 29, 2026',
     readTime: '9 min',
     tag: 'Guide',
     primaryKeyword: 'who unfollowed me on Instagram',
@@ -337,6 +338,13 @@ Is it safe to mass unfollow on Instagram? Unfollowing thoughtfully, at a human p
     body: `The short answer: Instagram will not tell you who unfollowed you, but you can see it yourself by comparing two exports of your own data over time. No password or third-party app required.
 
 If you typed "who unfollowed me instagram" into Google hoping for a direct answer, you're not alone. It's one of the most common searches around this problem, and Instagram simply doesn't have a built-in screen for it. The method below is the closest thing to that answer that actually exists.
+
+**The questions people ask most, answered first:**
+
+- **Is there an app that shows who unfollowed you?** Not inside Instagram. Avoid any app that wants your password; use one that reads your own Instagram export, like WhoUnfollowed. [More on apps](#is-there-an-app-to-see-who-unfollowed-you-on-instagram)
+- **Will they know you checked?** No. Instagram never notifies anyone, and reading your own export never touches their profile. [More](#can-you-see-who-unfollowed-you-without-them-knowing)
+- **Does it work on a phone or a computer?** Both. Request the export in the Instagram app, then upload the ZIP in any browser. On iPhone, save the ZIP with the Files app first.
+- **Can I see it today with no earlier export?** You can see who doesn't follow you back right away. Unfollowers need a second export to compare against. [Quick answers](#quick-answers)
 
 Most follower trackers work fine, right until your account gets flagged, restricted, or permanently disabled.
 
@@ -3920,6 +3928,7 @@ You want a list of names, not a new copy of your data on someone else's server. 
     metaDescription: 'Five ways to see who unfollowed you on Instagram in 2026, compared on safety, accuracy and cost. Only one catches every unfollower with no password.',
     excerpt: 'Scrolling your list, asking a chatbot, password apps, browser extensions, or your own data export. Here is how each one does on accuracy, account risk and cost, and which to use for which question.',
     date: 'October 17, 2026',
+    updated: 'November 29, 2026',
     readTime: '9 min',
     tag: 'Guide',
     primaryKeyword: 'best app to see who unfollowed me on instagram without my password',
@@ -3943,6 +3952,10 @@ You want a list of names, not a new copy of your data on someone else's server. 
       { q: 'Is there an Instagram follower tracker without login?', a: 'Yes, but only tools that read your own data export are truly login-free. Apps that say "no login" but ask you to connect or authorize Instagram still access your account.' },
     ],
     body: `The best app to see who unfollowed you on Instagram without your password is one that reads your own Instagram data export, like WhoUnfollowed, and compares two exports taken a few weeks apart. It never touches your login, does not break Instagram's rules, and catches every unfollower. Every other method guesses, misses people, or puts your account at risk.
+
+- **Is there a free app to see who unfollowed me?** Free downloads usually want your login, show a few names and then charge, or sell your data. Your own export, read in your browser, is free and safe. [Why free apps cost you](#is-there-a-free-app-to-see-who-unfollowed-me)
+- **Do "who unfollowed me" apps actually work?** Password-based trackers break when Instagram changes its private API, miss people on big accounts, and can get your account flagged. [How they fail](#do-who-unfollowed-me-apps-actually-work)
+- **Is there a follower tracker without login?** Yes, but "no login" often still means connecting Instagram. Only a tool with no Instagram connection at all, one that reads the file Meta sends you, is truly safe. [What no login means](#what-does-no-login-really-mean)
 
 ## What are my options for seeing who unfollowed me on Instagram?
 

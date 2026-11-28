@@ -1,6 +1,7 @@
 // Renders a post body (server only). Styles live in styles/blog.css (.bl-prose).
 import React from 'react';
 import { BlogArt, type ArtVariant } from './BlogArt';
+import { headingId } from './headingId';
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -15,7 +16,7 @@ function escapeHtml(value: string): string {
 function inline(text: string): string {
   return text
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-      const safeUrl = /^https?:\/\//i.test(url) || url.startsWith('/') || url === '#' ? url : '#';
+      const safeUrl = /^https?:\/\//i.test(url) || url.startsWith('/') || /^#[a-z0-9-]*$/.test(url) ? url : '#';
       const ext = safeUrl.startsWith('http');
       return `<a href="${safeUrl}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a>`;
     })
@@ -39,6 +40,15 @@ function inline(text: string): string {
 //   **bold**, [text](url)
 // If you're generating a new post body, only use the syntax above.
 export function renderBody(body: string) {
+  // Every h2/h3 gets an id so other pages, redirects from merged posts and
+  // AI answers can link straight to one answer. Repeats get -2, -3.
+  const seen = new Map<string, number>();
+  const idFor = (text: string) => {
+    const base = headingId(text) || 'section';
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  };
   return body.split('\n\n').map((raw, i) => {
     const para = raw.trim();
 
@@ -61,8 +71,8 @@ export function renderBody(body: string) {
       );
     }
 
-    if (para.startsWith('### ')) return <h3 key={i}>{para.replace('### ', '')}</h3>;
-    if (para.startsWith('## ')) return <h2 key={i}>{para.replace('## ', '')}</h2>;
+    if (para.startsWith('### ')) { const t = para.replace('### ', ''); return <h3 key={i} id={idFor(t)}>{t}</h3>; }
+    if (para.startsWith('## ')) { const t = para.replace('## ', ''); return <h2 key={i} id={idFor(t)}>{t}</h2>; }
 
     // Pipe table: header row, |---|---| separator, body rows.
     if (para.startsWith('|')) {
