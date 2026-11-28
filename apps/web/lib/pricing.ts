@@ -131,6 +131,24 @@ export function proAiPricesAt(now: Date = new Date()): Record<ProAiInterval, num
 export const PRO_AI_PRICE_USD = proAiPricesAt();
 export const PRO_AI_PRICE_SUMMARY = `$${PRO_AI_PRICE_USD.monthly} a month or $${PRO_AI_PRICE_USD.yearly} a year`;
 
+// ─── Early Lifetime offers (founder, 2026-11-29) ─────────────────────────────
+// For Lifetime bought before Pro AI existed (lib/launchOffers.ts decides who):
+// Pro AI monthly 60% off and yearly 34.78% off ($4 and $45 at launch prices,
+// following the price after that), and Lifetime with Pro AI for $100 less while
+// Lifetime is on sale. Stripe applies them as coupons with these same numbers.
+export const EARLY_LIFETIME_OFF = { monthlyPct: 60, yearlyPct: 34.78, lifetimeUsd: 100 } as const;
+
+// Stripe rounds a percent coupon to the nearest cent of the discount.
+const afterPct = (usd: number, pct: number) => {
+  const cents = Math.round(usd * 100);
+  return (cents - Math.round((cents * pct) / 100)) / 100;
+};
+
+export function earlyLifetimePricesAt(now: Date = new Date()): { monthly: number; yearly: number; lifetime: number } {
+  const p = proAiPricesAt(now);
+  return { monthly: afterPct(p.monthly, EARLY_LIFETIME_OFF.monthlyPct), yearly: afterPct(p.yearly, EARLY_LIFETIME_OFF.yearlyPct), lifetime: LIFETIME_PRICE_USD - EARLY_LIFETIME_OFF.lifetimeUsd };
+}
+
 // ─── Pro AI refills (one-time, usage model 2026-11-24) ─────────────────────
 // One more month of coach use for half the monthly price, for members on a
 // paid plan. Used after the monthly allowance, expires TOPUP_VALID_MONTHS after

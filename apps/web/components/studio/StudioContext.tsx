@@ -8,6 +8,7 @@ import { getStudioContent, type SheetFeature, type StudioContent } from './studi
 import { UpgradeSheet } from './UpgradeSheet';
 import { useCoachState } from '@/app/[locale]/coach/useCoachState';
 import { useSampleOn } from '@/lib/sample/sampleMode';
+import { earlyLifetimePricesAt } from '@/lib/pricing';
 
 import { studioTier, type StudioTier } from './tier';
 export type { StudioTier };
@@ -29,11 +30,14 @@ interface StudioValue {
   openUpgrade: (feature: SheetFeature) => void;
   // Where Studio dialogs render, so they keep Studio's styles.
   portal: HTMLElement | null;
+  // Early Lifetime Pro AI prices, only when both coupons are set on the server
+  // (lib/launchOffers.ts earlyOfferCoupons); null for everyone else.
+  earlyPrices: { monthly: number; yearly: number } | null;
 }
 
 const Ctx = createContext<StudioValue | null>(null);
 
-export function StudioProvider({ locale, children }: { locale: AppLocale; children: ReactNode }) {
+export function StudioProvider({ locale, earlyCoupons = null, children }: { locale: AppLocale; earlyCoupons?: { monthly: boolean; yearly: boolean } | null; children: ReactNode }) {
   const auth = useAuth();
   const [sheet, setSheet] = useState<SheetFeature | null>(null);
   // The sheet's portal lands inside the .studio wrapper so it gets Studio's styles.
@@ -68,7 +72,8 @@ export function StudioProvider({ locale, children }: { locale: AppLocale; childr
     coach,
     openUpgrade,
     portal,
-  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, coach, openUpgrade, portal]);
+    earlyPrices: earlyCoupons?.monthly && earlyCoupons.yearly ? earlyLifetimePricesAt() : null,
+  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly]);
 
   return (
     <Ctx.Provider value={value}>

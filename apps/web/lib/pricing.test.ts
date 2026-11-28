@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lifetimeOfferForSold, unlockPricesAt, isLaunchPricing, perMonth, LIFETIME_TOTAL_SEATS, PRICE_INCREASE_AT, isLifetimeClosedByDate } from './pricing';
+import { lifetimeOfferForSold, unlockPricesAt, isLaunchPricing, perMonth, LIFETIME_TOTAL_SEATS, PRICE_INCREASE_AT, isLifetimeClosedByDate, earlyLifetimePricesAt } from './pricing';
 
 describe('launch pricing', () => {
   it('keeps launch prices through the end of Dec 31', () => {
@@ -37,5 +37,14 @@ describe('lifetimeOfferForSold', () => {
     expect(LIFETIME_TOTAL_SEATS).toBe(40);
     expect(lifetimeOfferForSold(40)).toBeNull();
     expect(lifetimeOfferForSold(55)).toBeNull();
+  });
+});
+
+describe('earlyLifetimePricesAt', () => {
+  it('is $4 a month, $45 a year and $399 Lifetime at launch prices', () => {
+    expect(earlyLifetimePricesAt(new Date('2026-12-01T00:00:00Z'))).toEqual({ monthly: 4, yearly: 45, lifetime: 399 });
+  });
+  it('follows the Pro AI price after the increase', () => {
+    expect(earlyLifetimePricesAt(new Date(PRICE_INCREASE_AT.getTime() + 1000))).toEqual({ monthly: 6, yearly: 64.57, lifetime: 399 });
   });
 });

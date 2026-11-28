@@ -31,8 +31,9 @@ function Brand({ onNavigate }: Nav) {
 
 function Account({ onNavigate }: Nav) {
   const { c, tier } = useStudio();
-  const { userEmail } = useAuth();
-  const plan = tier === 'proAi' ? c.plan.proAi : tier === 'pro' ? c.plan.pro : c.plan.free;
+  const { userEmail, isInsider } = useAuth();
+  // A Lifetime member without the coach bought Lifetime before Pro AI existed.
+  const plan = tier === 'proAi' ? c.plan.proAi : tier === 'pro' ? (isInsider ? c.plan.earlyLifetime : c.plan.pro) : c.plan.free;
   return (
     <Link href="/app/you" onClick={onNavigate} className="s-acct">
       {tier === 'anon' ? <span className="s-av"><UserRound size={15} /></span> : <span className="s-av ph"><Avatar size={28} /></span>}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Check, Lock, Sparkles, X } from 'lucide-react';
 import { PRO_AI_PRICE_USD, perMonth } from '@/lib/pricing';
+import { getYouContent } from './you/you.content';
 import { startCheckout } from '@/lib/checkoutClient';
 import { useStudio } from './StudioContext';
 import type { SheetFeature } from './studio.content';
@@ -13,10 +14,10 @@ type Billing = 'monthly' | 'yearly';
 // The one upgrade surface in Studio. Its title matches what was clicked; the
 // offer is always Pro AI (the old Pro is no longer sold).
 export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFeature | null; onClose: () => void; container: HTMLElement | null }) {
-  const { c, locale, tier, coach } = useStudio();
+  const { c, locale, tier, coach, earlyPrices } = useStudio();
   const s = c.sheet;
-  // Early Lifetime members see no Insider price here yet: their thank-you is
-  // announced later (founder, 2026-11-29). You > billing explains why.
+  // Early Lifetime members pay less for Pro AI (coupons applied at checkout,
+  // lib/launchOffers.ts), so the sheet says so.
   const insider = coach.state?.plan === 'earlyLifetime';
   const [billing, setBilling] = useState<Billing>('yearly');
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,7 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
                 {feature ? s.titles[feature] : ''}
               </Dialog.Title>
               {tier === 'pro' && !insider && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{s.legacyNote}</p>}
+              {insider && earlyPrices && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{getYouContent(locale).early.sheet(`$${earlyPrices.monthly}`, `$${earlyPrices.yearly}`)}</p>}
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 9 }}>
               {s.bullets.map((b) => (

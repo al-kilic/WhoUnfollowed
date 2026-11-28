@@ -9,6 +9,7 @@ import { AuthProvider } from '@/components/AuthProvider';
 import { getAuthState } from '@/lib/auth/getAuthState';
 import { isUserVerified } from '@/lib/auth/verification';
 import { StudioProvider } from '@/components/studio/StudioContext';
+import { earlyOfferCoupons } from '@/lib/launchOffers';
 import { StudioShell } from '@/components/studio/StudioShell';
 import { getStudioContent } from '@/components/studio/studio.content';
 import { StudioFrame } from '@/components/studio/StudioFrame';
@@ -35,7 +36,7 @@ export default async function StudioLayout({ children, params }: LayoutProps) {
   return (
     <AuthProvider value={auth}>
       <StudioFrame>
-        <StudioProvider locale={locale as AppLocale}>
+        <StudioProvider locale={locale as AppLocale} earlyCoupons={auth.isInsider && !auth.hasProAi ? earlyOfferCoupons() : null}>
           <StudioShell>{children}</StudioShell>
         </StudioProvider>
       </StudioFrame>

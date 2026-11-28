@@ -12,7 +12,7 @@ import { getStudioCoachContent } from './studioCoach.content';
 // note near the end of the month (once per month), a clear line when it is
 // used up (with a refill offer only when one can be bought), a one-time
 // thank-you line for a gift, and for early Lifetime members (no coach yet) a
-// plain line on what they keep, with a link to the full reason in billing. Never numbers or amounts.
+// line with their early member prices, linking to the offers in billing. Never numbers or amounts.
 
 const seenKey = (what: string, id: string) => `wu-usage-${what}-${id}`;
 function wasSeen(key: string): boolean {
@@ -23,7 +23,7 @@ function markSeen(key: string) {
 }
 
 export function UsageNote({ compact = false }: { compact?: boolean }) {
-  const { locale, coach, hasProAi, memberProAi } = useStudio();
+  const { locale, coach, hasProAi, memberProAi, earlyPrices } = useStudio();
   const auth = useAuth();
   const u = getStudioCoachContent(locale).usage;
   const a = coach.state?.allowance;
@@ -33,10 +33,12 @@ export function UsageNote({ compact = false }: { compact?: boolean }) {
 
   // Early Lifetime: no coach access (lib/ai/access.ts), so no state either.
   if (!hasProAi && auth.isInsider && !auth.hasProAi) {
+    const early = earlyPrices;
+    if (!early) return null;
     return (
       <div className="s-nextci" role="note">
         <Sparkles size={16} />
-        <span style={{ flex: '1 1 220px' }}><b>{u.insiderTitle}.</b> {u.insiderBody}</span>
+        <span style={{ flex: '1 1 220px' }}><b>{u.insiderTitle}.</b> {u.insiderBody(`$${early.monthly}`, `$${early.yearly}`)}</span>
         <Link href="/app/you#billing" className="s-btn xs sec">{u.insiderCta}</Link>
       </div>
     );

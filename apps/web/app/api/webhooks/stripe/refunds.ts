@@ -40,6 +40,14 @@ export async function revokeForPayment(input: { kind: Kind; paymentIntent: strin
     const customer = id(session.customer) ?? input.customer;
     const where = userId ? eq(profiles.userId, userId) : customer ? eq(profiles.stripeCustomerId, customer) : null;
     if (!where) return 'lifetime: no account';
+    // An early Lifetime member's $399 upgrade: give back the early Lifetime
+    // they already owned (Pro features, no AI) instead of removing it.
+    const early = session.metadata?.earlyLifetimeAt ? new Date(session.metadata.earlyLifetimeAt) : null;
+    if (early && !Number.isNaN(early.getTime())) {
+      const back = await db.update(profiles).set({ lifetimePurchasedAt: early }).where(where).returning({ userId: profiles.userId });
+      await alert(`🚫 Lifetime upgrade ${label}: back to early Lifetime, AI access removed (${back.length} account).`);
+      return 'lifetime upgrade revoked';
+    }
     const rows = await db.update(profiles).set({
       lifetimePurchasedAt: null,
       // Without a Pro AI subscription, an 'active' row with no expiry would read

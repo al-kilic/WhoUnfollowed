@@ -15,7 +15,9 @@ import { getYouContent } from './you.content';
 import { SetRow, YouAccounts, YouLanguage } from './YouParts';
 import { YouBilling } from './YouBilling';
 import { YouHashScroll } from './YouHashScroll';
-import { proAiPricesAt, TOPUP_PRICE_USD } from '@/lib/pricing';
+import { earlyLifetimePricesAt, proAiPricesAt, TOPUP_PRICE_USD } from '@/lib/pricing';
+import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
+import { earlyOfferCoupons } from '@/lib/launchOffers';
 import { BriefToggle, CoachPrefs, SaveNote } from './YouPrefs';
 import { PlanReminders } from '../coach/PlanReminders';
 import { HoldToDelete } from './HoldToDelete';
@@ -28,7 +30,7 @@ import { SignOutButton } from './SignOutButton';
 
 const SECTIONS = [['profile', UserRound], ['coach', Sparkles], ['memory', Brain], ['billing', CreditCard], ['notifications', Bell], ['calendar', CalendarDays], ['privacy', ShieldCheck]] as const;
 
-export function YouSettings({ locale, a }: { locale: AppLocale; a: AccountSummary | null }) {
+export async function YouSettings({ locale, a }: { locale: AppLocale; a: AccountSummary | null }) {
   const t = getYouContent(locale);
   const sc = getStudioContent(locale);
   const k = getStudioCoachContent(locale).you;
@@ -47,6 +49,13 @@ export function YouSettings({ locale, a }: { locale: AppLocale; a: AccountSummar
     );
   }
   const { enabledOn, ...syncCopy } = ac.syncSetup;
+  // Early Lifetime sees its own prices, and the Lifetime upgrade only while it sells.
+  // Each offer shows only when its coupon is set, so the price shown is the price charged.
+  const coupons = earlyOfferCoupons();
+  const ep = earlyLifetimePricesAt();
+  const early = a.plan === 'earlyLifetime'
+    ? { monthly: coupons.monthly ? ep.monthly : null, yearly: coupons.yearly ? ep.yearly : null, lifetime: coupons.lifetime && (await getLifetimeAvailability()).status === 'open' ? ep.lifetime : null }
+    : undefined;
   const value = (v: string | null) => (v ? <span>{v}</span> : <span className="s-sub-t">{t.notSet}</span>);
 
   return (
@@ -64,7 +73,7 @@ export function YouSettings({ locale, a }: { locale: AppLocale; a: AccountSummar
               <AvatarPicker />
               <div className="s-col" style={{ gap: 3, minWidth: 0 }}>
                 <h2 style={{ fontSize: 18, fontWeight: 600, margin: 0, wordBreak: 'break-all' }}>{a.email}</h2>
-                <span className="s-sub-t" style={{ fontSize: 13 }}>{a.isInsider ? t.lifetime : a.hasProAi ? sc.plan.proAi : a.isPro ? sc.plan.pro : t.free}{a.memberSince ? ` · ${t.memberSince} ${date(a.memberSince)}` : ''}</span>
+                <span className="s-sub-t" style={{ fontSize: 13 }}>{a.plan === 'earlyLifetime' ? t.bill.earlyLifetime : a.isInsider ? t.lifetime : a.hasProAi ? sc.plan.proAi : a.isPro ? sc.plan.pro : t.free}{a.memberSince ? ` · ${t.memberSince} ${date(a.memberSince)}` : ''}</span>
               </div>
             </div>
             <div className="s-pad" style={{ borderTop: '1px solid var(--line)' }}><YouName initial={a.displayName} locale={locale} /></div>
@@ -94,7 +103,7 @@ export function YouSettings({ locale, a }: { locale: AppLocale; a: AccountSummar
 
           <section className="s-card" id="billing">
             <div className="s-hd"><h3 className="s-h3">{t.sections.billing}</h3>{a.status === 'grace' && a.graceEndsAt && <span className="s-pace warn">{ac.graceWarning(date(a.graceEndsAt))}</span>}</div>
-            <YouBilling b={{ plan: a.plan, isSubscriber: a.isSubscriber, periodEnd: a.periodEnd, cancelAt: a.cancelAt, proUntil: a.proUntil, isInsider: a.isInsider, prices: proAiPricesAt(), refillPrice: TOPUP_PRICE_USD }} />
+            <YouBilling b={{ plan: a.plan, isSubscriber: a.isSubscriber, periodEnd: a.periodEnd, cancelAt: a.cancelAt, proUntil: a.proUntil, isInsider: a.isInsider, prices: proAiPricesAt(), refillPrice: TOPUP_PRICE_USD, early }} />
           </section>
 
           <section className="s-card" id="notifications">

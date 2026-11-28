@@ -35,7 +35,7 @@ export interface StudioCoachContent {
     weekOf: (d: string) => string; sample: string; sampleNote: string; editionLine: (n: number) => string; writeMove: string; why: string; less: string;
     cards: { lab: string; t: string; p: string; cap: string }[];
   };
-  usage: { near: (d: string | null) => string; empty: (d: string | null) => string; refill: (price: string) => string; pace: string; gift: string; dismiss: string; insiderTitle: string; insiderBody: string; insiderCta: string };
+  usage: { near: (d: string | null) => string; empty: (d: string | null) => string; refill: (price: string) => string; pace: string; gift: string; dismiss: string; insiderTitle: string; insiderBody: (m: string, y: string) => string; insiderCta: string };
 }
 
 const EN: StudioCoachContent = {
@@ -110,9 +110,9 @@ const EN: StudioCoachContent = {
     pace: "You've used a lot today. Your coach is back tomorrow.",
     gift: 'Your thank-you gift of coach use is in your account. It never expires.',
     dismiss: 'Got it',
-    insiderTitle: 'Your Lifetime plan',
-    insiderBody: 'You keep every Pro feature for life. The coach is a separate monthly plan, and we are working on a thank-you for early Lifetime members.',
-    insiderCta: 'What this means',
+    insiderTitle: 'Your early Lifetime price',
+    insiderBody: (m, y) => `The coach costs you less: ${m} a month or ${y} a year.`,
+    insiderCta: 'See your prices',
   },
 };
 
@@ -188,9 +188,9 @@ const ES: StudioCoachContent = {
     pace: 'Hoy usaste mucho tu coach. Vuelve mañana.',
     gift: 'Tu regalo de agradecimiento con uso del coach ya está en tu cuenta. No vence nunca.',
     dismiss: 'Entendido',
-    insiderTitle: 'Tu plan De por vida',
-    insiderBody: 'Conservas todas las funciones Pro de por vida. El coach es un plan mensual aparte, y estamos preparando un agradecimiento para los primeros miembros De por vida.',
-    insiderCta: 'Qué significa',
+    insiderTitle: 'Tu precio de primer miembro',
+    insiderBody: (m, y) => `El coach te cuesta menos: ${m} al mes o ${y} al año.`,
+    insiderCta: 'Ver tus precios',
   },
 };
 
@@ -266,9 +266,9 @@ const PT: StudioCoachContent = {
     pace: 'Você usou bastante o seu coach hoje. Ele volta amanhã.',
     gift: 'Seu presente de agradecimento com uso do coach já está na sua conta. Ele nunca expira.',
     dismiss: 'Entendi',
-    insiderTitle: 'Seu plano Vitalício',
-    insiderBody: 'Você mantém todos os recursos Pro para sempre. O coach é um plano mensal à parte, e estamos preparando um agradecimento para os primeiros membros Vitalício.',
-    insiderCta: 'O que isso significa',
+    insiderTitle: 'Seu preço de primeiro membro',
+    insiderBody: (m, y) => `O coach custa menos para você: ${m} por mês ou ${y} por ano.`,
+    insiderCta: 'Ver seus preços',
   },
 };
 

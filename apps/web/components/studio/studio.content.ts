@@ -29,7 +29,7 @@ export interface StudioContent {
   backToSite: string;
   // The sidebar logo: hover turns it into a way home to the main site.
   homeLabel: string;
-  plan: { free: string; pro: string; proAi: string };
+  plan: { free: string; pro: string; proAi: string; earlyLifetime: string };
   comingLater: string;
   soon: string;
   upgradePro: { title: string; body: string; cta: string };
@@ -79,7 +79,7 @@ const EN: StudioContent = {
   saveStudio: 'Save your Studio',
   backToSite: 'Back to the site',
   homeLabel: 'Back to whounfollowed.co',
-  plan: { free: 'Free', pro: 'Pro', proAi: 'Pro AI' },
+  plan: { free: 'Free', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Early Lifetime' },
   comingLater: 'Coming later',
   soon: 'Soon',
   upgradePro: { title: 'You have Pro', body: "Your coach runs on a small trial gift. Pro AI adds generous monthly use.", cta: 'Upgrade to Pro AI' },
@@ -143,7 +143,7 @@ const ES: StudioContent = {
   saveStudio: 'Guarda tu Studio',
   backToSite: 'Volver al sitio',
   homeLabel: 'Volver a whounfollowed.co',
-  plan: { free: 'Gratis', pro: 'Pro', proAi: 'Pro AI' },
+  plan: { free: 'Gratis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'De por vida (primeros)' },
   comingLater: 'Próximamente',
   soon: 'Pronto',
   upgradePro: { title: 'Tienes Pro', body: "Tu coach funciona con un pequeño regalo de prueba. Pro AI suma un uso mensual generoso.", cta: 'Pasar a Pro AI' },
@@ -207,7 +207,7 @@ const PT: StudioContent = {
   saveStudio: 'Salve seu Studio',
   backToSite: 'Voltar ao site',
   homeLabel: 'Voltar para whounfollowed.co',
-  plan: { free: 'Grátis', pro: 'Pro', proAi: 'Pro AI' },
+  plan: { free: 'Grátis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Vitalício (primeiros)' },
   comingLater: 'Em breve',
   soon: 'Em breve',
   upgradePro: { title: 'Você tem o Pro', body: "Seu coach usa um pequeno presente de teste. O Pro AI adiciona uso mensal generoso.", cta: 'Mudar para o Pro AI' },

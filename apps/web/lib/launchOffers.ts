@@ -4,7 +4,9 @@ import type { ProAiInterval } from '@/lib/pricing';
 // Launch offers for people who paid before Pro AI existed (founder, 2026-11-24;
 // .claude/reference/usage-allowance-spec.md):
 //   - Early Lifetime (bought before EARLY_LIFETIME_BEFORE, the $19.99-$99 ladder):
-//     60% off Pro AI MONTHLY, forever, whatever the monthly price is. Never yearly.
+//     60% off Pro AI monthly and 34.78% off yearly, forever, following the
+//     price; and $100 off the $499 Lifetime while it sells (founder, 2026-11-29,
+//     see EARLY_LIFETIME_OFF in lib/pricing.ts).
 //   - Old yearly Pro (the one-time 365-day unlock): $9.99 off a Pro AI YEARLY
 //     plan bought within LAUNCH_OFFER_DAYS of the launch date.
 // Both are Stripe coupons the founder creates in the dashboard; their ids come
@@ -63,7 +65,7 @@ export async function boughtYearlyUnlock(stripe: SessionLister, who: { customerI
   return false;
 }
 
-export type LaunchOffer = 'insider60' | 'yearly_loyalty';
+export type LaunchOffer = 'insider60' | 'insider_yearly' | 'yearly_loyalty' | 'early_lifetime_upgrade';
 
 export interface OfferProfile {
   lifetimePurchasedAt: Date | null;
@@ -86,12 +88,26 @@ export async function checkoutDiscount(
     if (!isEarlyLifetime(profile)) return null;
     return couponFrom(env.STRIPE_COUPON_INSIDER_MONTHLY, 'insider60');
   }
+  if (isEarlyLifetime(profile)) return couponFrom(env.STRIPE_COUPON_INSIDER_YEARLY, 'insider_yearly');
   // Yearly: only for old one-time Pro buyers, only inside the launch window.
   // An old unlock always left an expiry date on the profile, so skip the Stripe
   // lookup for everyone else.
   if (!launchOfferOpen(now, env) || !profile.subscriptionExpiresAt) return null;
   if (!(await boughtYearlyUnlock(stripe, { customerId: profile.stripeCustomerId, email }, env))) return null;
   return couponFrom(env.STRIPE_COUPON_YEARLY_LOYALTY, 'yearly_loyalty');
+}
+
+// Which early Lifetime coupons are set. Studio shows an early price only when
+// its coupon exists, so nobody sees $4 and is charged the full price.
+export function earlyOfferCoupons(env: NodeJS.ProcessEnv = process.env): { monthly: boolean; yearly: boolean; lifetime: boolean } {
+  const set = (v: string | undefined) => !!v?.trim();
+  return { monthly: set(env.STRIPE_COUPON_INSIDER_MONTHLY), yearly: set(env.STRIPE_COUPON_INSIDER_YEARLY), lifetime: set(env.STRIPE_COUPON_EARLY_LIFETIME_UPGRADE) };
+}
+
+// Early Lifetime buying the $499 Lifetime (with Pro AI): $100 off, once.
+export function lifetimeUpgradeDiscount(profile: Pick<OfferProfile, 'lifetimePurchasedAt'> | null | undefined, env: NodeJS.ProcessEnv = process.env): { coupon: string; offer: LaunchOffer } | null {
+  if (!isEarlyLifetime(profile)) return null;
+  return couponFrom(env.STRIPE_COUPON_EARLY_LIFETIME_UPGRADE, 'early_lifetime_upgrade');
 }
 
 function couponFrom(id: string | undefined, offer: LaunchOffer): { coupon: string; offer: LaunchOffer } | null {

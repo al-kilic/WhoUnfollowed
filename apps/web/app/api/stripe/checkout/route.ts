@@ -16,7 +16,7 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { localizedPathname } from '@/i18n/localizedPathname';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { checkoutConsent } from '@/lib/checkoutConsent';
-import { checkoutDiscount } from '@/lib/launchOffers';
+import { checkoutDiscount, lifetimeUpgradeDiscount } from '@/lib/launchOffers';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
     // don't create duplicates; otherwise prefill the email.
     const profile = await db.query.profiles.findFirst({
       where: eq(profiles.userId, user.id),
-      columns: { stripeCustomerId: true },
+      columns: { stripeCustomerId: true, lifetimePurchasedAt: true },
     });
     if (profile?.stripeCustomerId) {
       sessionParams.customer = profile.stripeCustomerId;
@@ -107,6 +107,16 @@ export async function POST(request: NextRequest) {
       sessionParams.customer_email = user.email;
     }
     metadata.userId = user.id;
+    // Early Lifetime upgrading: $100 off (no promotion-code box with a fixed
+    // discount). The old purchase date rides along so a refund of this one
+    // gives back the early Lifetime instead of removing it (refunds.ts).
+    const upgrade = isLifetime ? lifetimeUpgradeDiscount(profile) : null;
+    if (upgrade && profile?.lifetimePurchasedAt) {
+      sessionParams.discounts = [{ coupon: upgrade.coupon }];
+      delete sessionParams.allow_promotion_codes;
+      metadata.offer = upgrade.offer;
+      metadata.earlyLifetimeAt = profile.lifetimePurchasedAt.toISOString();
+    }
   } else if (email) {
     sessionParams.customer_email = email;
   }
