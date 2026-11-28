@@ -27,7 +27,7 @@ export function initDeck(x: FxCtx, ppl: People) {
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
   const card = (p: readonly [string, string, string]) => {
     const c = document.createElement('div'); c.className = 'dcard';
-    c.innerHTML = `<div class="dc-h"><span class="av ring ph"><img src="${p[2]}" alt="" width="50" height="50" decoding="async"></span><span><b>@${esc(p[0])}</b><small>${esc(x.t.platform)}</small></span></div>`
+    c.innerHTML = `<div class="dc-h"><span class="av ring ph"><img src="${p[2]}" alt="${esc(x.t.photoAlt.replace('{h}', p[0]))}" width="50" height="50" decoding="async"></span><span><b>@${esc(p[0])}</b><small>${esc(x.t.platform)}</small></span></div>`
       + `<div class="dc-f"><div><span>${esc(x.t.follow)}</span><b>${esc(x.t.since.replace('{d}', p[1]))}</b></div><div><span>${esc(x.t.follows)}</span><b class="no">${esc(x.t.no)}</b></div></div>`
       + `<button class="ufb" type="button">${icSvg('minus', 13)}${esc(x.t.unfollow)}</button>`;
     x.on(c.querySelector('button'), 'click', () => peel());

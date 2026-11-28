@@ -124,7 +124,7 @@ export const PT: HomeCopy = {
     lab: 'Preços', h2: 'Grátis para a lista. Pro AI para o resto.', billAria: 'Período de cobrança', monthly: 'Mensal', yearly: 'Anual', save: 'economize {p}%',
     free: 'Grátis', noSignUp: 'sem cadastro', forever: 'para sempre',
     freeList: ['Todos que não te seguem de volta', 'Instagram, Threads e TikTok', 'Organize, busque, mantenha ou deixe de seguir', 'Baixe a lista em CSV', 'Com uma conta grátis: um lembrete quando for hora de conferir de novo', 'Nada é enviado, sem senha'],
-    fprev: 'não te seguem de volta', preel: { aria: 'O que o Pro AI faz, uma amostra curta', sample: 'Amostra', go: 'Teste com dados de amostra', scenes: ['Quem deixou de te seguir', 'Uma nota antes de postar', 'Pergunte ao coach', 'Lembretes nos seus dias de postar'], left: 'deixou de te seguir', since: '3 saíram desde o seu último export', good: 'O gancho funciona', fix: 'Ajuste: encurte a primeira linha', ask: 'Por que perdi 12 seguidores?', answer: '9 saíram depois do seu Reel de terça. Tente um carrossel na quinta às 18:00.', app: 'WhoUnfollowed', now: 'agora', noteT: 'Hora de postar seu carrossel', noteB: 'Sua legenda está pronta. Melhor horário hoje: 18:00.' }, useFree: 'Use grátis', freeNote: 'Grátis para sempre. O Pro AI é opcional.',
+    fprev: 'não te seguem de volta', preel: { aria: 'O que o Pro AI faz, uma amostra curta', photoAlt: 'Foto de perfil de @viv.runs', sample: 'Amostra', go: 'Teste com dados de amostra', scenes: ['Quem deixou de te seguir', 'Uma nota antes de postar', 'Pergunte ao coach', 'Lembretes nos seus dias de postar'], left: 'deixou de te seguir', since: '3 saíram desde o seu último export', good: 'O gancho funciona', fix: 'Ajuste: encurte a primeira linha', ask: 'Por que perdi 12 seguidores?', answer: '9 saíram depois do seu Reel de terça. Tente um carrossel na quinta às 18:00.', app: 'WhoUnfollowed', now: 'agora', noteT: 'Hora de postar seu carrossel', noteB: 'Sua legenda está pronta. Melhor horário hoje: 18:00.' }, useFree: 'Use grátis', freeNote: 'Grátis para sempre. O Pro AI é opcional.',
     pro: 'Pro AI', everything: 'Tudo', perMonth: 'por mês', perYear: 'por ano',
     proList: ['Quem deixou de te seguir, com cada exportação guardada', 'Fãs reais, seguidores fantasma, pedidos pendentes', 'Legendas e carrosséis com a sua voz', 'Uma nota e ajustes exatos antes de postar', 'Um plano de posts nos seus melhores dias, com lembretes', 'Acompanhamento de metas por email', 'Pergunte qualquer coisa ao coach'],
     credits: '**Uso mensal generoso:** renova todo mês', seeAll: 'Veja tudo o que o Pro AI inclui', start: 'Começar o Pro AI',
@@ -174,7 +174,7 @@ export const PT: HomeCopy = {
     privacy: 'Só o que você escreve aqui é enviado. Sua exportação, nunca.',
   },
   fx: {
-    handle: 'sua.conta', follow: 'Você segue', since: 'desde {d}', follows: 'Te segue', no: 'Não', unfollow: 'Deixar de seguir', platform: 'Instagram',
+    handle: 'sua.conta', follow: 'Você segue', since: 'desde {d}', follows: 'Te segue', no: 'Não', unfollow: 'Deixar de seguir', platform: 'Instagram', photoAlt: 'Foto de perfil de @{h}', anyPhotoAlt: 'Foto de perfil de exemplo', postAlt: 'Foto de post de exemplo',
     hookStrong: 'gancho forte', noQuestion: 'sem pergunta', question: 'Qual você guardaria?', body: ' Deixei a que eu mais gosto para o fim.',
     missing: 'falta', added: 'adicionada', yours: 'Seu', reel: 'Reel', story: 'Story', carousel: 'Carrossel', tip: 'nov · {n}',
   },

@@ -59,7 +59,7 @@ export function initTools(x: FxCtx, ppl: People) {
   let k = 20;
   x.$$('.rr2 .av, .left-row .av, .ad, .ic .av', stage).forEach((a) => {
     a.textContent = ''; a.classList.add('ph');
-    const im = document.createElement('img'); im.src = ppl.photos[k++ % ppl.photos.length]!; im.alt = ''; im.decoding = 'async'; a.appendChild(im);
+    const im = document.createElement('img'); im.src = ppl.photos[k++ % ppl.photos.length]!; im.alt = x.t.anyPhotoAlt; im.decoding = 'async'; a.appendChild(im);
   });
   const stageBox = x.$('.stage');
   if (x.fine && !x.reduce && stageBox) x.on(stageBox, 'pointermove', (e) => {

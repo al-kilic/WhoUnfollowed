@@ -24,7 +24,7 @@ export function ProReel({ c }: { c: HomeCopy['pricing']['preel'] }) {
         <div className="pr-sc on" data-k="0">
           <span className="pr-t">{t[0]}</span>
           <div className="pr-unf">
-            <span className="av ph"><Image src={AVATARS[6]!} alt="" width={30} height={30} /></span>
+            <span className="av ph"><Image src={AVATARS[6]!} alt={c.photoAlt} width={30} height={30} /></span>
             <b>@viv.runs</b>
             <span className="pr-pill bad">{c.left}</span>
           </div>

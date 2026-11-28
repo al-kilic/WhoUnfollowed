@@ -18,7 +18,7 @@ export function HomeFooter({ c, base = '' }: { c: HomeCopy['footer']; base?: str
       <div className="wrap">
         <div className="fgrid">
           <div className="fbrand">
-            <a className="brand" href={`${base}#top`} style={{ padding: 0 }}><Image src="/logo.png" alt="" width={26} height={26} />WhoUnfollowed</a>
+            <a className="brand" href={`${base}#top`} style={{ padding: 0 }}><Image src="/logo.png" alt="WhoUnfollowed" width={26} height={26} /><span aria-hidden="true">WhoUnfollowed</span></a>
             <p>{c.blurb}</p>
             <FooterDonate c={c} />
           </div>

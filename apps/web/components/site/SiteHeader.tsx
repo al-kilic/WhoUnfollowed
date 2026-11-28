@@ -51,7 +51,7 @@ export function SiteHeader() {
     <div className={`hm hm-hdr ${HM_FONTS}`}>
       <header className={`nav${scrolled ? ' scrolled' : ''}`}>
         <div className="wrap">
-          <Link className="brand" href="/"><Image src="/logo.png" alt="" width={26} height={26} />WhoUnfollowed</Link>
+          <Link className="brand" href="/"><Image src="/logo.png" alt="WhoUnfollowed" width={26} height={26} /><span aria-hidden="true">WhoUnfollowed</span></Link>
           <NavMenus c={c} open={menu} setOpen={setMenu} />
           <div className="nav-r">
             <a className="icon-b gh-b" href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label={c.github}><Ic n="gh" s={17} /></a>

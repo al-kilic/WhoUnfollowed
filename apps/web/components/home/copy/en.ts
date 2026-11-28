@@ -125,7 +125,7 @@ export const EN = {
     lab: 'Pricing', h2: 'Free for the list. Pro AI for the rest.', billAria: 'Billing period', monthly: 'Monthly', yearly: 'Yearly', save: 'save {p}%',
     free: 'Free', noSignUp: 'no sign up', forever: 'forever',
     freeList: ["Everyone who doesn't follow you back", 'Instagram, Threads and TikTok', 'Sort, search, keep or unfollow', 'Download the list as a CSV', "With a free account: a reminder when it's time to check again", 'Nothing uploaded, no password'],
-    fprev: "don't follow you back", preel: { aria: 'What Pro AI does, a short sample', sample: 'Sample', go: 'Try it on sample data', scenes: ['Who unfollowed you', 'A score before you post', 'Ask the coach anything', 'Reminders on your posting days'], left: 'unfollowed you', since: '3 left since your last export', good: 'Hook is strong', fix: 'Fix: shorten the first line', ask: 'Why did I lose 12 followers?', answer: '9 left after your Tuesday Reel. Try a carousel on Thursday at 18:00.', app: 'WhoUnfollowed', now: 'now', noteT: 'Time to post your carousel', noteB: 'Your caption is ready. Best time today: 18:00.' }, useFree: 'Use it free', freeNote: 'Free for good. Pro AI is optional.',
+    fprev: "don't follow you back", preel: { aria: 'What Pro AI does, a short sample', photoAlt: 'Profile photo of @viv.runs', sample: 'Sample', go: 'Try it on sample data', scenes: ['Who unfollowed you', 'A score before you post', 'Ask the coach anything', 'Reminders on your posting days'], left: 'unfollowed you', since: '3 left since your last export', good: 'Hook is strong', fix: 'Fix: shorten the first line', ask: 'Why did I lose 12 followers?', answer: '9 left after your Tuesday Reel. Try a carousel on Thursday at 18:00.', app: 'WhoUnfollowed', now: 'now', noteT: 'Time to post your carousel', noteB: 'Your caption is ready. Best time today: 18:00.' }, useFree: 'Use it free', freeNote: 'Free for good. Pro AI is optional.',
     pro: 'Pro AI', everything: 'Everything', perMonth: 'a month', perYear: 'a year',
     proList: ['Who unfollowed you, every export kept', 'Real fans, ghost followers, waiting requests', 'Captions and carousels in your voice', 'A score and exact fixes before you post', 'A posting plan around your best days, with reminders', 'Goal check-ins by email', 'Ask the coach anything'],
     credits: '**Generous monthly use:** resets every month', seeAll: 'See everything in Pro AI', start: 'Start Pro AI',
@@ -175,7 +175,7 @@ export const EN = {
     privacy: 'Only what you type here is sent. Your export never is.',
   },
   fx: {
-    handle: 'your.account', follow: 'You follow them', since: 'since {d}', follows: 'They follow you', no: 'No', unfollow: 'Unfollow', platform: 'Instagram',
+    handle: 'your.account', follow: 'You follow them', since: 'since {d}', follows: 'They follow you', no: 'No', unfollow: 'Unfollow', platform: 'Instagram', photoAlt: 'Profile photo of @{h}', anyPhotoAlt: 'Sample profile photo', postAlt: 'Sample post photo',
     hookStrong: 'strong hook', noQuestion: 'no question', question: 'Which one would you keep?', body: ' Saved the one I like most for last.',
     missing: 'missing', added: 'added', yours: 'Yours', reel: 'Reel', story: 'Story', carousel: 'Carousel', tip: 'Nov · {n}',
   },

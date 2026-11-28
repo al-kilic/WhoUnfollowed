@@ -16,7 +16,7 @@ export function initPricing(x: FxCtx, ppl: People) {
     const h = ppl.handles[k % ppl.handles.length]!, p = ppl.photos[k % ppl.photos.length]!; k++;
     const r = document.createElement('div'); r.className = 'fp-r';
     const av = document.createElement('span'); av.className = 'av ph';
-    const im = document.createElement('img'); im.src = p; im.alt = ''; av.appendChild(im);
+    const im = document.createElement('img'); im.src = p; im.alt = x.t.photoAlt.replace('{h}', h); av.appendChild(im);
     const u = document.createElement('span'); u.className = 'fp-u'; u.textContent = `@${h}`;
     const b = document.createElement('span'); b.className = 'fp-b'; b.textContent = x.t.unfollow;
     r.append(av, u, b);
