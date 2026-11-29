@@ -9,6 +9,7 @@ import { users, cloudSnapshots, profiles } from '@/lib/db/schema';
 import { validateRequest, invalidateSession } from '@/lib/auth/session';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
+import { ageDays, deletedPlan, reportAccountDeleted } from '@/lib/accountDeleted';
 
 const ARGON2_OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 
@@ -84,11 +85,14 @@ export async function deleteAccountAction() {
   const { user, session } = await validateRequest();
   if (!user || !session) redirect('/login');
 
-  if (isStripeConfigured()) {
-    const profile = await db.query.profiles.findFirst({
-      where: eq(profiles.userId, user.id),
-    });
+  const profile = await db.query.profiles.findFirst({
+    where: eq(profiles.userId, user.id),
+  });
+  // Read before the rows go: only the plan and the account's age are reported.
+  const plan = deletedPlan(profile);
+  const account = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { createdAt: true } });
 
+  if (isStripeConfigured()) {
     if (profile?.stripeSubscriptionId) {
       const stripe = getStripe();
       try {
@@ -112,6 +116,7 @@ export async function deleteAccountAction() {
   // live in Postgres, not on disk), sync_settings, email verifications,
   // password resets, feedback and unfollow plans.
   await db.delete(users).where(eq(users.id, user.id));
+  await reportAccountDeleted(plan, ageDays(account?.createdAt)).catch(() => null);
 
   redirect('/');
 }
