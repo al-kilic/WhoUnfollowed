@@ -12,7 +12,8 @@ export function initVideo(x: FxCtx) {
   x.on(vid, 'ended', () => { vid.currentTime = START; if (on) play(); });
   if (!x.reduce) x.watch(vid, (e) => {
     on = e.isIntersecting;
-    if (on) { vid.preload = 'auto'; if (vid.readyState >= 1) play(); else x.on(vid, 'loadedmetadata', () => { if (on) play(); }, { once: true }); }
+    // preload="none" in the markup keeps the 3 MB file off the first page load; fetch it once it's on screen.
+    if (on) { vid.preload = 'auto'; if (vid.readyState >= 1) play(); else { x.on(vid, 'loadedmetadata', () => { if (on) play(); }, { once: true }); vid.load(); } }
     else if (!vid.paused) vid.pause();
   }, { threshold: 0.5 });
   const chaps = x.$$('#chaps button');

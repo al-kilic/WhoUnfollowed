@@ -34,7 +34,7 @@ export function HomeFlow({ c }: { c: HomeCopy['flow'] }) {
           </div>
         </div>
         <div className="vid rv" id="video">
-          <video id="vid" src={EXPORT_VIDEO.src} poster={EXPORT_VIDEO.poster} controls playsInline muted preload="metadata" />
+          <video id="vid" src={EXPORT_VIDEO.src} poster={EXPORT_VIDEO.poster} controls playsInline muted preload="none" />
           <div className="vinfo"><span className="lab">{c.vLab}</span><h3>{c.vH}</h3>
             <div className="chaps" id="chaps">
               {c.chapters.map((t, i) => <button key={t} type="button" data-t={CHAPTERS[i]}><span>{t}</span><span className="mono">{clock(CHAPTERS[i]!)}</span></button>)}
