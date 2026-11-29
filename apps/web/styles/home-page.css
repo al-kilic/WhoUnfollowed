@@ -764,6 +764,8 @@
 html.light .hm .h-amb i{opacity:.4}
 @media (prefers-color-scheme: light){html:not(.dark) .hm .h-amb i{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.hm .h-amb i{animation:none;transition:none}}
+/* Phones: the blurred blobs stay put. Moving 70px blurs repaint constantly and cost the most on slow GPUs. */
+@media (max-width:760px){.hm .h-amb i{animation:none}}
 
 .hm .h1{line-height:.96}
 .hm .h1 .ln{padding-bottom:.04em}

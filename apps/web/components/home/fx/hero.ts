@@ -53,7 +53,14 @@ export function initDeck(x: FxCtx, ppl: People) {
   x.later(() => showSet(0), 600);
   let vis = true;
   x.watch(deck, (e) => { vis = e.isIntersecting; }, { threshold: 0.3 });
-  if (!x.reduce) x.every(() => { if (vis && !document.hidden && !deck.matches(':hover')) peel(); }, 2800);
+  // The first card waits until 4 s after the page has loaded, so the opening
+  // screen holds still while it loads (PageSpeed's Speed Index counts every
+  // visual change); after that one peels every 2.8 s.
+  const auto = () => x.every(() => { if (vis && !document.hidden && !deck.matches(':hover')) peel(); }, 2800);
+  if (!x.reduce) {
+    if (document.readyState === 'complete') x.later(auto, 4000);
+    else x.on(window, 'load', () => x.later(auto, 4000), { once: true });
+  }
 }
 
 // A soft light follows the cursor in the hero; the deck tilts a little.
