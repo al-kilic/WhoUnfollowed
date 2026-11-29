@@ -52,7 +52,8 @@ html:has(.hm-page){scroll-behavior:smooth;scroll-padding-top:84px}
 .hm .grid-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%);opacity:.5}
 .hm .pill{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap}
 .hm .pill.bad{background:var(--bad-soft);color:var(--bad)}.hm .pill.good{background:var(--good-soft);color:var(--good)}
-.hm .pill.acc{background:var(--acc-soft);color:var(--accent)}.hm .pill.warn{background:var(--warn-soft);color:var(--warn)}
+/* Text a touch toward --ink: plain --accent on its soft tint was 4.4:1 at 11px in light mode (AA needs 4.5). */
+.hm .pill.acc{background:var(--acc-soft);color:color-mix(in oklab,var(--accent) 82%,var(--ink))}.hm .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .hm .chip{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:var(--acc-soft);color:var(--accent);text-transform:uppercase}
 .hm .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;color:#fff;flex:none}
 .hm .meter{height:5px;border-radius:5px;background:var(--line);overflow:hidden}
