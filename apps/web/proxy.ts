@@ -10,7 +10,19 @@ const intlMiddleware = createIntlMiddleware(routing);
 // /history) only redirect into Studio now, which handles signed-out visitors
 // itself; /account and /settings do the same. Real checks run server-side.
 function legacyMiddleware(request: NextRequest) {
-  return intlMiddleware(request);
+  const res = intlMiddleware(request);
+  const lang = contentLanguage(request.nextUrl.pathname);
+  if (lang) res.headers.set('Content-Language', lang);
+  return res;
+}
+
+// The root layout always renders <html lang="en"> (it must not read the
+// request), and es/pt pages fix it with a script. Crawlers that read the raw
+// HTML (Bing's first pass, most AI crawlers) never run it, so es/pt pages
+// also say their language in the Content-Language header.
+export function contentLanguage(path: string): 'es' | 'pt' | null {
+  const m = /^\/(es|pt)(?:\/|$)/.exec(path);
+  return m ? (m[1] as 'es' | 'pt') : null;
 }
 
 // The routes this middleware handled before the staging gate existed (the

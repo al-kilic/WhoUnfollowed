@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BlogIndex } from './BlogIndex';
 import { BLOG_POSTS } from './posts';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: 'Honest guides on seeing who unfollowed you, finding non-followers and ghost followers, and tracking your Instagram safely. No growth hacks, no password required.',
   alternates: { canonical: `${SITE_URL}/blog`, types: { 'application/rss+xml': `${SITE_URL}/feeds/blog.xml` } },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     type: 'website',
     title: 'WhoUnfollowed Blog',
     description: 'Honest guides on Instagram follower tracking, privacy, and account health.',

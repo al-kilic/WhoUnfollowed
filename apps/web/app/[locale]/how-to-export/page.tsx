@@ -9,6 +9,7 @@ import { HowToExportContent } from './HowToExportContent';
 import { getHowToExportContent } from './content';
 import { EXPORT_VIDEO } from '@/components/exportVideo/videoChapters';
 import { SitePage } from '@/components/landing/SitePage';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -87,6 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {
+      images: DEFAULT_OG_IMAGES,
       title: meta.title,
       description: meta.description,
       url: `${SITE_URL}${canonical}`,

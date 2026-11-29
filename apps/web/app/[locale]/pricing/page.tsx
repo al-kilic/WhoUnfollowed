@@ -23,6 +23,7 @@ import { getPricingMore } from './pricingMore.content';
 import { PRO_AI_PRICE_SUMMARY, PRO_AI_PRICE_SUMMARY_ES, PRO_AI_PRICE_SUMMARY_PT } from '@/lib/pricing';
 import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
 import { isLifetimeMember } from '@/lib/flags';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -68,6 +69,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {
+      images: DEFAULT_OG_IMAGES,
       type: 'website',
       title: meta.title,
       description: meta.ogDescription,

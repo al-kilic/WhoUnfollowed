@@ -111,3 +111,13 @@ describe('safeNext', () => {
     for (const bad of ['https://evil.test', '//evil.test', '/\\evil.test', 'app', '', null, '/beta-access?next=/x']) expect(safeNext(bad)).toBe('/');
   });
 });
+
+describe('contentLanguage', () => {
+  it('names the language of es and pt pages only', async () => {
+    const { contentLanguage } = await import('./proxy');
+    expect(contentLanguage('/es')).toBe('es');
+    expect(contentLanguage('/pt/pricing')).toBe('pt');
+    expect(contentLanguage('/pricing')).toBeNull();
+    expect(contentLanguage('/estimate')).toBeNull();
+  });
+});

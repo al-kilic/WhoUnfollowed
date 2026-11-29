@@ -10,6 +10,7 @@ import { compareFaq } from './faq';
 import { CompareDetailContent } from './CompareDetailContent';
 import { getCompareDetailUiContent } from './detailContent';
 import { SitePage } from '@/components/landing/SitePage';
+import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: resolved.metaDescription,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {
+      images: DEFAULT_OG_IMAGES,
       type: 'article',
       title: resolved.metaTitle,
       description: resolved.metaDescription,
@@ -51,6 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       alternateLocale: ogAlternateLocales(locale),
     },
     twitter: {
+      images: DEFAULT_TWITTER_IMAGES,
       card: 'summary_large_image',
       title: resolved.metaTitle,
       description: resolved.metaDescription,

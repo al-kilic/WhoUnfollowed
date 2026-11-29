@@ -16,6 +16,7 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getHomeContent } from './homeContent';
+import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -65,12 +66,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: meta.description,
     alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
     openGraph: {
+      images: DEFAULT_OG_IMAGES,
       title: meta.title,
       description: meta.description,
       locale: OG_LOCALE[locale],
       alternateLocale: ogAlternateLocales(locale),
     },
     twitter: {
+      images: DEFAULT_TWITTER_IMAGES,
       title: meta.title,
       description: meta.description,
     },

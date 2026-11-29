@@ -5,6 +5,7 @@ import { StudioFrame } from '@/components/studio/StudioFrame';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { BLOG_POSTS } from '@/app/blog/posts';
+import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const AUTHOR_URL = `${SITE_URL}/author/alan-kilic`;
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     'Alan Kilic is the independent developer behind WhoUnfollowed. Read his guides on Instagram followers, unfollowers and keeping your data private.',
   alternates: { canonical: AUTHOR_URL },
   openGraph: {
+    images: DEFAULT_OG_IMAGES,
     type: 'profile',
     title: 'Alan Kilic, Founder of WhoUnfollowed',
     description:
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
     siteName: 'WhoUnfollowed',
   },
   twitter: {
+    images: DEFAULT_TWITTER_IMAGES,
     card: 'summary_large_image',
     title: 'Alan Kilic, Founder of WhoUnfollowed',
     description: 'Independent developer behind WhoUnfollowed. Privacy-first software, honest guides.',
