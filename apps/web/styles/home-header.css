@@ -40,9 +40,25 @@
   .hm .burger{display:grid}
   .hm .mnav{position:fixed;inset:62px 0 0;background:var(--bg);z-index:49;padding:16px 20px 40px;overflow:auto}
   .hm .mnav.open{display:grid;align-content:start;gap:2px}
-  .hm .mnav a,.hm .mnav .lab{padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-size:17px}
-  .hm .mnav .lab{font-size:11px;border:0;padding-top:20px}
-  .hm .mnav .lang{display:flex;width:max-content;margin:18px 0 0}
+  /* Phone menu: the main links first, big and in reach; How it works and the
+     guides fold away below (MobileNav.tsx). */
+  .hm .mnav .lab{font-size:11px;padding:6px 4px 4px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono)}
+  .hm .mnav .m-main{display:grid}
+  .hm .mnav .m-main>a,.hm .mnav .m-main .m-out{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);text-decoration:none;font-size:18px;color:var(--ink)}
+  .hm .mnav .m-main .chip{margin-left:2px}
+  .hm .mnav .m-studio{color:var(--accent);font-weight:600}
+  .hm .mnav .m-studio span{margin-left:auto}
+  .hm .mnav .m-more{border-bottom:1px solid var(--line)}
+  .hm .mnav .m-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 4px;font-size:15px;color:var(--ink2);cursor:pointer}
+  .hm .mnav .m-more summary::-webkit-details-marker{display:none}
+  .hm .mnav .m-more summary .ch{width:12px;height:12px;opacity:.6;transition:transform .2s}
+  .hm .mnav .m-more[open] summary .ch{transform:rotate(180deg)}
+  .hm .mnav .m-more:first-of-type{margin-top:14px;border-top:1px solid var(--line)}
+  .hm .mnav .m-list{display:grid;padding:0 4px 12px}
+  .hm .mnav .m-list.two{grid-template-columns:1fr 1fr;column-gap:12px}
+  .hm .mnav .m-list a{display:flex;align-items:center;min-height:40px;font-size:14.5px;color:var(--ink2);text-decoration:none}
+  .hm .mnav .m-list a.all{grid-column:1/-1;color:var(--accent)}
+  .hm .mnav .lang{display:flex;width:max-content;margin:20px 0 0}
 }
 @media (max-width:560px){
   .hm .nav .studio-b{display:none}
@@ -131,7 +147,7 @@ html.light .hm .sbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 14
 .hm .acc-m form{margin:0}
 .hm .acc-mail{display:block;padding:8px 10px 10px;font:12px var(--mono);color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm a.lang-o{text-decoration:none}
-.hm .mnav .m-out{padding:12px 4px;border:0;border-bottom:1px solid var(--line);font-size:17px;width:100%;text-align:left;background:none;color:inherit}
+.hm .mnav .m-out{border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;color:inherit;font:inherit}
 @media (max-width:1060px){.hm .nav-r .acc-dd,.hm .nav-r .acc-in,.hm .nav-r .acc-ph{display:none}}
 
 /* Slim menus: one line per item, compact. */

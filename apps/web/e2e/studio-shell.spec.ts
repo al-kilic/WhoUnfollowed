@@ -64,6 +64,8 @@ test.describe('on a phone', () => {
     const drawer = page.getByRole('dialog', { name: 'Open menu' });
     const close = drawer.locator('.s-side').getByRole('button', { name: 'Close menu' });
     await expect(close).toBeFocused();
+    // It opens from the right edge, the side of the More button.
+    await expect.poll(() => drawer.locator('.s-side').evaluate((el) => Math.round(el.getBoundingClientRect().right))).toBe(360);
     // Sub-pages live in each page's tabs, not in the phone menu.
     await expect(drawer.locator('.s-sub')).toBeHidden();
     for (const h of await drawer.locator('.s-ni').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);

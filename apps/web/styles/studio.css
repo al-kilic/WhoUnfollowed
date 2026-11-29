@@ -123,7 +123,9 @@ html.dark .studio {
   /* The general .s-scrim rule sets z-index 80; inside the drawer the scrim
      must sit under the sidebar or it swallows every tap. */
   .s-drawer > .s-scrim { position: absolute; inset: 0; z-index: 0; background: rgba(0, 0, 0, .45); border: 0; }
-  .s-drawer > .s-side { position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; width: min(290px, 86vw); height: auto; display: flex; }
+  /* Opens from the right, the side of the "More" button in the tab bar. */
+  .s-drawer > .s-side { position: absolute; top: 0; bottom: 0; right: 0; z-index: 1; width: min(300px, 86vw); height: auto; display: flex; border-right: 0; border-left: 1px solid var(--line); box-shadow: -18px 0 40px -24px rgba(0, 0, 0, .35); animation: s-drawer-in .22s cubic-bezier(.2, .8, .2, 1) both; }
+  .s-drawer > .s-scrim { animation: s-fade-in .2s both; }
   /* Phone menu: bigger rows to tap, no sub-pages (each page has its tabs),
      and the close button in the header next to the brand. */
   .s-drawer .s-ni { height: 44px; font-size: 15px; }
@@ -420,3 +422,6 @@ html.dark .studio { --ig-bg: #000; --ig-fg: #f5f5f5; --ig-mute: #a8a8a8; --ig-li
   .studio .s-fbp { bottom: calc(var(--s-bnav) + 72px); }
   .studio .s-mvtoast { bottom: calc(var(--s-bnav) + 12px); }
 }
+@keyframes s-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes s-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s-drawer > .s-side, .s-drawer > .s-scrim { animation: none; } }
