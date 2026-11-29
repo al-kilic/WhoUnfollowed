@@ -22,10 +22,10 @@ export function HomeFooter({ c, base = '' }: { c: HomeCopy['footer']; base?: str
             <p>{c.blurb}</p>
             <FooterDonate c={c} />
           </div>
-          <div><h4>{c.product}</h4><a href={`${base}#upload`}>{up}</a><a href={`${base}#tools`}>{tools}</a><a href={`${base}#coach`}>{coach}</a><Link href="/pricing">{pricing}</Link><Link href="/app">{studio}</Link></div>
-          <div><h4>{c.learnH}</h4><a href={`${base}#flow`}>{how}</a><Link href="/instagram">{instagram}</Link><Link href="/threads">{threads}</Link><Link href="/tiktok">{tiktok}</Link><Link href="/compare">{compare}</Link><NextLink href="/blog">{guides}</NextLink><Link href="/instagram-coach">{coachPage}</Link><Link href="/instagram-updates">{weekly}</Link><NextLink href="/research/instagram-unfollower-apps">{study}</NextLink></div>
-          <div><h4>{c.trust}</h4><Link href="/privacy">{privacy}</Link><Link href="/terms">{terms}</Link><Link href="/cookies">{cookies}</Link><Link href="/refund">{refunds}</Link><Link href="/accessibility">{access}</Link><a href={SECURITY} target="_blank" rel="noopener noreferrer">{security}</a></div>
-          <div><h4>{c.company}</h4><Link href="/about">{about}</Link><Link href="/what-is-whounfollowed">{whatIs}</Link><Link href="/changelog">{news}</Link><a href={GITHUB} target="_blank" rel="noopener noreferrer">{source}</a><Link href="/contact">{contact}</Link></div>
+          <div><h3>{c.product}</h3><a href={`${base}#upload`}>{up}</a><a href={`${base}#tools`}>{tools}</a><a href={`${base}#coach`}>{coach}</a><Link href="/pricing">{pricing}</Link><Link href="/app">{studio}</Link></div>
+          <div><h3>{c.learnH}</h3><a href={`${base}#flow`}>{how}</a><Link href="/instagram">{instagram}</Link><Link href="/threads">{threads}</Link><Link href="/tiktok">{tiktok}</Link><Link href="/compare">{compare}</Link><NextLink href="/blog">{guides}</NextLink><Link href="/instagram-coach">{coachPage}</Link><Link href="/instagram-updates">{weekly}</Link><NextLink href="/research/instagram-unfollower-apps">{study}</NextLink></div>
+          <div><h3>{c.trust}</h3><Link href="/privacy">{privacy}</Link><Link href="/terms">{terms}</Link><Link href="/cookies">{cookies}</Link><Link href="/refund">{refunds}</Link><Link href="/accessibility">{access}</Link><a href={SECURITY} target="_blank" rel="noopener noreferrer">{security}</a></div>
+          <div><h3>{c.company}</h3><Link href="/about">{about}</Link><Link href="/what-is-whounfollowed">{whatIs}</Link><Link href="/changelog">{news}</Link><a href={GITHUB} target="_blank" rel="noopener noreferrer">{source}</a><Link href="/contact">{contact}</Link></div>
         </div>
         <div className="fbot"><span>{fill(c.copy, { y: new Date().getFullYear() })}</span><span>{c.notAffiliated}</span></div>
       </div>

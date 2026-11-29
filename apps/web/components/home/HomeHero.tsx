@@ -16,7 +16,7 @@ export function HomeHero({ c, errors, isPro, stats, locale }: {
   const icons = ['lock', 'code', 'check'] as const;
   return (
     <section className="hero" id="upload">
-      <div className="h-amb" aria-hidden="true"><i /><i /><i /><i /><span className="h-noise" /></div>
+      <div className="h-amb" aria-hidden="true"><i /><i /><i /><i /><canvas className="h-noise" /></div>
       <div className="h-glow" aria-hidden="true" />
       <div className="wrap">
         <div>

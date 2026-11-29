@@ -96,10 +96,10 @@
 .hm .mq-t span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--faint)}
 .hm .tools{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(28px,5vw,72px)}
 .hm .steps{display:grid}
-.hm .st{min-height:72vh;display:grid;align-content:center;gap:12px;padding-left:28px;border-left:1px solid var(--line);position:relative;opacity:.3;transition:opacity .4s}
+.hm .st{min-height:72vh;display:grid;align-content:center;gap:12px;padding-left:28px;border-left:1px solid var(--line);position:relative;opacity:.72;transition:opacity .4s}
 .hm .st::before{content:"";position:absolute;left:-1px;top:50%;width:2px;height:0;background:var(--accent);transform:translateY(-50%);transition:height .5s var(--ease)}
 .hm .st.on{opacity:1}.hm .st.on::before{height:110px}
-.hm .st .idx{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.hm .st .idx{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .hm .st .idx b{color:var(--accent);font-weight:500}
 .hm .st h3{font-size:clamp(28px,3.1vw,40px);letter-spacing:-.035em}
 .hm .st p{color:var(--ink2);max-width:340px}
@@ -383,8 +383,8 @@
 .hm .gh{position:absolute;font-family:var(--mono);font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--surface);opacity:.7;animation:hm-drift 14s ease-in-out infinite}
 .hm footer{border-top:1px solid var(--line);padding-block:56px 40px}
 .hm .fgrid{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:28px}
-.hm .fgrid h4{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 12px}
-.hm .fgrid a{display:block;text-decoration:none;color:var(--ink2);font-size:14px;padding:4px 0}
+.hm .fgrid h3{font-family:var(--mono);font-size:11px;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 12px}
+.hm .fgrid a{display:block;text-decoration:none;color:var(--ink2);font-size:14px;padding:6px 0}
 .hm .fgrid a:hover{color:var(--ink)}
 .hm .fgrid p{color:var(--mute);font-size:13.5px;max-width:300px;margin-top:12px}
 .hm .donate{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px;max-width:320px;background:var(--surface);display:grid;gap:10px}
@@ -758,7 +758,9 @@
 .hm .h-amb i:nth-child(2){width:36vw;height:36vw;right:-6vw;top:2vw;background:color-mix(in oklab,var(--vio) 22%,transparent);animation-delay:-7s;translate:calc(var(--hx) * -50px) calc(var(--hy) * -30px)}
 .hm .h-amb i:nth-child(3){width:30vw;height:30vw;left:30vw;bottom:-14vw;background:color-mix(in oklab,var(--bad) 14%,transparent);animation-delay:-14s;translate:calc(var(--hx) * 30px) calc(var(--hy) * -40px)}
 .hm .h-amb i:nth-child(4){width:14vw;height:14vw;left:46vw;top:10vw;background:color-mix(in oklab,var(--accent) 20%,transparent);filter:blur(50px);animation-duration:15s;translate:calc(var(--hx) * 90px) calc(var(--hy) * 70px)}
-.hm .h-noise{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Film grain, drawn into a canvas by fx/hero.ts initNoise. It used to be an SVG
+   feTurbulence background: Chrome took it as the LCP element and painted it ~3 s late. */
+.hm .h-noise{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:.06;mix-blend-mode:overlay}
 html.light .hm .h-amb i{opacity:.4}
 @media (prefers-color-scheme: light){html:not(.dark) .hm .h-amb i{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.hm .h-amb i{animation:none;transition:none}}
@@ -1334,7 +1336,7 @@ html.light .hm .plans .plan.hl{--surface:#0d1514;--surface2:#16201f;--surface3:#
    group gets its own two lines instead of squeezing into one, and the link
    columns keep an even rhythm. */
 .hm .fgrid{grid-template-columns:minmax(300px,1.5fr) repeat(4,minmax(0,1fr));gap:32px 40px;align-items:start}
-.hm .fgrid h4{height:28px;display:flex;align-items:center;margin:0 0 10px}
+.hm .fgrid h3{height:28px;display:flex;align-items:center;margin:0 0 10px}
 .hm .fgrid a.brand{height:28px;align-items:center;gap:10px;font-size:15px;font-weight:600}
 .hm .fgrid a.brand img{border-radius:7px}
 .hm .fgrid > div:not(.fbrand) a{padding:5px 0;line-height:1.35}

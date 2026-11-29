@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import type { HomeCopy } from './copy';
 import { AVATARS, HANDLES } from './fx/data';
 import { createCtx, shuffle } from './fx/ctx';
-import { initDeck, initHeroPointer } from './fx/hero';
+import { initDeck, initHeroPointer, initNoise } from './fx/hero';
 import { initProof, initReveals } from './fx/proof';
 import { initTools } from './fx/tools';
 import { initCoach } from './fx/coach';
@@ -27,6 +27,7 @@ export function HomeFx({ locale, t, hooks }: { locale: string; t: HomeCopy['fx']
     const ppl = { photos: shuffle([...AVATARS]), handles: shuffle([...HANDLES]) };
     initDeck(x, ppl);
     initHeroPointer(x);
+    initNoise(x);
     initProof(x);
     initReveals(x);
     initTools(x, ppl);

@@ -80,3 +80,34 @@ export function initHeroPointer(x: FxCtx) {
   x.on(machine, 'pointerleave', () => { win.style.setProperty('--ry', '0deg'); win.style.setProperty('--rx', '0deg'); });
 }
 
+// Hero film grain. A canvas is never a Largest Contentful Paint candidate,
+// unlike the full-width SVG noise background this replaces, and a 160 px tile
+// of random pixels costs about a millisecond instead of a turbulence filter.
+export function initNoise(x: FxCtx) {
+  const canvas = x.$<HTMLCanvasElement>('.h-noise');
+  const g = canvas?.getContext('2d');
+  if (!canvas || !g) return;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 160;
+  const t = tile.getContext('2d');
+  if (!t) return;
+  const img = t.createImageData(160, 160);
+  for (let i = 0; i < img.data.length; i += 4) {
+    img.data[i] = 100 + Math.random() * 130;
+    img.data[i + 1] = 100 + Math.random() * 130;
+    img.data[i + 2] = 100 + Math.random() * 130;
+    img.data[i + 3] = 80 + Math.random() * 120;
+  }
+  t.putImageData(img, 0, 0);
+  const pattern = g.createPattern(tile, 'repeat');
+  if (!pattern) return;
+  const draw = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h || (canvas.width === w && canvas.height === h)) return;
+    canvas.width = w; canvas.height = h;
+    g.fillStyle = pattern;
+    g.fillRect(0, 0, w, h);
+  };
+  draw();
+  x.on(window, 'resize', () => x.raf(draw));
+}
