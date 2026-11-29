@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { BLOG_POSTS } from '@/app/blog/posts';
 import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
+import { setRequestLocale } from 'next-intl/server';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const AUTHOR_URL = `${SITE_URL}/author/alan-kilic`;
@@ -57,6 +58,9 @@ const jsonLd = {
 };
 
 export default function AuthorPage() {
+  // English-only page outside app/[locale]: naming the locale keeps next-intl
+  // from reading request headers, so the page can be pre-rendered.
+  setRequestLocale('en');
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

@@ -3,6 +3,7 @@ import { STUDY_DATE } from './data';
 import { studyStats } from './stats';
 import { studyContent } from './content';
 import { StudyView } from './StudyView';
+import { setRequestLocale } from 'next-intl/server';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const URL = `${SITE_URL}/research/instagram-unfollower-apps`;
@@ -22,6 +23,9 @@ export const metadata: Metadata = {
 // answer engines cite, so the page ships Article + Dataset + FAQPage markup
 // built from the same numbers it renders.
 export default function StudyPage() {
+  // English-only page outside app/[locale]: naming the locale keeps next-intl
+  // from reading request headers, so the page can be pre-rendered.
+  setRequestLocale('en');
   const author = { '@type': 'Person', '@id': `${SITE_URL}/author/alan-kilic#person`, name: 'Alan Kilic', url: `${SITE_URL}/author/alan-kilic` };
   const jsonLd = [
     {

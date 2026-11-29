@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { BlogIndex } from './BlogIndex';
 import { BLOG_POSTS } from './posts';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
+import { setRequestLocale } from 'next-intl/server';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -63,6 +64,9 @@ const breadcrumbJsonLd = {
 };
 
 export default function BlogPage() {
+  // English-only page outside app/[locale]: naming the locale keeps next-intl
+  // from reading request headers, so the page can be pre-rendered.
+  setRequestLocale('en');
   return (
     <>
       <script

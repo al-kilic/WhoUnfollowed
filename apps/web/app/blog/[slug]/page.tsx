@@ -5,6 +5,7 @@ import { relatedPosts } from '../relatedPosts';
 import { bodyFaq } from '../bodyFaq';
 import { BlogArticle } from '../BlogArticle';
 import { GLOSSARY_TERMS } from '../glossary';
+import { setRequestLocale } from 'next-intl/server';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
@@ -47,6 +48,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  // English-only page outside app/[locale]: naming the locale keeps next-intl
+  // from reading request headers, so the page can be pre-rendered.
+  setRequestLocale('en');
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
