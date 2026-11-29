@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ComponentType } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import {
   Aperture, BookOpen, CalendarDays, ChartColumn, CheckCheck, Crosshair, Gauge, History, IdCard, LayoutDashboard, Lightbulb,
   ListChecks, Lock, MessageCircle, Newspaper, PenLine, Radar, Settings2, Sun, Target, TrendingUp, UserMinus, UserRound, Users, Zap,
@@ -148,13 +148,22 @@ export function SectionTabs() {
   const { c, hasPro, hasProAi, locale, coach } = useStudio();
   const path = usePathname();
   const section = sectionOf(path);
+  // On a phone the bar scrolls sideways: keep the tab on screen in view.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current;
+    const on = nav?.querySelector<HTMLElement>('a.on');
+    if (!nav || !on || nav.scrollWidth <= nav.clientWidth) return;
+    const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect();
+    nav.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+  }, [path]);
   if (!section?.subs) return null;
   const sub = activeSub(section, path);
   const scope = sub ? IG_ONLY[sub.key] : undefined;
   return (
     <div className="s-snrow">
       {scope && <IgOnlyBadge feature={scope} />}
-      <nav className="s-sn live" aria-label={c.nav[section.key]}>
+      <nav ref={bar} className="s-sn live" aria-label={c.nav[section.key]}>
         {section.subs.map((s, k) => {
           const Ic = s.icon;
           const locked = !s.free && ((s.locked && !(s.locked === 'pro' && hasPro)) || (section.coach && !hasProAi));

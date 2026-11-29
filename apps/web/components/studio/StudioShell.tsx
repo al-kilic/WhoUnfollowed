@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import Image from 'next/image';
 import { Menu, X, ArrowLeft, Home, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -43,7 +43,7 @@ function Account({ onNavigate }: Nav) {
   );
 }
 
-function Sidebar({ onNavigate, mini, onToggle }: Nav & { mini?: boolean; onToggle?: () => void }) {
+function Sidebar({ onNavigate, mini, onToggle, closeRef }: Nav & { mini?: boolean; onToggle?: () => void; closeRef?: Ref<HTMLButtonElement> }) {
   const { c, tier } = useStudio();
   return (
     <aside className="s-side">
@@ -54,6 +54,7 @@ function Sidebar({ onNavigate, mini, onToggle }: Nav & { mini?: boolean; onToggl
             {mini ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         )}
+        {closeRef && onNavigate && <button ref={closeRef} type="button" className="s-iconbtn" onClick={onNavigate} aria-label={c.closeMenu}><X size={16} /></button>}
       </div>
       <Account onNavigate={onNavigate} />
       <StudioNav onNavigate={onNavigate} />
@@ -94,13 +95,16 @@ export function StudioShell({ children }: { children: ReactNode }) {
   const toggle = () => setMini((m) => { try { localStorage.setItem(SIDE_KEY, m ? 'open' : 'mini'); } catch { /* storage blocked */ } return !m; });
   const close = () => setOpen(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // Phone menu: focus moves into it, and Escape closes it.
+  // Phone menu: focus moves into it, Escape closes it, the page under it is locked.
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
+    // The page behind the menu stays put while it is open.
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; };
   }, [open]);
   return (
     <>
@@ -111,8 +115,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
       {open && (
         <div className="s-drawer" role="dialog" aria-modal="true" aria-label={c.menu}>
           <button type="button" className="s-scrim" aria-label={c.closeMenu} onClick={close} />
-          <Sidebar onNavigate={close} />
-          <button ref={closeRef} type="button" onClick={close} aria-label={c.closeMenu} className="s-btn sec xs" style={{ position: 'absolute', top: 12, left: 'min(250px, 76vw)' }}><X size={15} /></button>
+          <Sidebar onNavigate={close} closeRef={closeRef} />
         </div>
       )}
       <div className={`s-app${mini ? ' mini' : ''}`}>
