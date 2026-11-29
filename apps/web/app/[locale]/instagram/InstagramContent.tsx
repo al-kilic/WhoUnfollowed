@@ -54,6 +54,7 @@ export function InstagramContent({ c, guideTitles }: { c: InstagramPageContent; 
         <Block lab={c.readLab} h={c.readH}>
           <p className="pl-p">{c.readBody}</p>
           <ul className="pl-files">{c.readFiles.map((f) => <li key={f}><code>{f}</code></li>)}</ul>
+          <p className="pl-p">{c.readPro}</p>
           <p className="pl-p">{c.readNever}</p>
         </Block>
 

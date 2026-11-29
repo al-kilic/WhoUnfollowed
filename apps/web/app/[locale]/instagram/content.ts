@@ -35,6 +35,8 @@ export interface InstagramPageContent {
   readH: string;
   readBody: string;
   readFiles: string[];
+  // Pro AI reads more of a full export, only when the member uses it.
+  readPro: string;
   readNever: string;
   faqLab: string;
   faqH: string;
@@ -96,15 +98,16 @@ const EN: InstagramPageContent = {
     { t: 'The 7,500 cap', b: 'Instagram limits how many accounts you can follow. Results show how close you are.' },
   ],
   readLab: 'What we read',
-  readH: 'A few files. Nothing else.',
-  readBody: 'Your ZIP stays on your device. The parser only reads these files:',
+  readH: 'A few files. More only when you ask.',
+  readBody: 'Your ZIP stays on your device. To find who unfollowed you, the parser reads only these files:',
   readFiles: [
     'connections/followers_and_following/followers_*.json',
     'connections/followers_and_following/following.json',
     'connections/followers_and_following/pending_follow_requests.json',
     'connections/followers_and_following/recently_unfollowed_profiles.json',
   ],
-  readNever: 'Your messages, photos and personal details in the same ZIP are never read. The parser is open source (MPL-2.0), so you can check.',
+  readPro: "Pro AI reads more, and only when you use it. To learn your voice and what works for you, the coach reads the dates, captions and formats of your posts and Reels, plus Instagram's own numbers for them, in your browser. You see the exact captions and photos before anything is sent, and can remove any. Photos are shrunk first, with no location data, used for one answer and never stored.",
+  readNever: 'Your messages and personal details are never read, on any plan. The parser is open source (MPL-2.0), so you can check.',
   faqLab: 'Questions',
   faqH: 'Instagram unfollowers, answered.',
   faq: [
@@ -174,10 +177,11 @@ const ES: InstagramPageContent = {
     { t: 'El límite de 7.500', b: 'Instagram limita cuántas cuentas puedes seguir. Los resultados muestran cuánto te falta.' },
   ],
   readLab: 'Lo que leemos',
-  readH: 'Unos pocos archivos. Nada más.',
-  readBody: 'Tu ZIP se queda en tu dispositivo. El analizador solo lee estos archivos:',
+  readH: 'Unos pocos archivos. Más, solo si lo pides.',
+  readBody: 'Tu ZIP se queda en tu dispositivo. Para saber quién dejó de seguirte, el analizador solo lee estos archivos:',
   readFiles: EN.readFiles,
-  readNever: 'Tus mensajes, fotos y datos personales del mismo ZIP nunca se leen. El analizador es de código abierto (MPL-2.0), así que puedes comprobarlo.',
+  readPro: 'Pro AI lee más, y solo cuando lo usas. Para aprender tu voz y lo que te funciona, el coach lee en tu navegador las fechas, los textos y los formatos de tus publicaciones y Reels, junto con las cifras del propio Instagram. Ves los textos y las fotos exactos antes de enviar nada, y puedes quitar cualquiera. Las fotos se reducen antes, sin datos de ubicación, se usan para una sola respuesta y nunca se guardan.',
+  readNever: 'Tus mensajes y datos personales nunca se leen, en ningún plan. El analizador es de código abierto (MPL-2.0), así que puedes comprobarlo.',
   faqLab: 'Preguntas',
   faqH: 'Unfollows de Instagram, respondidos.',
   faq: [
@@ -247,10 +251,11 @@ const PT: InstagramPageContent = {
     { t: 'O limite de 7.500', b: 'O Instagram limita quantas contas você pode seguir. Os resultados mostram quanto falta.' },
   ],
   readLab: 'O que lemos',
-  readH: 'Poucos arquivos. Nada mais.',
-  readBody: 'Seu ZIP fica no seu dispositivo. O analisador só lê estes arquivos:',
+  readH: 'Poucos arquivos. Mais, só se você pedir.',
+  readBody: 'Seu ZIP fica no seu dispositivo. Para saber quem deixou de te seguir, o analisador só lê estes arquivos:',
   readFiles: EN.readFiles,
-  readNever: 'Suas mensagens, fotos e dados pessoais do mesmo ZIP nunca são lidos. O analisador é de código aberto (MPL-2.0), então você pode conferir.',
+  readPro: 'O Pro AI lê mais, e só quando você usa. Para aprender sua voz e o que funciona para você, o coach lê no seu navegador as datas, legendas e formatos dos seus posts e Reels, junto com os números do próprio Instagram. Você vê as legendas e fotos exatas antes de qualquer envio e pode remover qualquer uma. As fotos são reduzidas antes, sem dados de localização, usadas para uma única resposta e nunca guardadas.',
+  readNever: 'Suas mensagens e dados pessoais nunca são lidos, em nenhum plano. O analisador é de código aberto (MPL-2.0), então você pode conferir.',
   faqLab: 'Perguntas',
   faqH: 'Unfollows do Instagram, respondidos.',
   faq: [
