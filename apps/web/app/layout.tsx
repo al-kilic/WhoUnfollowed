@@ -182,13 +182,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             strategy="afterInteractive"
           />
         ) : null}
-        {/* The recorder has no domain filter, so it only loads in production builds. */}
+        {/* The recorder has no domain filter, so it only loads in production builds.
+            lazyOnload: it waits until the page has loaded (replays miss the first
+            second or two), keeping ~57 KB off the first load on phones. */}
         {UMAMI_WEBSITE_ID && process.env.NODE_ENV === 'production' ? (
           <Script
             defer
             src={UMAMI_RECORDER_SRC}
             data-website-id={UMAMI_WEBSITE_ID}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
         ) : null}
       </head>

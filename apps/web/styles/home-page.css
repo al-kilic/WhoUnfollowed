@@ -96,9 +96,11 @@
 .hm .mq-t span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--faint)}
 .hm .tools{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(28px,5vw,72px)}
 .hm .steps{display:grid}
-.hm .st{min-height:72vh;display:grid;align-content:center;gap:12px;padding-left:28px;border-left:1px solid var(--line);position:relative;opacity:.72;transition:opacity .4s}
+.hm .st{min-height:72vh;display:grid;align-content:center;gap:12px;padding-left:28px;border-left:1px solid var(--line);position:relative}
+/* Inactive steps dim only their headline and text (large or high-contrast), so the small counter and pills keep AA contrast. */
+.hm .st h3{opacity:.55;transition:opacity .4s}.hm .st p{opacity:.75;transition:opacity .4s}
 .hm .st::before{content:"";position:absolute;left:-1px;top:50%;width:2px;height:0;background:var(--accent);transform:translateY(-50%);transition:height .5s var(--ease)}
-.hm .st.on{opacity:1}.hm .st.on::before{height:110px}
+.hm .st.on h3,.hm .st.on p{opacity:1}.hm .st.on::before{height:110px}
 .hm .st .idx{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .hm .st .idx b{color:var(--accent);font-weight:500}
 .hm .st h3{font-size:clamp(28px,3.1vw,40px);letter-spacing:-.035em}
@@ -401,7 +403,7 @@
 .hm .dmsg{font-size:12px;color:var(--mute);min-height:1.2em}
 .hm .fbot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
 .hm .rv{transition:opacity .8s,transform .8s var(--ease)}
-.hm.js .rv:not(.in){transform:translateY(22px);opacity:.5}
+.hm.js .rv:not(.in){transform:translateY(22px)}
 @media (max-width:900px){
   .hm .hero .wrap,.hm .tools,.hm .cstage,.hm .vid,.hm .priv-in{grid-template-columns:minmax(0,1fr)}
   .hm .machine{max-width:560px}
@@ -528,7 +530,6 @@
 /* Narrow phones (long "Buy us a coffee" labels in es/pt): let the row wrap instead of pushing the page sideways. */
 @media (max-width:480px){.hm .donate{flex-wrap:wrap;white-space:normal;row-gap:8px}.hm .donate .dh2{flex-basis:100%;margin-right:0}}
 .hm .dmsg{display:block;font-size:11.5px;color:var(--faint);margin-top:6px;min-height:1.3em}
-.hm .fgrid > div:not(.fbrand) a:last-child{padding-bottom:0}
 @media (max-width:900px){.hm .fgrid{align-items:start}.hm .fbrand{grid-column:1/-1}}
 @media (max-width:560px){.hm .proof{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}.hm .odo{font-size:18px}.hm .pl{font-size:11px}.hm .fgrid{grid-template-columns:1fr 1fr 1fr}.hm .fgrid a{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.hm .odo .dg span{transition:none}.hm .cq{opacity:1;transform:none}}

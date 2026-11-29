@@ -30,7 +30,7 @@ export function HomeHero({ c, errors, isPro, stats, locale }: {
             <span className="ln plat"><span>{c.h1p}</span></span>
           </h1>
           <HeroUpload c={c} errors={errors} isPro={isPro} />
-          <div className="proof rv" aria-label={fill(c.proofAria, { a: n(stats.snapshots), b: n(stats.avgNonFollowers) })}>
+          <div className="proof" aria-label={fill(c.proofAria, { a: n(stats.snapshots), b: n(stats.avgNonFollowers) })}>
             <div className="pf"><span className="odo" data-n={stats.snapshots}>{n(stats.snapshots)}</span><span className="pl">{c.proof[0]}</span></div>
             <div className="pf"><span className="odo bad" data-n={stats.avgNonFollowers}>{n(stats.avgNonFollowers)}</span><span className="pl">{c.proof[1]}</span></div>
             <div className="pf"><span className="odo zero-n" data-n={0}>0</span><span className="pl"><Ic n="check" s={11} className="pl-ok" /><span>{c.proof[2]}</span></span></div>

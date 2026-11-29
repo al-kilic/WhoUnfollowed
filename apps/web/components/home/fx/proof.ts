@@ -31,7 +31,9 @@ function odometer(x: FxCtx, el: HTMLElement) {
 export function initProof(x: FxCtx) {
   const box = x.$('.proof');
   const els = x.$$('.proof .odo');
-  if (!box || !els.length) return;
+  // Touch screens keep the real numbers the server already rendered: the roll
+  // rebuilds every digit seconds after load, which phones pay for in Speed Index.
+  if (!box || !els.length || !x.fine) return;
   const go = els.map((el) => odometer(x, el));
   let started = false;
   x.watch(box, (e) => {
