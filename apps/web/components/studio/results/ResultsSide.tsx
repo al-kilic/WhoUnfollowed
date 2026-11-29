@@ -1,7 +1,7 @@
 'use client';
 
 import type { analyzeSnapshot, SnapshotComparison } from '@ig-tracker/core';
-import { ArrowRight, Check, Clock, Heart, Lock, Sparkles, UserMinus, UserX } from 'lucide-react';
+import { ArrowRight, Check, Clock, Heart, Lock, MousePointerClick, Sparkles, UserMinus, UserX } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { TriageMap, TriageState } from '@/hooks/useTriage';
 import { PLATFORM_NAME, snapshotPlatform } from '@/lib/platform';
@@ -9,6 +9,7 @@ import { useStudio } from '../StudioContext';
 import type { RadarData } from '../radar/RadarGate';
 import { getResultsContent } from './results.content';
 import { ResultsFeedback } from './ResultsFeedback';
+import { ResultsExportNote } from './ResultsExportNote';
 
 type Line = [typeof UserMinus, string, (() => void) | null, (string | undefined)?, (() => void)?];
 
@@ -54,6 +55,7 @@ export function ResultsSide({ d, a, cmp, triage, onLeft, onFilter }: {
           <div className="s-row" style={{ justifyContent: 'space-between' }}><b style={{ fontWeight: 600, fontSize: 13.5 }}>{t.progress}</b><span className="s-sub-t" style={{ fontSize: 12.5 }}>{t.sortedOf(n(done), n(total))}</span></div>
           <div className="s-meter" style={{ height: 6 }}><i style={{ width: `${pct}%`, background: 'var(--accent)' }} /></div>
           <span className="s-sub-t" style={{ fontSize: 12 }}>{total && done >= total ? t.sortedDone : t.leftToDecide(n(total - done))}</span>
+          <span className="s-taphint"><MousePointerClick size={14} aria-hidden="true" />{t.tapHint(app)}</span>
         </div>
         <div className="s-mlab">{t.matters}</div>
         {lines.map(([Ic, text, act, color, see], i) => (
@@ -64,6 +66,7 @@ export function ResultsSide({ d, a, cmp, triage, onLeft, onFilter }: {
           </div>
         ))}
       </section>
+      <ResultsExportNote snapshot={d.snapshot} previous={d.previousSnapshot} />
       {hasProAi
         ? <Link href="/app/today" className="s-card s-readrow"><Sparkles size={14} /><span className="s-grow"><b>{t.read}</b><span className="s-sub-t">{t.readBody}</span></span><ArrowRight size={14} /></Link>
         : <button type="button" className="s-card s-readrow" onClick={() => openUpgrade('coach')}><Sparkles size={14} /><span className="s-grow"><b>{t.read}</b><span className="s-sub-t">{t.readBody}</span></span><span className="s-badge"><Lock size={11} />{c.plan.proAi}</span></button>}

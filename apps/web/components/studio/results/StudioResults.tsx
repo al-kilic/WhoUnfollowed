@@ -21,7 +21,6 @@ import { ResultsStats, type StatTile } from './ResultsStats';
 import { getResultsContent } from './results.content';
 import { ResultsScroll } from './ResultsScroll';
 import { Hint } from '../Hint';
-import { ResultsExportNote } from './ResultsExportNote';
 import { DEFAULT_SORT, nextSort, sortRows, type Sort } from './sortRows';
 
 type Tab = 'noBack' | 'fans' | 'mutuals' | 'left';
@@ -95,7 +94,6 @@ function Lists({ d }: { d: RadarData }) {
         <ResultsStats tiles={tiles} locale={locale} />
       </section>
       <TikTokCapNotice snapshot={d.snapshot} locale={locale} />
-      <ResultsExportNote snapshot={d.snapshot} previous={d.previousSnapshot} />
 
       <div className="s-grid s-gres">
         <section className="s-card" style={{ overflow: 'hidden' }}>

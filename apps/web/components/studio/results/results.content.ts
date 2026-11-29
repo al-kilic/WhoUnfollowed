@@ -14,10 +14,10 @@ export interface ResultsContent {
   marks: { keep: string; unfollow: string; done: string; later: string; dead: string };
   markHints: { keep: string; unfollow: string; done: string; later: string; dead: string };
   filterHints: { untriaged: string; deactivated: string };
-  howTo: (app: string) => string; profile: string; openOn: (u: string, app: string) => string; progress: string; leftToDecide: (n: string) => string;
+  howTo: (app: string) => string; profile: string; openOn: (u: string, app: string) => string; progress: string; leftToDecide: (n: string) => string; tapHint: (app: string) => string;
   read: string; readBody: string; openToday: string; csv: string; csvBody: string; csvLocked: string; privacy: string;
   showing: (n: string, total: string) => string;
-  exportNote: { title: string; partialTitle: string; source: (app: string) => string; info: string; partial: string; why: string; reasons: { label: string; detail: (app: string) => string }[]; how: string; dismiss: string };
+  exportNote: { title: string; teaser: (app: string) => string; partialTitle: string; source: (app: string) => string; info: string; partial: string; why: string; reasons: { label: string; detail: (app: string) => string }[]; how: string; dismiss: string };
 }
 
 const EN: ResultsContent = {
@@ -27,7 +27,8 @@ const EN: ResultsContent = {
   followingSince: (d) => `Following since ${d}`, followsSince: (d) => `Follows you since ${d}`, leftSince: (a, b) => `Left between ${a} and ${b}`, az: 'A to Z', seeThem: 'Show them', date: 'Date', name: 'Name', visited: 'Visited',
   statNotes: { followers: (p) => `${p}% are fans`, following: (r) => `1 for every ${r} followers`, followingMore: (r) => `${r} for every follower`, mutuals: (p) => `${p}% of who you follow` }, noDate: 'No date in the export', deactivated: 'looks deactivated',
   showing: (n, t) => `Showing ${n} of ${t}`,
-  exportNote: { title: 'Missing someone?', partialTitle: 'This export looks partial', source: (app) => `These lists come straight from ${app}'s own export, not from our reading of it.`, info: 'If someone is missing, the export usually left them out.', partial: 'It looks like a scheduled export or a short date range, so the lists may be incomplete.', why: 'Why', reasons: [
+  exportNote: { title: "Deactivated or missing accounts? Don't get mad at us :)", teaser: (app) => `These lists are ${app}'s own, word for word.`, partialTitle: 'This export looks partial', source: (app) => `These lists come straight from ${app}'s own export, not from our reading of it.`, info: 'If someone is missing, the export usually left them out.', partial: 'It looks like a scheduled export or a short date range, so the lists may be incomplete.', why: 'Why', reasons: [
+    { label: 'Deactivated accounts', detail: (app) => `${app} keeps deactivated, deleted and suspended accounts in your export for a while. If a profile won't open, mark it Deactivated and it leaves your list.` },
     { label: 'All time', detail: (app) => `In ${app}'s export settings the date range must be All time. A shorter range only includes people from that period.` },
     { label: 'Scheduled exports', detail: () => 'Automatic, scheduled exports only include what changed since the last one, not your full lists.' },
     { label: 'Very large accounts', detail: (app) => `${app} sometimes trims very large exports. If the numbers look low, request the export again.` },
@@ -39,7 +40,7 @@ const EN: ResultsContent = {
   marks: { keep: 'Keep', unfollow: 'To unfollow', done: 'Unfollowed', later: 'Later', dead: 'Deactivated' },
   markHints: { keep: "You'll keep following them. They drop out of your unfollow queue.", unfollow: 'You plan to unfollow them. Do it in the app, then mark Unfollowed.', done: 'You already unfollowed them on the app.', later: 'Not sure yet. Puts them aside to decide another time.', dead: "The profile doesn't open: it's deactivated, deleted or suspended. Exports keep these for a while. Mark it to clear it from your list." },
   filterHints: { untriaged: "Accounts you haven't sorted yet.", deactivated: 'Accounts you marked as deactivated, deleted or suspended. They stay in exports for a while, so mark them to keep your list clean.' },
-  howTo: (app) => `For each account pick Keep or To unfollow. Unfollow on ${app}, then mark Unfollowed. Later puts it aside.`, profile: 'Profile', openOn: (u, app) => `Open @${u} on ${app}`, progress: 'Your progress', leftToDecide: (n) => `${n} left to decide`,
+  howTo: (app) => `For each account pick Keep or To unfollow. Unfollow on ${app}, then mark Unfollowed. Later puts it aside.`, profile: 'Profile', openOn: (u, app) => `Open @${u} on ${app}`, progress: 'Your progress', leftToDecide: (n) => `${n} left to decide`, tapHint: (app) => `Tap a name to open the profile on ${app}. Unfollow there, then mark it here.`,
   read: 'Your read', readBody: 'What these numbers mean for your account, in plain words.', openToday: 'Open', csv: 'CSV', csvBody: 'Download the list on screen.', csvLocked: 'Your free CSV is used. Pro keeps it unlimited.', privacy: 'Lists stay in this browser. Marks too.',
 };
 
@@ -50,7 +51,8 @@ const ES: ResultsContent = {
   followingSince: (d) => `Lo sigues desde ${d}`, followsSince: (d) => `Te sigue desde ${d}`, leftSince: (a, b) => `Se fue entre el ${a} y el ${b}`, az: 'A a Z', seeThem: 'Ver cuáles', date: 'Fecha', name: 'Nombre', visited: 'Visto',
   statNotes: { followers: (p) => `${p}% son fans`, following: (r) => `1 por cada ${r} seguidores`, followingMore: (r) => `${r} por cada seguidor`, mutuals: (p) => `${p}% de a quién sigues` }, noDate: 'Sin fecha en la exportación', deactivated: 'parece desactivada',
   showing: (n, t) => `Mostrando ${n} de ${t}`,
-  exportNote: { title: '¿Falta alguien?', partialTitle: 'Esta exportación parece parcial', source: (app) => `Estas listas vienen directo de la exportación de ${app}, no de nuestra lectura.`, info: 'Si falta alguien, normalmente la exportación lo dejó fuera.', partial: 'Parece una exportación programada o un rango de fechas corto, así que las listas pueden estar incompletas.', why: 'Por qué', reasons: [
+  exportNote: { title: '¿Cuentas desactivadas o que faltan? No te enojes con nosotros :)', teaser: (app) => `Estas listas son las de ${app}, tal cual.`, partialTitle: 'Esta exportación parece parcial', source: (app) => `Estas listas vienen directo de la exportación de ${app}, no de nuestra lectura.`, info: 'Si falta alguien, normalmente la exportación lo dejó fuera.', partial: 'Parece una exportación programada o un rango de fechas corto, así que las listas pueden estar incompletas.', why: 'Por qué', reasons: [
+    { label: 'Cuentas desactivadas', detail: (app) => `${app} mantiene en tu exportación las cuentas desactivadas, eliminadas o suspendidas durante un tiempo. Si un perfil no abre, márcalo Desactivada y sale de tu lista.` },
     { label: 'Todo el tiempo', detail: (app) => `En la configuración de exportación de ${app} el rango de fechas debe ser Todo el tiempo. Un rango más corto solo incluye a las personas de ese periodo.` },
     { label: 'Exportaciones programadas', detail: () => 'Las exportaciones automáticas solo incluyen lo que cambió desde la anterior, no tus listas completas.' },
     { label: 'Cuentas muy grandes', detail: (app) => `${app} a veces recorta las exportaciones muy grandes. Si los números parecen bajos, solicítala de nuevo.` },
@@ -62,7 +64,7 @@ const ES: ResultsContent = {
   marks: { keep: 'Mantener', unfollow: 'Dejar de seguir', done: 'Ya no lo sigo', later: 'Después', dead: 'Desactivada' },
   markHints: { keep: 'Lo seguirás siguiendo. Sale de tu cola para dejar de seguir.', unfollow: 'Piensas dejar de seguirlo. Hazlo en la app y luego marca Ya no lo sigo.', done: 'Ya lo dejaste de seguir en la app.', later: 'Aún no lo sabes. Lo aparta para decidir en otro momento.', dead: 'El perfil no abre: está desactivado, eliminado o suspendido. Las exportaciones los conservan un tiempo. Márcalo para quitarlo de tu lista.' },
   filterHints: { untriaged: 'Cuentas que aún no marcaste.', deactivated: 'Cuentas que marcaste como desactivadas, eliminadas o suspendidas. Siguen en las exportaciones un tiempo, así que márcalas para mantener tu lista limpia.' },
-  howTo: (app) => `En cada cuenta elige Mantener o Dejar de seguir. Hazlo en ${app} y marca Ya no lo sigo. Después la aparta.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} en ${app}`, progress: 'Tu progreso', leftToDecide: (n) => `${n} por decidir`,
+  howTo: (app) => `En cada cuenta elige Mantener o Dejar de seguir. Hazlo en ${app} y marca Ya no lo sigo. Después la aparta.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} en ${app}`, progress: 'Tu progreso', leftToDecide: (n) => `${n} por decidir`, tapHint: (app) => `Toca un nombre para abrir el perfil en ${app}. Deja de seguirlo allí y márcalo aquí.`,
   read: 'Tu lectura', readBody: 'Qué significan estos números para tu cuenta, en palabras simples.', openToday: 'Abrir', csv: 'CSV', csvBody: 'Descarga la lista en pantalla.', csvLocked: 'Ya usaste tu CSV gratis. Pro lo deja ilimitado.', privacy: 'Las listas se quedan en este navegador. Las marcas también.',
 };
 
@@ -73,7 +75,8 @@ const PT: ResultsContent = {
   followingSince: (d) => `Você segue desde ${d}`, followsSince: (d) => `Te segue desde ${d}`, leftSince: (a, b) => `Saiu entre ${a} e ${b}`, az: 'A a Z', seeThem: 'Ver quais', date: 'Data', name: 'Nome', visited: 'Visto',
   statNotes: { followers: (p) => `${p}% são fãs`, following: (r) => `1 a cada ${r} seguidores`, followingMore: (r) => `${r} para cada seguidor`, mutuals: (p) => `${p}% de quem você segue` }, noDate: 'Sem data na exportação', deactivated: 'parece desativada',
   showing: (n, t) => `Mostrando ${n} de ${t}`,
-  exportNote: { title: 'Falta alguém?', partialTitle: 'Esta exportação parece parcial', source: (app) => `Estas listas vêm direto da exportação do ${app}, não da nossa leitura.`, info: 'Se falta alguém, normalmente a exportação deixou de fora.', partial: 'Parece uma exportação programada ou um intervalo de datas curto, então as listas podem estar incompletas.', why: 'Por quê', reasons: [
+  exportNote: { title: 'Contas desativadas ou faltando? Não fique bravo com a gente :)', teaser: (app) => `Estas listas são as do ${app}, tal e qual.`, partialTitle: 'Esta exportação parece parcial', source: (app) => `Estas listas vêm direto da exportação do ${app}, não da nossa leitura.`, info: 'Se falta alguém, normalmente a exportação deixou de fora.', partial: 'Parece uma exportação programada ou um intervalo de datas curto, então as listas podem estar incompletas.', why: 'Por quê', reasons: [
+    { label: 'Contas desativadas', detail: (app) => `O ${app} mantém na sua exportação as contas desativadas, excluídas ou suspensas por um tempo. Se um perfil não abrir, marque Desativada e ela sai da sua lista.` },
     { label: 'Todo o período', detail: (app) => `Nas configurações de exportação do ${app} o intervalo de datas precisa ser Todo o período. Um intervalo menor só inclui as pessoas daquele período.` },
     { label: 'Exportações programadas', detail: () => 'As exportações automáticas só trazem o que mudou desde a anterior, não as suas listas completas.' },
     { label: 'Contas muito grandes', detail: (app) => `O ${app} às vezes corta exportações muito grandes. Se os números parecerem baixos, solicite de novo.` },
@@ -85,7 +88,7 @@ const PT: ResultsContent = {
   marks: { keep: 'Manter', unfollow: 'Deixar de seguir', done: 'Já deixei', later: 'Depois', dead: 'Desativada' },
   markHints: { keep: 'Você vai continuar seguindo. Sai da sua fila para deixar de seguir.', unfollow: 'Você pretende deixar de seguir. Faça no app e marque Já deixei.', done: 'Você já deixou de seguir no app.', later: 'Ainda não sabe. Deixa de lado para decidir outra hora.', dead: 'O perfil não abre: está desativado, excluído ou suspenso. As exportações mantêm esses perfis por um tempo. Marque para tirar da sua lista.' },
   filterHints: { untriaged: 'Contas que você ainda não marcou.', deactivated: 'Contas que você marcou como desativadas, excluídas ou suspensas. Elas ficam nas exportações por um tempo, então marque para manter sua lista limpa.' },
-  howTo: (app) => `Em cada conta escolha Manter ou Deixar de seguir. Faça no ${app} e marque Já deixei. Depois deixa de lado.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} no ${app}`, progress: 'Seu progresso', leftToDecide: (n) => `${n} para decidir`,
+  howTo: (app) => `Em cada conta escolha Manter ou Deixar de seguir. Faça no ${app} e marque Já deixei. Depois deixa de lado.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} no ${app}`, progress: 'Seu progresso', leftToDecide: (n) => `${n} para decidir`, tapHint: (app) => `Toque em um nome para abrir o perfil no ${app}. Deixe de seguir lá e marque aqui.`,
   read: 'Sua leitura', readBody: 'O que esses números significam para a sua conta, em palavras simples.', openToday: 'Abrir', csv: 'CSV', csvBody: 'Baixe a lista da tela.', csvLocked: 'Seu CSV grátis já foi usado. O Pro deixa ilimitado.', privacy: 'As listas ficam neste navegador. As marcas também.',
 };
 

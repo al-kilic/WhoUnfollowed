@@ -37,17 +37,38 @@ test('Radar People: Requests waiting jumps to the pending requests card', async 
   await expect(card.getByRole('heading', { name: /sent, not accepted/i })).toBeVisible();
 });
 
-test('the export note explains why people can be missing and hides for this export only', async ({ page }) => {
+// The big fixture reads as a partial export, so the note shows at once
+// (a full export waits about 12 seconds first).
+test('the export note sits in the side column, opens on click and hides for this export only', async ({ page }) => {
   await uploadFromHome(page, BIG_ZIP);
-  const note = page.locator('.s-xnote');
+  const note = page.locator('.s-rside .s-xnote');
   await expect(note).toBeVisible();
+  await expect(note).toContainText('This export looks partial');
+  await expect(note.getByText('Scheduled exports', { exact: true })).toHaveCount(0);
+  await note.getByRole('button', { name: /Why/ }).click();
   await expect(note).toContainText("Instagram's own export");
-  await note.getByRole('button', { name: 'Why' }).click();
   await expect(note.getByText('Scheduled exports', { exact: true })).toBeVisible();
   await note.getByRole('button', { name: 'Hide for this export' }).click();
   await expect(note).toHaveCount(0);
   await page.reload();
+  await expect(page.locator('.s-rr').first()).toBeVisible();
   await expect(page.locator('.s-xnote')).toHaveCount(0);
+});
+
+test('clicking anywhere on a row opens the profile, the marks still just mark', async ({ page, context }) => {
+  await uploadFromHome(page, BIG_ZIP);
+  const row = page.locator('.s-rscroll .s-rr').first();
+  await expect(page.getByText(/Tap a name to open the profile on Instagram/)).toBeVisible();
+  // Stop the new tab from actually loading instagram.com.
+  await context.route('https://www.instagram.com/**', (r) => r.fulfill({ body: 'ok' }));
+  const popup = page.waitForEvent('popup');
+  // Click the empty middle of the row, away from the name and the marks.
+  await row.click({ position: { x: 260, y: 30 } });
+  expect((await popup).url()).toMatch(/^https:\/\/www\.instagram\.com\/noback_\d{3}$/);
+  const pages = context.pages().length;
+  await row.getByRole('button', { name: 'Later' }).click();
+  await expect(row.getByRole('button', { name: 'Later' })).toHaveAttribute('aria-pressed', 'true');
+  expect(context.pages().length).toBe(pages);
 });
 
 test('Deactivated can be marked from a row and filtered, and the how-to line is gone', async ({ page }) => {
