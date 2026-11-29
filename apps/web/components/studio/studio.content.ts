@@ -60,6 +60,10 @@ export interface StudioContent {
     legacyNote: string;
   };
   signOut: string;
+  // Phone tab bar: the button that opens the full menu.
+  more: string;
+  // Sidebar card for accounts without Pro AI: what it adds, opens the sheet on click.
+  proCard: { title: string; body: string };
 }
 
 export const PRO_BULLETS = 2;
@@ -85,6 +89,8 @@ const EN: StudioContent = {
   saveStudio: 'Save your Studio',
   backToSite: 'Back to the site',
   signOut: 'Sign out',
+  more: 'More',
+  proCard: { title: 'What Pro AI adds', body: 'Radar fixes and people, a coach and a 30-day post plan.' },
   homeLabel: 'Back to whounfollowed.co',
   plan: { free: 'Free', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Early Lifetime' },
   comingLater: 'Coming later',
@@ -151,6 +157,8 @@ const ES: StudioContent = {
   saveStudio: 'Guarda tu Studio',
   backToSite: 'Volver al sitio',
   signOut: 'Cerrar sesión',
+  more: 'Más',
+  proCard: { title: 'Lo que añade Pro AI', body: 'Arreglos y personas en Radar, un coach y un plan de 30 días.' },
   homeLabel: 'Volver a whounfollowed.co',
   plan: { free: 'Gratis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'De por vida (primeros)' },
   comingLater: 'Próximamente',
@@ -217,6 +225,8 @@ const PT: StudioContent = {
   saveStudio: 'Salve seu Studio',
   backToSite: 'Voltar ao site',
   signOut: 'Sair',
+  more: 'Mais',
+  proCard: { title: 'O que o Pro AI adiciona', body: 'Correções e pessoas no Radar, um coach e um plano de 30 dias.' },
   homeLabel: 'Voltar para whounfollowed.co',
   plan: { free: 'Grátis', pro: 'Pro', proAi: 'Pro AI', earlyLifetime: 'Vitalício (primeiros)' },
   comingLater: 'Em breve',

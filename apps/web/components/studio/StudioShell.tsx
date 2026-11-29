@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import Image from 'next/image';
-import { Menu, X, ArrowLeft, Home, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react';
+import { X, ArrowLeft, Home, PanelLeftClose, PanelLeftOpen, UserRound } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/components/AuthProvider';
@@ -13,6 +13,8 @@ import { UsageNote } from './coach/UsageNote';
 import { Avatar } from './you/YouAvatar';
 import { SampleGate } from './sample/SampleGate';
 import { SignOutButton } from './you/SignOutButton';
+import { PhoneCoachSwitch, PhoneTabBar } from './PhoneNav';
+import { ProAiNavCard } from './ProAiNavCard';
 
 type Nav = { onNavigate?: (() => void) | undefined };
 const SIDE_KEY = 'wu:studio-side';
@@ -43,6 +45,16 @@ function Account({ onNavigate }: Nav) {
   );
 }
 
+// Phone top bar: the account, one tap from You.
+function TopAccount() {
+  const { c, tier } = useStudio();
+  return (
+    <Link href="/app/you" className="s-topacct" aria-label={c.nav.you}>
+      {tier === 'anon' ? <UserRound size={17} /> : <Avatar size={30} />}
+    </Link>
+  );
+}
+
 function Sidebar({ onNavigate, mini, onToggle, closeRef }: Nav & { mini?: boolean; onToggle?: () => void; closeRef?: Ref<HTMLButtonElement> }) {
   const { c, tier } = useStudio();
   return (
@@ -60,6 +72,7 @@ function Sidebar({ onNavigate, mini, onToggle, closeRef }: Nav & { mini?: boolea
       <StudioNav onNavigate={onNavigate} />
       <div className="s-sidefoot">
         <UpgradeProCard compact />
+        <ProAiNavCard onNavigate={onNavigate} />
         {tier === 'anon' && <Link href="/signup" onClick={onNavigate} className="s-btn sec wide">{c.saveStudio}</Link>}
         <div className="s-sideft">
           <Link href="/" className="s-row" style={{ gap: 5 }} title={c.backToSite}><ArrowLeft size={13} /><span className="s-nl">{c.backToSite}</span></Link>
@@ -110,7 +123,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
     <>
       <header className="s-topbar">
         <Brand />
-        <button type="button" className="s-btn sec xs" onClick={() => setOpen(true)} aria-label={c.menu} aria-expanded={open}><Menu size={16} /></button>
+        <TopAccount />
       </header>
       {open && (
         <div className="s-drawer" role="dialog" aria-modal="true" aria-label={c.menu}>
@@ -120,8 +133,9 @@ export function StudioShell({ children }: { children: ReactNode }) {
       )}
       <div className={`s-app${mini ? ' mini' : ''}`}>
         <Sidebar mini={mini} onToggle={toggle} />
-        <main className="s-main"><div className="s-wrap"><SampleGate><UsageNote />{children}</SampleGate></div></main>
+        <main className="s-main"><div className="s-wrap"><SampleGate><PhoneCoachSwitch /><UsageNote />{children}</SampleGate></div></main>
       </div>
+      <PhoneTabBar onMore={() => setOpen(true)} moreOpen={open} />
     </>
   );
 }

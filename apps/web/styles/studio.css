@@ -384,3 +384,39 @@ html.dark .studio { --ig-bg: #000; --ig-fg: #f5f5f5; --ig-mute: #a8a8a8; --ig-li
   .studio .s-sn a { padding: 0 12px; }
   .studio .s-sn .s-snb { display: none; }
 }
+
+/* ── Pro AI in the navigation ─────────────────────────────────────────────
+   A visible chip on every Pro AI page (sidebar and phone menu), and a small
+   card saying what Pro AI adds for accounts without it (ProAiNavCard). */
+.s-propill { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px; border-radius: 999px; font: 600 10.5px/1 var(--sans); letter-spacing: .01em; color: var(--accent); background: var(--acc-soft); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); white-space: nowrap; }
+.s-app.mini .s-propill { display: none; }
+.s-snlock { color: var(--accent); }
+.s-procard { gap: 6px; border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); background: color-mix(in srgb, var(--acc-soft) 55%, var(--surface)); }
+.s-procard > b { color: var(--ink); }
+.s-procard > b svg { color: var(--accent); }
+.s-procard { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.s-procard:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.s-procard-go { margin-left: auto; color: var(--faint); }
+
+/* ── Phone navigation ─────────────────────────────────────────────────────
+   Bottom tab bar (Today, Results, Radar, Coach, More) and the Ask, Create,
+   Plan switch on coach pages. Both only below 900px. */
+.s-bnav, .s-cswitch, .s-topacct { display: none; }
+@media (max-width: 900px) {
+  .studio { --s-bnav: calc(60px + env(safe-area-inset-bottom)); }
+  .s-main { padding-bottom: calc(var(--s-bnav) + 32px); }
+  .s-topacct { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--mute); background: var(--sunk); overflow: hidden; }
+  .s-bnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; height: var(--s-bnav); padding: 0 4px env(safe-area-inset-bottom); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .s-bnav > a, .s-bnav > button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; border: 0; background: none; color: var(--faint); font: 500 11px/1.1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .s-bnav > a > span, .s-bnav > button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-bnav > .on { color: var(--ink); }
+  .s-bnav > .on::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 2px; margin-left: -14px; border-radius: 0 0 2px 2px; background: var(--accent); }
+  .s-bnav-pro { position: absolute; top: 5px; left: calc(50% + 6px); padding: 1px 4px; border-radius: 999px; font: 700 8.5px/1.2 var(--sans); font-style: normal; color: var(--accent); background: var(--acc-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); white-space: nowrap; }
+  .s-cswitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .s-cswitch a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 9px; color: var(--mute); font-size: 13.5px; font-weight: 500; }
+  .s-cswitch a.on { background: var(--ink); color: var(--bg); }
+  /* Things fixed to the bottom of the screen sit above the tab bar. */
+  .studio .s-fbl { bottom: calc(var(--s-bnav) + 14px); }
+  .studio .s-fbp { bottom: calc(var(--s-bnav) + 72px); }
+  .studio .s-mvtoast { bottom: calc(var(--s-bnav) + 12px); }
+}

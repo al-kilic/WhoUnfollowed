@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ComponentType } from 'react';
 import {
   Aperture, BookOpen, CalendarDays, ChartColumn, CheckCheck, Crosshair, Gauge, History, IdCard, LayoutDashboard, Lightbulb,
-  ListChecks, Lock, MessageCircle, Newspaper, PenLine, Radar, Settings2, Sun, Target, TrendingUp, UserMinus, UserRound, Users, Zap,
+  ListChecks, Lock, MessageCircle, Sparkles, Newspaper, PenLine, Radar, Settings2, Sun, Target, TrendingUp, UserMinus, UserRound, Users, Zap,
 } from 'lucide-react';
 import { useLinkStatus } from 'next/link';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -70,8 +70,10 @@ export function activeSub(item: NavItem, path: string): NavSub | undefined {
   return [...(item.subs ?? [])].sort((a, b) => b.href.length - a.href.length).find((s) => onPath(path, s.href));
 }
 
-function LockMark({ label }: { label: string }) {
-  return <><Lock size={12} style={{ color: 'var(--faint)', marginLeft: 'auto' }} aria-hidden="true" /><span className="s-sr">({label})</span></>;
+// Pro AI pages carry a visible chip (not a faint lock), so what the plan adds
+// is plain before any click. The full label is for screen readers.
+function ProChip({ label }: { label: string }) {
+  return <span className="s-propill" title={label}><Sparkles size={10} aria-hidden="true" />{label}</span>;
 }
 
 // A spinner on the menu item whose page is loading, so a click answers at once.
@@ -105,7 +107,7 @@ export function StudioNav({ onNavigate }: { onNavigate?: (() => void) | undefine
     return (
       <div key={it.key} style={{ display: 'contents' }}>
         <Link href={it.href} onClick={onNavigate} className={open ? 's-ni on' : 's-ni'} aria-current={open && !it.subs ? 'page' : undefined} title={c.nav[it.key]}>
-          <Ic size={16} /><span className="s-nl">{c.nav[it.key]}</span><Pending />{locked ? <LockMark label={c.lock.proAi} /> : <kbd className="s-kbd" aria-hidden="true">{ALL.indexOf(it) + 1}</kbd>}
+          <Ic size={16} /><span className="s-nl">{c.nav[it.key]}</span><Pending />{locked ? <ProChip label={c.lock.proAi} /> : <kbd className="s-kbd" aria-hidden="true">{ALL.indexOf(it) + 1}</kbd>}
         </Link>
         {open && it.subs && (
           <div className="s-sub">
@@ -115,7 +117,7 @@ export function StudioNav({ onNavigate }: { onNavigate?: (() => void) | undefine
               return (
                 <Link key={s.key} href={s.href} onClick={onNavigate} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}>
                   <span>{c.nav[s.key]}</span>{s.key === 'credits' && <UsageRing size={13} />}<Pending />
-                  {s.later ? <span className="s-later">{c.soon}</span> : showLock && s.locked ? <LockMark label={c.lock.proAi} /> : null}
+                  {s.later ? <span className="s-later">{c.soon}</span> : showLock && s.locked ? <ProChip label={c.lock.proAi} /> : null}
                 </Link>
               );
             })}
@@ -130,7 +132,7 @@ export function StudioNav({ onNavigate }: { onNavigate?: (() => void) | undefine
       <div className="s-nav">{item(TODAY)}</div>
       <span className="s-navh s-navg">{c.groupData}</span>
       <div className="s-nav">{DATA.map(item)}</div>
-      <span className="s-navh s-navg s-row" style={{ justifyContent: 'space-between' }}><span className="s-row" style={{ gap: 6 }}>{c.groupCoach}<span className="s-badge dashed" title={c.betaHint} style={{ height: 18, fontSize: 11 }}>{c.beta}</span></span>{!hasProAi && <span className="s-badge" style={{ height: 18, fontSize: 11 }}>{c.plan.proAi}</span>}</span>
+      <span className="s-navh s-navg s-row" style={{ justifyContent: 'space-between' }}><span className="s-row" style={{ gap: 6 }}>{c.groupCoach}<span className="s-badge dashed" title={c.betaHint} style={{ height: 18, fontSize: 11 }}>{c.beta}</span></span></span>
       <div className="s-nav">{COACH.map(item)}</div>
       <div className="s-nav" style={{ marginTop: 'auto', paddingTop: 12 }}>{item(ACCOUNT)}</div>
     </nav>
@@ -172,7 +174,7 @@ export function SectionTabs() {
             <Link key={s.key} href={s.href} className={s === sub ? 'on' : undefined} aria-current={s === sub ? 'page' : undefined}>
               <span className={`s-snb s-led${s.bulb ? ' bulb' : ''}`} style={{ ['--d' as string]: `${(k * 1.6).toFixed(1)}s` }}>{s.key === 'credits' && coach.state?.allowance ? <UsageRing size={15} /> : <Ic size={15} />}</span>
               {c.nav[s.key]}<Pending />
-              {s.later ? <span className="s-snx">{c.soon}</span> : locked ? <><Lock size={12} aria-hidden="true" style={{ opacity: .6 }} /><span className="s-sr">({c.lock.proAi})</span></> : null}
+              {s.later ? <span className="s-snx">{c.soon}</span> : locked ? <><Lock size={12} aria-hidden="true" className="s-snlock" /><span className="s-sr">({c.lock.proAi})</span></> : null}
             </Link>
           );
           return hint ? <Hint key={s.key} text={hint}>{link}</Hint> : link;

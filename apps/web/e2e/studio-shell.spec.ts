@@ -107,3 +107,64 @@ test.describe('on a phone', () => {
     }
   });
 });
+
+test.describe('Pro AI in the navigation', () => {
+  test('a visitor sees a Pro AI chip on each locked page and the card opens the sheet', async ({ page }) => {
+    await page.goto('/app/radar');
+    const side = page.locator('.s-app > .s-side');
+    // Ask, Create, Plan, plus Radar's Fixes, Growth and People.
+    await expect(side.locator('.s-propill')).toHaveCount(6);
+    await side.getByRole('button', { name: /What Pro AI adds/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('a Pro AI member sees no chips and no card', async ({ page, context }) => {
+    const user = await createUser('monthly');
+    await signIn(context, user);
+    await page.goto('/app/radar');
+    const side = page.locator('.s-app > .s-side');
+    await expect(side.locator('.s-acct small')).toHaveText('Pro AI');
+    await expect(side.locator('.s-propill')).toHaveCount(0);
+    await expect(side.locator('.s-procard')).toHaveCount(0);
+  });
+});
+
+test.describe('phone tab bar', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('Today, Results, Radar, Coach and More at the bottom; Coach has its own switch', async ({ page }) => {
+    await page.goto('/app/results?sample=1');
+    const bar = page.locator('.s-bnav');
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('a, button')).toHaveText(['Today', 'Results', 'Radar', 'Coach', 'More']);
+    await expect(bar.getByRole('link', { name: 'Results' })).toHaveAttribute('aria-current', 'page');
+    // The bar sits on the bottom edge and the page can scroll its last content above it.
+    const box = await bar.boundingBox();
+    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
+
+    await bar.getByRole('link', { name: 'Coach' }).click();
+    await page.waitForURL(/\/app\/ask/);
+    const sw = page.locator('.s-cswitch');
+    await expect(sw.getByRole('link', { name: 'Ask coach' })).toHaveAttribute('aria-current', 'page');
+    await sw.getByRole('link', { name: 'Create' }).click();
+    await page.waitForURL(/\/app\/create/);
+    await expect(bar.getByRole('link', { name: 'Coach' })).toHaveAttribute('aria-current', 'page');
+
+    await bar.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Open menu' })).toBeVisible();
+  });
+
+  test('a visitor sees Pro AI on the Coach tab', async ({ page }) => {
+    await page.goto('/app/results');
+    await expect(page.locator('.s-bnav .s-bnav-pro')).toHaveText('Pro AI');
+  });
+
+  test('the tab bar and coach switch stay off on desktop', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p = await ctx.newPage();
+    await p.goto('/app/ask?sample=1');
+    await expect(p.locator('.s-bnav')).toBeHidden();
+    await expect(p.locator('.s-cswitch')).toBeHidden();
+    await ctx.close();
+  });
+});
