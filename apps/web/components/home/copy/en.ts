@@ -163,7 +163,7 @@ export const EN = {
     product: 'Product', productLinks: ['Upload', 'Tools', 'Coach', 'Pricing', 'Open Studio'],
     learnH: 'Learn', learnLinks: ['How It Works', 'Instagram', 'Threads', 'TikTok', 'Compare', 'Guides', 'Instagram Coach', 'Weekly Updates', 'Unfollower App Study'],
     trust: 'Trust', trustLinks: ['Privacy', 'Terms', 'Cookies', 'Refunds', 'Accessibility', 'Security'],
-    company: 'Company', companyLinks: ['About Us', 'What Is WhoUnfollowed?', "What's New", 'Source Code', 'Contact'],
+    company: 'Company', companyLinks: ['About Us', 'What Is WhoUnfollowed?', "What's New", 'Star Us on GitHub', 'Contact'],
     copy: '© {y} WhoUnfollowed. AGPL-3.0 web app, MPL-2.0 parser.', notAffiliated: 'Not affiliated with Instagram, Threads, Meta or TikTok.',
   },
   feedback: {

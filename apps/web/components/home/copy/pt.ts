@@ -162,7 +162,7 @@ export const PT: HomeCopy = {
     product: 'Produto', productLinks: ['Enviar', 'Ferramentas', 'Coach', 'Preços', 'Abrir Studio'],
     learnH: 'Aprenda', learnLinks: ['Como funciona', 'Instagram', 'Threads', 'TikTok', 'Comparar', 'Guias', 'Coach de Instagram', 'Novidades semanais', 'Estudo de apps (em inglês)'],
     trust: 'Confiança', trustLinks: ['Privacidade', 'Termos', 'Cookies', 'Reembolsos', 'Acessibilidade', 'Segurança'],
-    company: 'Empresa', companyLinks: ['Quem somos', 'O que é o WhoUnfollowed?', 'Novidades', 'Código-fonte', 'Contato'],
+    company: 'Empresa', companyLinks: ['Quem somos', 'O que é o WhoUnfollowed?', 'Novidades', 'Estrela no GitHub', 'Contato'],
     copy: '© {y} WhoUnfollowed. Site AGPL-3.0, analisador MPL-2.0.', notAffiliated: 'Sem vínculo com Instagram, Threads, Meta ou TikTok.',
   },
   feedback: {

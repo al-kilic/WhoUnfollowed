@@ -2,17 +2,19 @@
 
 # WhoUnfollowed
 
-**See who doesn't follow you back on Instagram. Open source, so you can check that for yourself.**
+**See who doesn't follow you back on Instagram, Threads and TikTok, without giving anyone your password.**
 
-Upload the data export Instagram already gives you. Your browser reads it locally and shows the full picture in seconds. No password, no server, no login.
+Drop the data export the app already gives you. Your browser reads it and shows the full picture in seconds. Nothing is uploaded, and the code that reads your file is right here, so you don't have to take our word for it.
 
+[![GitHub stars](https://img.shields.io/github/stars/al-kilic/WhoUnfollowed?style=flat-square&color=01696F)](https://github.com/al-kilic/WhoUnfollowed/stargazers)
 [![Web app license: AGPL-3.0](https://img.shields.io/badge/web-AGPL--3.0-01696F?style=flat-square)](./LICENSE)
 [![Core license: MPL-2.0](https://img.shields.io/badge/core-MPL--2.0-A84B2F?style=flat-square)](./packages/core/LICENSE)
-[![Built with Next.js 15](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Self-hosted](https://img.shields.io/badge/hosting-self--hosted-0B2426?style=flat-square)](https://www.hetzner.com/cloud/)
 
-[**whounfollowed.co**](https://whounfollowed.co) · [How it works](#how-it-works) · [Privacy](#privacy) · [Self-hosting](#self-hosting)
+[**Try it at whounfollowed.co**](https://whounfollowed.co) · [See it with sample data](https://whounfollowed.co/app/results?sample=1) · [How it works](#how-it-works) · [Privacy](#privacy) · [Self-hosting](#self-hosting)
+
+<img src="./docs/readme/home.png" alt="WhoUnfollowed homepage: drop your export ZIP, no password needed" width="820" />
 
 </div>
 
@@ -20,58 +22,53 @@ Upload the data export Instagram already gives you. Your browser reads it locall
 
 ## Why this exists
 
-Most Instagram follower trackers ask for your password. That breaks Instagram's terms of service, puts your account at risk, and hands your credentials to a stranger.
+Most "who unfollowed me" apps ask for your Instagram password. They log in as you from their own servers, which breaks Instagram's terms, gets accounts checkpointed or action-blocked, and hands your login to a stranger. We checked the 30 most-rated unfollower apps on the US App Store in November 2026: **12 need your Instagram account, and none says it reads Instagram's own export** ([full study](https://whounfollowed.co/research/instagram-unfollower-apps)).
 
-WhoUnfollowed takes a different path. Instagram's **Download Your Information** feature (mandated by GDPR) gives you a ZIP of your own follower and following data. WhoUnfollowed reads that file **entirely inside your browser**. There is no upload, no server round trip, and no account required on the free plan.
+There is a safer way. Instagram, Threads and TikTok all let you download your own data, including your followers and following lists. WhoUnfollowed reads that file **inside your browser tab**. No upload, no server round trip, no login.
 
-You export data you already own. We just read it. And unlike every closed-source tracker in this space, you don't have to take that claim on faith: the web app is AGPL-3.0 and the parser that touches your data is MPL-2.0, both public in this repository. Read the code instead of trusting a privacy policy.
+Closed-source trackers ask you to trust a privacy policy. Here the web app is AGPL-3.0 and the parser that touches your data is MPL-2.0, both in this repository. Read the code instead.
+
+**If that's the kind of tool you want to exist, a ⭐ helps other people find it.**
+
+<div align="center">
+<img src="./docs/readme/results.png" alt="Results screen with sample data: 87 people don't follow you back, with Keep, To unfollow and Later buttons" width="820" />
+<br /><sub>Sample data. Every name is made up.</sub>
+</div>
 
 ## What you get
 
-- The complete list of accounts you follow that don't follow you back
-- A **Radar** health score with follow ratio and a growth timeline
-- **Snapshot comparison** to see exactly who unfollowed you between two dates
+- Everyone you follow who doesn't follow you back, plus your fans and mutuals
+- **Who unfollowed you** between two exports, with dates
+- A triage list (Keep, To unfollow, Later) that remembers your choices in this browser
 - One-click CSV export of any list
-- On the free plan, zero bytes ever leave your device
-
-## How it works
-
-1. Request your data from Instagram (Followers and Following, JSON format, all time)
-2. Download the ZIP that Instagram emails you, usually within minutes
-3. Drop it on [whounfollowed.co](https://whounfollowed.co)
-4. The browser parses it in roughly two seconds and renders the full report
+- Works with Instagram, Threads and TikTok exports
+- Free to see who doesn't follow you back, no account needed
 
 | | |
 |---|---|
-| Typical parse time | ~2 seconds |
-| Data sent to a server (free plan) | 0 bytes |
+| Data sent to a server to see your results | 0 bytes |
 | Instagram API calls | 0 |
-| Passwords required | 0 |
+| Passwords asked for | 0 |
+| Typical parse time | a few seconds |
 
-Step-by-step export guide: [How to export your Instagram data](https://whounfollowed.co/how-to-export).
+## How it works
 
-## Features
+1. Request your data: Accounts Center > Your information and permissions > Export your information. Pick **Followers and following**, format **JSON**.
+2. Download the ZIP the app emails you (usually minutes).
+3. Drop it on [whounfollowed.co](https://whounfollowed.co). Don't unzip it.
+4. The parser in [`packages/core`](./packages/core) reads only the follower files out of the ZIP, in your browser, and renders the report.
 
-### Free, no signup
+Do it again in a few weeks and upload the newer ZIP: anyone missing from the newer followers list unfollowed you.
 
-- Full non-followers list from a single export
-- CSV export
-- Runs entirely client-side
+Step-by-step guide with screenshots: [How to export your Instagram data](https://whounfollowed.co/how-to-export).
 
-### Pro
+## Plans
 
-- Unlimited snapshot history
-- **Radar**: health score, follow-age tracking, pending-follow detection
-- Snapshot comparison across any two dates
-- Follower growth charts
-- Triage workflow
-- Encrypted cloud sync *(in progress)*
+- **Free**: see who doesn't follow you back, fans, mutuals, CSV. No account.
+- **Pro AI** (beta): history across exports, Radar, and an Instagram coach in Studio. Paid subscription.
+- **Lifetime**: one-time purchase.
 
-### Mobile *(planned)*
-
-- iOS and Android, included with Pro
-- Works offline
-- Share results as an image
+Current prices: [whounfollowed.co/pricing](https://whounfollowed.co/pricing).
 
 ## Tech stack
 
@@ -79,7 +76,7 @@ A TypeScript monorepo managed with [Turborepo](https://turbo.build/) and [pnpm w
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | [Next.js 15](https://nextjs.org/) (App Router, Turbopack) |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router, Turbopack) |
 | Language | TypeScript 5 (strict) |
 | UI | React 19, [Tailwind CSS v4](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/) |
 | Components | [Base UI](https://base-ui.com/), [Lucide](https://lucide.dev/), [Recharts](https://recharts.org/) |
@@ -95,7 +92,7 @@ Requires Node ≥ 20 and pnpm ≥ 9.
 ```
 WhoUnfollowed/
 ├── apps/
-│   └── web/            # Next.js 15 web app (AGPL-3.0)
+│   └── web/            # Next.js 16 web app (AGPL-3.0)
 ├── packages/
 │   ├── core/           # ZIP parsing and follower-diff engine (MPL-2.0)
 │   └── ui/             # Shared component library
@@ -139,7 +136,7 @@ The privacy model is short enough to fit here in full:
 
 - The ZIP is read by JavaScript inside your browser tab.
 - On the **free plan**, nothing is stored and nothing is sent anywhere.
-- On **Pro**, only the snapshots you explicitly save are stored, encrypted, so you can compare them across devices.
+- With an account, only the snapshots you explicitly save to the cloud are stored, encrypted, so you can compare them across devices.
 - No Instagram login. No third-party API calls. No credential storage.
 
 The parsing engine lives in [`packages/core`](./packages/core) under the MPL-2.0 license, so anyone can read exactly what happens to their data.
@@ -170,6 +167,8 @@ The full web app is open source. Clone the repo, copy the variables from `.env.e
 Release notes: [whounfollowed.co/changelog](https://whounfollowed.co/changelog).
 
 ## Contributing
+
+Stars, issues and pull requests all help. Look for issues labelled [`good first issue`](https://github.com/al-kilic/WhoUnfollowed/labels/good%20first%20issue) if you want a place to start, or ask in [Discussions](https://github.com/al-kilic/WhoUnfollowed/discussions).
 
 The project is under active development. Issues for bugs and feature requests are welcome, and so are pull requests. For anything substantial, please open an issue first so we can align on direction.
 

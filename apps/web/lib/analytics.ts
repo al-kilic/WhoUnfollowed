@@ -57,6 +57,7 @@ export const Events = {
   wrapCompleted: 'wrap-completed',    // { screens }
   wrapShare: 'wrap-share',            // { action: share | save }
   wrapProTap: 'wrap-pro-tap',         // { what: follows | left, pro }
+  githubStarClick: 'github-star-click', // { placement: results | footer }
   accountType: 'account-type',        // { type: personal | creator | business, niche: fixed niche id | other | none }
 } as const;
 

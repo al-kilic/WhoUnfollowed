@@ -21,6 +21,7 @@ import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { NextCheckSection } from './NextCheckSection';
 import { KeepExportCard } from './KeepExportCard';
 import { StudioDoor } from './StudioDoor';
+import { OpenSourceStar } from './OpenSourceStar';
 import { AccountTypeTap } from './AccountTypeTap';
 import { ResultsLists } from './ResultsLists';
 import { VerdictCard } from '@/components/tools/VerdictCard';
@@ -114,6 +115,7 @@ export function ResultsClient({ locale }: { locale: AppLocale }) {
         <div style={{ marginTop: 32 }}>
           <VerdictCard current={snapshot} locale={locale} />
         </div>
+        <OpenSourceStar locale={locale} />
 
         {/* Signed out: this export only lives in this tab session. */}
         {!userEmail && <KeepExportCard locale={locale} />}
