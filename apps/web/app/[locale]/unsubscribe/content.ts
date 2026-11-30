@@ -13,6 +13,8 @@ export interface UnsubscribeContent {
   backHome: string;
   // Variant for unfollow planner emails (?k=planner).
   planner: { title: string; body: string; button: string; doneTitle: string; doneBody: string };
+  // Variant for the weekly brief email (?k=brief).
+  brief: { title: string; body: string; button: string; doneTitle: string; doneBody: string };
 }
 
 const EN: UnsubscribeContent = {
@@ -32,6 +34,13 @@ const EN: UnsubscribeContent = {
     button: 'Stop planner emails',
     doneTitle: 'Done. No more planner emails.',
     doneBody: 'Your plan is untouched. Only the emails stopped.',
+  },
+  brief: {
+    title: 'Stop the weekly brief email?',
+    body: 'You will no longer get the weekly brief by email. It stays in Studio under Plan, and you can turn the email back on in You, Settings, Notifications.',
+    button: 'Stop the brief email',
+    doneTitle: 'Done. No more brief emails.',
+    doneBody: 'Your account and plan are untouched. Only the email stopped.',
   },
 };
 
@@ -53,6 +62,13 @@ const ES: UnsubscribeContent = {
     doneTitle: 'Listo. No más emails del planificador.',
     doneBody: 'Tu plan sigue igual. Solo se detuvieron los emails.',
   },
+  brief: {
+    title: '¿Dejar el resumen semanal por email?',
+    body: 'Ya no recibirás el resumen semanal por email. Sigue en Studio, en Plan, y puedes volver a activar el email en Tú, Ajustes, Notificaciones.',
+    button: 'Dejar el email del resumen',
+    doneTitle: 'Listo. No más emails del resumen.',
+    doneBody: 'Tu cuenta y tu plan siguen igual. Solo se detuvo el email.',
+  },
 };
 
 const PT: UnsubscribeContent = {
@@ -72,6 +88,13 @@ const PT: UnsubscribeContent = {
     button: 'Parar emails do planejador',
     doneTitle: 'Pronto. Sem mais emails do planejador.',
     doneBody: 'Seu plano continua igual. Só os emails pararam.',
+  },
+  brief: {
+    title: 'Parar o resumo semanal por email?',
+    body: 'Você não vai mais receber o resumo semanal por email. Ele continua no Studio, em Plano, e você pode reativar o email em Você, Configurações, Notificações.',
+    button: 'Parar o email do resumo',
+    doneTitle: 'Pronto. Sem mais emails do resumo.',
+    doneBody: 'Sua conta e seu plano continuam iguais. Só o email parou.',
   },
 };
 

@@ -73,10 +73,31 @@ export function checkinEmail(opts: CheckinEmailOpts): EmailResult {
 }
 
 // "This week's brief is out", once per brief, for members who turned it on.
-export function briefEmail(opts: { date: string; locale: AppLocale }): EmailResult {
+// Links in the brief email: the button carries UTMs (Umami reads them) and,
+// when a token is given, an unsubscribe page link plus the RFC 8058 one-click
+// URL for the List-Unsubscribe header (same endpoint as reminders).
+export function briefLinks(opts: { date: string; locale: AppLocale; token?: string | null }) {
+  const utm = `utm_source=brief&utm_medium=email&utm_campaign=brief-${opts.date}`;
+  const t = opts.token ? encodeURIComponent(opts.token) : null;
+  return {
+    open: `${APP_URL}${localizedPathname('/app/plan/brief', opts.locale)}?${utm}`,
+    unsubscribePage: t ? `${APP_URL}${localizedPathname('/unsubscribe', opts.locale)}?t=${t}&k=brief` : null,
+    oneClick: t ? `${APP_URL}/api/reminders/unsubscribe?t=${t}` : null,
+  };
+}
+
+export function briefHeaders(links: ReturnType<typeof briefLinks>): Record<string, string> | undefined {
+  return links.oneClick ? { 'List-Unsubscribe': `<${links.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined;
+}
+
+export function briefEmail(opts: { date: string; locale: AppLocale; token?: string | null }): EmailResult & { headers?: Record<string, string> } {
   const c = getBriefEmailContent(opts.locale);
   const label = new Date(`${opts.date}T12:00:00Z`).toLocaleDateString(opts.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const url = `${APP_URL}${localizedPathname('/app/plan/brief', opts.locale)}`;
+  const links = briefLinks(opts);
+  const url = links.open;
+  const unsub = links.unsubscribePage
+    ? ` <a href="${links.unsubscribePage}" style="color:${C.mute};text-decoration:underline;">${c.unsubscribe}</a>`
+    : '';
   const content = `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr><td style="padding:30px 30px 0;">
@@ -87,10 +108,12 @@ export function briefEmail(opts: { date: string; locale: AppLocale }): EmailResu
         <a href="${url}" style="display:inline-block;background:${C.teal};color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 22px;border-radius:10px;">${c.button}</a>
       </td></tr>
       <tr><td style="padding:20px 30px 30px;">
-        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.mute};">${c.footer}</p>
+        <p style="margin:0;font-size:12px;line-height:1.6;color:${C.mute};">${c.footer}${unsub}</p>
       </td></tr>
     </table>`;
-  return { subject: c.subject(label), html: emailLayout({ locale: opts.locale, preview: c.preview, contentHtml: content }), text: `${c.title}. ${c.body} ${url} ${c.footer}` };
+  const headers = briefHeaders(links);
+  const text = [`${c.title}. ${c.body}`, url, c.footer, links.unsubscribePage ? `${c.unsubscribe}: ${links.unsubscribePage}` : ''].filter(Boolean).join('\n\n');
+  return { subject: c.subject(label), html: emailLayout({ locale: opts.locale, preview: c.preview, contentHtml: content }), text, ...(headers ? { headers } : {}) };
 }
 
 // "Today is one of your posting days", for members who turned it on. Names the

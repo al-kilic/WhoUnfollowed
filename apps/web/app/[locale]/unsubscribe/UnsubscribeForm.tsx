@@ -13,8 +13,9 @@ import type { UnsubscribeContent } from './content';
 export function UnsubscribeForm({ c: base }: { c: UnsubscribeContent }) {
   const params = useSearchParams();
   const token = params.get('t') ?? '';
-  // Planner emails link here with k=planner; same endpoint, different words.
-  const c = params.get('k') === 'planner' ? { ...base, ...base.planner } : base;
+  // Planner and brief emails link here with k=planner / k=brief; same endpoint, different words.
+  const kind = params.get('k');
+  const c = kind === 'planner' ? { ...base, ...base.planner } : kind === 'brief' ? { ...base, ...base.brief } : base;
   const [state, setState] = useState<'idle' | 'working' | 'done' | 'failed'>('idle');
 
   async function stop(e: React.FormEvent) {
@@ -27,7 +28,7 @@ export function UnsubscribeForm({ c: base }: { c: UnsubscribeContent }) {
         body: JSON.stringify({ token }),
       });
       setState(res.ok ? 'done' : 'failed');
-      if (res.ok) track(params.get('k') === 'planner' ? 'planner-unsubscribed' : 'reminder-unsubscribed');
+      if (res.ok) track(kind === 'planner' ? 'planner-unsubscribed' : kind === 'brief' ? 'brief-unsubscribed' : 'reminder-unsubscribed');
     } catch {
       setState('failed');
     }

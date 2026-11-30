@@ -7,6 +7,7 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { sendEmail } from '@/lib/email/send';
 import { briefEmail } from '@/lib/email/proAiTemplates';
 import { listBriefDates } from '@/lib/briefs';
+import { briefUnsubscribeToken } from '@/lib/email/briefUnsubscribe';
 import { planFor } from './access';
 
 // The weekly brief email, run from the daily cron: one email per new brief,
@@ -45,7 +46,7 @@ export async function sendDueBriefs(now: Date = new Date(), cap: number): Promis
   let failed = 0;
   for (const row of rows.slice(0, cap)) {
     const locale: AppLocale = hasLocale(routing.locales, row.profile?.locale) ? row.profile.locale : routing.defaultLocale;
-    const res = await sendEmail({ to: row.email, ...briefEmail({ date: latest, locale }) });
+    const res = await sendEmail({ to: row.email, ...briefEmail({ date: latest, locale, token: briefUnsubscribeToken(row.userId) }) });
     if (!res.ok) { console.error('[briefs] send failed:', res.error); failed++; continue; }
     await db.update(aiProfiles).set({ briefSentFor: latest }).where(eq(aiProfiles.userId, row.userId));
     sent++;

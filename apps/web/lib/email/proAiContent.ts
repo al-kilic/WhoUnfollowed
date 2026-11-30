@@ -121,12 +121,12 @@ const checkin: Record<AppLocale, CheckinEmailContent> = {
 export const getCheckinEmailContent = (locale: AppLocale): CheckinEmailContent => checkin[locale];
 
 // Weekly brief email (You > Settings > Notifications, on by default).
-export interface BriefEmailContent { subject: (date: string) => string; preview: string; title: string; body: string; button: string; footer: string }
+export interface BriefEmailContent { subject: (date: string) => string; preview: string; title: string; body: string; button: string; footer: string; unsubscribe: string }
 
 const brief: Record<AppLocale, BriefEmailContent> = {
-  en: { subject: (d) => `Your weekly brief for ${d}`, preview: 'What changed on Instagram this week, and what to post.', title: "This week's brief is out", body: 'What changed on Instagram and Threads this week, what is working in your niche, and one thing to try.', button: 'Read the brief', footer: 'You get this because you turned on the weekly brief in You, Settings, Notifications. Turn it off there any time.' },
-  es: { subject: (d) => `Tu resumen semanal del ${d}`, preview: 'Qué cambió en Instagram esta semana y qué publicar.', title: 'Ya está el resumen de esta semana', body: 'Qué cambió en Instagram y Threads esta semana, qué funciona en tu nicho y una cosa para probar.', button: 'Leer el resumen', footer: 'Lo recibes porque activaste el resumen semanal en Tú, Ajustes, Notificaciones. Desactívalo allí cuando quieras.' },
-  pt: { subject: (d) => `Seu resumo semanal de ${d}`, preview: 'O que mudou no Instagram nesta semana e o que postar.', title: 'O resumo desta semana saiu', body: 'O que mudou no Instagram e no Threads nesta semana, o que funciona no seu nicho e uma coisa para testar.', button: 'Ler o resumo', footer: 'Você recebe isto porque ativou o resumo semanal em Você, Configurações, Notificações. Desative lá quando quiser.' },
+  en: { subject: (d) => `Your weekly brief for ${d}`, preview: 'What changed on Instagram this week, and what to post.', title: "This week's brief is out", body: 'What changed on Instagram and Threads this week, what is working in your niche, and one thing to try.', button: 'Read the brief', footer: 'You get this because you turned on the weekly brief in You, Settings, Notifications. Turn it off there any time.', unsubscribe: 'Stop the weekly brief' },
+  es: { subject: (d) => `Tu resumen semanal del ${d}`, preview: 'Qué cambió en Instagram esta semana y qué publicar.', title: 'Ya está el resumen de esta semana', body: 'Qué cambió en Instagram y Threads esta semana, qué funciona en tu nicho y una cosa para probar.', button: 'Leer el resumen', footer: 'Lo recibes porque activaste el resumen semanal en Tú, Ajustes, Notificaciones. Desactívalo allí cuando quieras.', unsubscribe: 'Dejar el resumen semanal' },
+  pt: { subject: (d) => `Seu resumo semanal de ${d}`, preview: 'O que mudou no Instagram nesta semana e o que postar.', title: 'O resumo desta semana saiu', body: 'O que mudou no Instagram e no Threads nesta semana, o que funciona no seu nicho e uma coisa para testar.', button: 'Ler o resumo', footer: 'Você recebe isto porque ativou o resumo semanal em Você, Configurações, Notificações. Desative lá quando quiser.', unsubscribe: 'Parar o resumo semanal' },
 };
 
 export function getBriefEmailContent(locale: AppLocale): BriefEmailContent {
