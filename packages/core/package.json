@@ -4,7 +4,10 @@
   "private": true,
   "license": "MPL-2.0",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/zodConfig.js",
+    "./src/zodConfig.ts"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

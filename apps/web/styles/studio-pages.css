@@ -15,7 +15,9 @@ html.dark .studio { --mark-bad: #4a1d1a; --mark-warn: #45340f; --mark-good: #133
 @keyframes s-blink { 50% { opacity: .25; transform: translateY(-2px); } }
 
 /* ── Section tabs (the bar under every section title) ───────────────────── */
-.s-sn { display: flex; gap: 4px; align-items: center; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); width: max-content; max-width: 100%; overflow-x: auto; }
+/* position: relative so hidden screen-reader text inside a scrolled-away tab
+   stays in the bar's scroll area instead of widening the page on phones. */
+.s-sn { position: relative; display: flex; gap: 4px; align-items: center; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); width: max-content; max-width: 100%; overflow-x: auto; }
 .s-sn a { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px 0 5px; border-radius: 9px; color: var(--mute); font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
 .s-sn a:hover { background: var(--sunk); color: var(--ink); }
 .s-sn a.on { background: var(--ink); color: var(--bg); }
@@ -832,7 +834,7 @@ a.s-fbr:hover .tr i { filter: brightness(1.15); }
 
 /* ── Loading feedback ──────────────────────────────────────────────────── */
 .s-skel { display: flex; flex-direction: column; gap: 16px; }
-.s-skel .s-shim { display: block; height: 180px; border-radius: 12px; }
+.s-skel .s-shim { display: block; height: 180px; border-radius: 12px; max-width: 100%; }
 .s-skel-g { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 .s-skel-g.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .s-skel-g.three .s-shim { height: 140px; }

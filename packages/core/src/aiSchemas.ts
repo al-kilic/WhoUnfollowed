@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zodConfig';
 import { platformSchema } from './schemas.js';
 
 // Pro AI: what the browser may send to the server and what the model must

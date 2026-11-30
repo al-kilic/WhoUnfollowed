@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zodConfig';
 import { platformSchema } from './schemas.js';
 import { aiNoteTypes } from './aiSchemas.js';
 import { RADAR_FACT_VALUE } from './tools/radarFacts.js';

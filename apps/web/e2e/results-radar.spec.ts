@@ -62,8 +62,9 @@ test('clicking anywhere on a row opens the profile, the marks still just mark', 
   // Stop the new tab from actually loading instagram.com.
   await context.route('https://www.instagram.com/**', (r) => r.fulfill({ body: 'ok' }));
   const popup = page.waitForEvent('popup');
-  // Click the empty middle of the row, away from the name and the marks.
-  await row.click({ position: { x: 260, y: 30 } });
+  // Click the date line under the name, not the name itself. The row's link
+  // covers it (that is the point), so skip Playwright's covered-element check.
+  await row.locator('.s-sub-t').click({ force: true });
   expect((await popup).url()).toMatch(/^https:\/\/www\.instagram\.com\/noback_\d{3}$/);
   const pages = context.pages().length;
   await row.getByRole('button', { name: 'Later' }).click();
