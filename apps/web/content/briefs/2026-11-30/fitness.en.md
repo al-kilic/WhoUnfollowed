@@ -4,7 +4,7 @@ Covers November 18 to 30, 2026.
 
 ## This week
 
-- **Nothing new for fitness accounts this week.** We found no platform change or new data aimed at fitness creators in the last ten days. That is fine: December is when people decide who they will follow for their January plans, so the post ideas below matter more than the news.
+- **Nothing new for fitness accounts this week.** We found no platform change or new data aimed at fitness creators in the last ten days. Why it matters: December is when people decide who they will follow for their January plans, so the post ideas below matter more than the news. Do this: pick two of the ideas below and schedule them before December 15.
 - **Stories photo dumps got easier.** Instagram's November 18 Stories update added easier multi-select with a choice of layout and a background picker for photos of any size. Why it matters: one Story with a full session (warm-up, main lift, finisher) is easier to follow than five separate frames, and it shows people what a week with you looks like. Do this: post one session as a single photo dump Story with the sets as text. [The Tech Outlook, Nov 19](https://www.thetechoutlook.com/news/apps/instagram-announces-four-new-stories-updates/)
 - **Threads is on iPad, which helps if you answer questions at length.** Meta released Threads for iPad on November 24. Why it matters: training questions often need a real answer, not a one-line reply, and a bigger keyboard makes that easier. Do this: find three questions about getting started in January and answer them properly. [TechCrunch, Nov 24](https://techcrunch.com/2026/11/24/threads-comes-to-ipad-and-takes-a-page-from-xs-playbook-with-cashtags/)
 
