@@ -1,11 +1,12 @@
 'use client';
 
 import { Sparkles } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { getStudioCoachContent } from './coach/studioCoach.content';
 import { getYouContent } from './you/you.content';
 import { useStudio } from './StudioContext';
+import { showsEarlyOffer } from './earlyOfferPages';
 
 // For people on the old Pro (one-time unlock): they keep what they bought and
 // a small gift of coach use; this is the one place that offers Pro AI.
@@ -14,6 +15,7 @@ import { useStudio } from './StudioContext';
 export function UpgradeProCard({ compact = false }: { compact?: boolean }) {
   const { c, tier, locale, openUpgrade, earlyPrices } = useStudio();
   const { isInsider } = useAuth();
+  const path = usePathname();
   if (tier !== 'pro') return null;
   const wrap = compact ? 's-cr' : 's-card s-pad s-row';
   const style = compact ? undefined : { justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 } as const;
@@ -21,7 +23,8 @@ export function UpgradeProCard({ compact = false }: { compact?: boolean }) {
     const u = getStudioCoachContent(locale).usage;
     const p = earlyPrices;
     // No early coupons set yet: no card (the old-Pro text would be wrong here).
-    if (!p) return null;
+    // Today and Settings only, like the note above each page.
+    if (!p || !showsEarlyOffer(path)) return null;
     return (
       <div className={wrap} style={style}>
         <span className="s-col" style={{ gap: 2 }}>

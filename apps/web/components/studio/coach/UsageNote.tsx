@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { Gift, Sparkles, X } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { TOPUP_PRICE_USD } from '@/lib/pricing';
 import { useStudio } from '../StudioContext';
 import { getStudioCoachContent } from './studioCoach.content';
+import { showsEarlyOffer } from '../earlyOfferPages';
 
 // Monthly coach use, the only place it shows: nothing in normal use, a soft
 // note near the end of the month (once per month), a clear line when it is
@@ -25,6 +26,7 @@ function markSeen(key: string) {
 export function UsageNote({ compact = false }: { compact?: boolean }) {
   const { locale, coach, hasProAi, memberProAi, earlyPrices } = useStudio();
   const auth = useAuth();
+  const path = usePathname();
   const u = getStudioCoachContent(locale).usage;
   const a = coach.state?.allowance;
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -34,7 +36,7 @@ export function UsageNote({ compact = false }: { compact?: boolean }) {
   // Early Lifetime: no coach access (lib/ai/access.ts), so no state either.
   if (!hasProAi && auth.isInsider && !auth.hasProAi) {
     const early = earlyPrices;
-    if (!early) return null;
+    if (!early || !showsEarlyOffer(path)) return null;
     return (
       <div className="s-nextci" role="note">
         <Sparkles size={16} />
