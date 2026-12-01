@@ -17,6 +17,7 @@ import { localizedPathname } from '@/i18n/localizedPathname';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { checkoutConsent } from '@/lib/checkoutConsent';
 import { checkoutDiscount, lifetimeUpgradeDiscount } from '@/lib/launchOffers';
+import { createCheckoutSession } from '@/lib/checkoutSession';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
@@ -128,8 +129,11 @@ export async function POST(request: NextRequest) {
   if (!sessionParams.customer) sessionParams.customer_creation = 'always';
   sessionParams.metadata = metadata;
 
-  const session = await stripe.checkout.sessions.create(sessionParams);
-  return NextResponse.json({ url: session.url });
+  return checkoutResponse(await createCheckoutSession(stripe, sessionParams, { kind: isLifetime ? 'lifetime' : 'unlock', email: user?.email ?? email, offer: metadata.offer }));
+}
+
+function checkoutResponse(r: Awaited<ReturnType<typeof createCheckoutSession>>): NextResponse {
+  return 'url' in r ? NextResponse.json({ url: r.url }) : NextResponse.json({ error: r.error }, { status: 502 });
 }
 
 // Refill (the Stripe top-up price): one-time payment, signed-in members on a
@@ -147,7 +151,7 @@ async function topupCheckout(body: Record<string, unknown>): Promise<NextRespons
   const locale: AppLocale = hasLocale(routing.locales, body.locale) ? body.locale : routing.defaultLocale;
   const profile = await db.query.profiles.findFirst({ where: eq(profiles.userId, user.id), columns: { stripeCustomerId: true } });
   const youPath = localizedPathname('/app/you', locale);
-  const session = await getStripe().checkout.sessions.create({
+  return checkoutResponse(await createCheckoutSession(getStripe(), {
     mode: 'payment',
     line_items: [{ price, quantity: 1 }],
     success_url: `${APP_URL}${youPath}?topup=1`,
@@ -155,8 +159,7 @@ async function topupCheckout(body: Record<string, unknown>): Promise<NextRespons
     ...(profile?.stripeCustomerId ? { customer: profile.stripeCustomerId } : { customer_email: user.email }),
     metadata: { type: 'topup', userId: user.id, locale },
     ...checkoutConsent('topup', locale, APP_URL),
-  });
-  return NextResponse.json({ url: session.url });
+  }, { kind: 'topup', email: user.email }));
 }
 
 // Pro AI: the one recurring subscription. Monthly or yearly, launch prices until
@@ -220,8 +223,8 @@ async function proAiCheckout(body: Record<string, unknown>): Promise<NextRespons
   params.metadata = metadata;
   params.subscription_data = { metadata };
 
-  const session = await stripe.checkout.sessions.create(params);
-  return NextResponse.json({ url: session.url });
+  const email = user?.email ?? (typeof body.email === 'string' ? body.email : null);
+  return checkoutResponse(await createCheckoutSession(stripe, params, { kind: `pro_ai_${interval}`, email, offer: metadata.offer }));
 }
 
 // The Stripe customer for an email, and whether it already has a live
