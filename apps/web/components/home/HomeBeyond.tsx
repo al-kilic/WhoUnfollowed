@@ -3,6 +3,7 @@ import { fill } from './copy';
 import { Rich } from './rich';
 import { Ic } from './icons';
 import { BeyondPipe } from './BeyondPipe';
+import { Link } from '@/i18n/navigation';
 
 // Why Pro AI is worth it over a plain chat: placed right before pricing, so the objection an
 // AI-savvy visitor has is answered just before they see the price. The
@@ -23,7 +24,7 @@ export function HomeBeyond({ c, price }: { c: HomeCopy['beyond']; price: string 
           <ul>
             {c.buildItems.map((t) => <li key={t}><Ic n="check" s={14} />{t}</li>)}
           </ul>
-          <p className="why-or"><Rich t={fill(c.buildOr, { price })} /></p>
+          <div className="why-or"><p><Rich t={fill(c.buildOr, { price })} /></p><Link className="btn pri" href="/pricing">{c.buildCta}</Link></div>
         </div>
       </div>
     </section>

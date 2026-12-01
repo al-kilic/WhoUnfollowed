@@ -100,7 +100,7 @@ function Lists({ d }: { d: RadarData }) {
           <div className="s-rtabs" role="tablist">
             {(Object.keys(lists) as Tab[]).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={k === tab} className={k === tab ? 'on' : undefined} onClick={() => go(k)}>
-                {t.tabs[k]}<span>{k === 'left' && !cmp ? '–' : n(counts[k])}</span>
+                {t.tabs[k]}{k === 'left' && !cmp ? <span title={t.leftDash}>–<span className="s-sr">{t.leftDash}</span></span> : <span>{n(counts[k])}</span>}
               </button>
             ))}
           </div>
@@ -126,6 +126,7 @@ function Lists({ d }: { d: RadarData }) {
                     return hint ? <Hint key={f} text={hint}>{chip}</Hint> : <span key={f}>{chip}</span>;
                   })}
                 </div>
+                <p className="s-sub-t" style={{ margin: 0, fontSize: 12.5 }}>{t.marksNote(app)}</p>
               </>
             )}
           </div>

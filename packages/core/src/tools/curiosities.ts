@@ -106,7 +106,7 @@ export function curiosities({ current, previous, timeZone = 'UTC' }: CuriosityIn
   if (waiting.length > 0) {
     const oldest = Math.min(...waiting.map(a => a.followedAt));
     const days = Math.floor((current.exportedAt - oldest) / DAY);
-    if (days >= 1) out.push({ id: 'longest_wait', params: { days, count: waiting.length } });
+    if (days >= 1) out.push({ id: 'longest_wait', params: { days, count: waiting.length, date: toDay.format(new Date(oldest * 1000)) } });
   }
 
   if (datedFollowers.length >= 10) {

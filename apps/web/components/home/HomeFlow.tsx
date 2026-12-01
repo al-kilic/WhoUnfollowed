@@ -4,8 +4,9 @@ import type { HomeCopy } from './copy';
 import { Ic } from './icons';
 
 // How it works: three small looping scenes, then the real export video,
-// which plays muted from 0:03 while it's on screen (HomeFx).
-const CHAPTERS = [0, 2, 3, 4, 5].map((i) => CHAPTER_STARTS[i]!);
+// which plays muted from 0:03 while it's on screen (HomeFx). One chapter per
+// step in the video (six).
+const CHAPTERS = CHAPTER_STARTS;
 const clock = (t: number) => `0:${String(Math.floor(t)).padStart(2, '0')}`;
 
 export function HomeFlow({ c }: { c: HomeCopy['flow'] }) {
@@ -17,13 +18,13 @@ export function HomeFlow({ c }: { c: HomeCopy['flow'] }) {
         <div className="hiw" id="hiw">
           <div className="hline"><i /></div>
           <div className="hs">
-            <div className="mini-v"><div className="ac"><span className="t" /><span className="it">{c.menu[0]}</span><span className="it tg">{c.menu[1]}</span><span className="it">{c.menu[2]}</span></div><span className="cursor"><Ic n="cursor" s={16} /></span></div>
+            <div className="mini-v"><div className="ac"><span className="crumb">{c.path}</span><span className="it">{c.menu[0]}</span><span className="it tg">{c.menu[1]}</span><span className="it">{c.menu[2]}</span></div><span className="cursor"><Ic n="cursor" s={16} /></span></div>
             <span className="k">01</span><h3>{s1![0]}</h3><p>{s1![1]}</p>
             <a className="go" href={META_EXPORT} target="_blank" rel="noopener noreferrer">{c.openMeta}</a>
           </div>
           <div className="hs">
             <div className="mini-v"><div className="tg-list">
-              <div className="tgl">{c.toggles[0]}<span className="sw on" /></div><div className="tgl at">{c.toggles[1]}<span className="sw" /></div><div className="tgl">{c.toggles[2]}<span className="sw on" /></div>
+              <div className="tgl">{c.toggles[0]}<span className="sw on" /></div><div className="tgl at">{c.toggles[1]}<span className="sw on" /></div><div className="tgl">{c.toggles[2]}<span className="sw on" /></div>
             </div></div>
             <span className="k">02</span><h3>{s2![0]}</h3><p>{s2![1]}</p>
           </div>
@@ -35,7 +36,7 @@ export function HomeFlow({ c }: { c: HomeCopy['flow'] }) {
         </div>
         <div className="vid rv" id="video">
           <video id="vid" src={EXPORT_VIDEO.src} poster={EXPORT_VIDEO.poster} controls playsInline muted preload="none" />
-          <div className="vinfo"><span className="lab">{c.vLab}</span><h3>{c.vH}</h3>
+          <div className="vinfo"><h3>{c.vH}</h3>
             <div className="chaps" id="chaps">
               {c.chapters.map((t, i) => <button key={t} type="button" data-t={CHAPTERS[i]}><span>{t}</span><span className="mono">{clock(CHAPTERS[i]!)}</span></button>)}
             </div>

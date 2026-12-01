@@ -21,7 +21,7 @@ const usd = (n: number) => `$${n}`;
 // Free and Pro AI. The Monthly / Yearly switch (HomeFx) toggles .yearly on
 // .plans; both texts are in the page, so nothing is typed in by script.
 export function HomePricing({ c, f }: { c: HomeCopy['pricing']; f: PricingFacts }) {
-  const note = (k: 'monthly' | 'yearly') => (f.standard ? fill(c.launchNote, { date: f.increaseOn, price: usd(f.standard[k]) }) : '');
+  const note = (k: 'monthly' | 'yearly') => (f.standard ? fill(c.launchNote, { date: f.increaseOn, price: usd(f.standard[k]), per: k === 'monthly' ? c.perMonth : c.perYear }) : '');
   // Both texts share one grid cell, so the card keeps its size when the switch flips.
   const both = (m: ReactNode, y: ReactNode) => <span className="bsw"><i className="bm-m">{m}</i><i className="bm-y" aria-hidden="true">{y}</i></span>;
   return (

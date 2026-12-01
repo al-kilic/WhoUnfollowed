@@ -31,7 +31,8 @@ export const DATA: NavItem[] = [
   ] },
   { key: 'radar', href: '/app/radar', icon: Radar, subs: [
     { key: 'overview', href: '/app/radar', icon: LayoutDashboard },
-    { key: 'fixes', href: '/app/radar/fixes', icon: Crosshair, locked: 'pro' },
+    // No lock on Fixes: the first two fixes are free (StudioFixes).
+    { key: 'fixes', href: '/app/radar/fixes', icon: Crosshair },
     { key: 'growth', href: '/app/radar/growth', icon: TrendingUp, locked: 'pro' },
     { key: 'people', href: '/app/radar/people', icon: Users, locked: 'pro' },
     { key: 'whyLeft', href: '/app/radar/why', icon: UserMinus, later: true },

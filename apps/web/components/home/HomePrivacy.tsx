@@ -4,20 +4,19 @@ import { Rich } from './rich';
 import { Ic } from './icons';
 import { cv } from './cssVars';
 
-// Privacy: what a password app does with a login (an Instagram-style sheet,
-// then what follows), next to what happens here. HomeFx loops both sides.
+// Privacy: what a password app does with a login (a plain login sheet with no
+// Instagram logo, then what follows), next to what happens here. HomeFx loops both sides.
 export function HomePrivacy({ c }: { c: HomeCopy['privacy'] }) {
   return (
     <section className="sec" id="privacy" style={{ paddingTop: 0 }}>
       <div className="wrap">
-        <div className="sec-head rv"><span className="lab">{c.lab}</span><h2>{c.h2} <span className="h-strike">{c.strike}</span></h2></div>
+        <div className="sec-head rv"><span className="lab">{c.lab}</span><h2>{c.h2} <span style={{ color: 'var(--accent)' }}>{c.never}</span></h2></div>
         <div className="priv-wrap"><div className="priv-aura" aria-hidden="true"><i /><i /><i /></div><div className="priv rv" id="priv"><div className="priv-in">
           <div className="side them">
-            <div className="who"><Ic n="x" s={16} style={{ color: 'var(--bad)' }} /><span>{c.them}</span><span className="lab">{c.themSub}</span></div>
+            <div className="who"><Ic n="x" s={16} style={{ color: 'var(--bad)' }} /><span>{c.them}</span></div>
             <div className="mock them-m" id="themM">
               <div className="asks"><span className="app3">?</span><span><Rich t={c.asks} /></span></div>
               <div className="igsheet">
-                <div className="igl"><span className="igg" aria-hidden="true" /><span className="igw">Instagram</span></div>
                 <div className="igs"><Rich t={c.loginTo} /></div>
                 <div className="fld">{c.user}</div>
                 <div className="fld"><span className="pw" id="pw" /><span className="caret2" /></div>
@@ -35,7 +34,7 @@ export function HomePrivacy({ c }: { c: HomeCopy['privacy'] }) {
             </div>
           </div>
           <div className="side us">
-            <div className="who"><Ic n="check" s={16} style={{ color: 'var(--accent)' }} />WhoUnfollowed<span className="lab">{c.usSub}</span></div>
+            <div className="who"><Ic n="check" s={16} style={{ color: 'var(--accent)' }} />WhoUnfollowed</div>
             <div className="mock br" id="usM">
               <div className="url"><Ic n="lock" s={12} />whounfollowed.co<span className="tabn">{c.tab}</span></div>
               <div className="file"><span className="ic">ZIP</span><span style={{ flex: 1, display: 'grid', gap: 6 }}><span>{c.file}</span><span className="pb"><i id="pb" /></span></span></div>

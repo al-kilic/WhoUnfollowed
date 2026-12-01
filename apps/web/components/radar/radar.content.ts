@@ -38,7 +38,7 @@ export interface RadarPageContent {
 const en: RadarPageContent = {
   nav: { label: 'Jump to section', overview: 'Overview', curiosities: 'Curiosities', verdict: 'Verdict', radar: 'Radar', data: 'Data' },
   cover: {
-    eyebrow: (app, date) => `Field report · ${app} · ${date}`,
+    eyebrow: (app, date) => `${app} · ${date}`,
     headline: f => `${f} people follow you.`,
     sub: (pct, oneWay) => `${pct}% of the accounts you follow follow you back. ${oneWay} don't.`,
     ribbonLabel: 'Who is who',
@@ -62,9 +62,9 @@ const en: RadarPageContent = {
     best_month: { label: 'Best month', value: '{monthName}', line: '{count} of today\'s followers found you that month.' },
     arrival_weekday: { label: 'Favorite day', value: '{weekdayName}', line: '{pct}% of your followers arrived on a {weekdayName}.' },
     first_follower: { label: 'Longest-standing follower', value: '{year}', line: 'Someone has followed you since {date}. That is {years} years.' },
-    longest_wait: { label: 'Longest wait', value: '{days} days', line: 'Your oldest unanswered follow. {count} accounts never followed back in total.' },
+    longest_wait: { label: 'Longest wait', value: 'Since {year}', line: 'Your oldest unanswered follow, {days} days ago. {count} accounts never followed back in total.' },
     recent_share: { label: 'New faces', value: '{pct}%', line: 'of your followers arrived in the last 12 months ({count}).' },
-    follow_spree: { label: 'Biggest follow spree', value: '{count}', line: 'accounts followed in one day, on {date}.' },
+    follow_spree: { label: 'Most follows in one day', value: '{count}', line: 'accounts you followed on {date}. Following many at once can look like spam, so spread it out.' },
     fans: { label: 'Fan club', value: '{count}', line: 'people follow you that you don\'t follow back ({pct}% of followers).' },
   },
   noCuriosities: 'This export has no follow dates, so there is less to dig up. JSON exports have them.',
@@ -79,7 +79,7 @@ const en: RadarPageContent = {
 const es: RadarPageContent = {
   nav: { label: 'Ir a la sección', overview: 'Resumen', curiosities: 'Curiosidades', verdict: 'Veredicto', radar: 'Radar', data: 'Datos' },
   cover: {
-    eyebrow: (app, date) => `Informe de campo · ${app} · ${date}`,
+    eyebrow: (app, date) => `${app} · ${date}`,
     headline: f => `${f} personas te siguen.`,
     sub: (pct, oneWay) => `El ${pct}% de las cuentas que sigues te sigue de vuelta. ${oneWay} no.`,
     ribbonLabel: 'Quién es quién',
@@ -103,9 +103,9 @@ const es: RadarPageContent = {
     best_month: { label: 'Mejor mes', value: '{monthName}', line: '{count} de tus seguidores actuales te encontraron ese mes.' },
     arrival_weekday: { label: 'Día favorito', value: '{weekdayName}', line: 'El {pct}% de tus seguidores llegó un {weekdayName}.' },
     first_follower: { label: 'Seguidor más antiguo', value: '{year}', line: 'Alguien te sigue desde el {date}. Son {years} años.' },
-    longest_wait: { label: 'Espera más larga', value: '{days} días', line: 'Tu follow sin respuesta más antiguo. En total, {count} cuentas nunca te siguieron.' },
+    longest_wait: { label: 'Espera más larga', value: 'Desde {year}', line: 'Tu follow sin respuesta más antiguo, hace {days} días. En total, {count} cuentas nunca te siguieron.' },
     recent_share: { label: 'Caras nuevas', value: '{pct}%', line: 'de tus seguidores llegó en los últimos 12 meses ({count}).' },
-    follow_spree: { label: 'Mayor racha de follows', value: '{count}', line: 'cuentas seguidas en un día, el {date}.' },
+    follow_spree: { label: 'Más follows en un día', value: '{count}', line: 'cuentas que seguiste el {date}. Seguir a muchas de golpe puede parecer spam, así que repártelo.' },
     fans: { label: 'Club de fans', value: '{count}', line: 'personas te siguen y no las sigues ({pct}% de tus seguidores).' },
   },
   noCuriosities: 'Esta exportación no trae fechas de seguimiento, así que hay menos que descubrir. Las exportaciones JSON sí las traen.',
@@ -120,7 +120,7 @@ const es: RadarPageContent = {
 const pt: RadarPageContent = {
   nav: { label: 'Ir para a seção', overview: 'Resumo', curiosities: 'Curiosidades', verdict: 'Veredito', radar: 'Radar', data: 'Dados' },
   cover: {
-    eyebrow: (app, date) => `Relatório de campo · ${app} · ${date}`,
+    eyebrow: (app, date) => `${app} · ${date}`,
     headline: f => `${f} pessoas te seguem.`,
     sub: (pct, oneWay) => `${pct}% das contas que você segue te seguem de volta. ${oneWay} não.`,
     ribbonLabel: 'Quem é quem',
@@ -144,9 +144,9 @@ const pt: RadarPageContent = {
     best_month: { label: 'Melhor mês', value: '{monthName}', line: '{count} dos seus seguidores atuais te acharam nesse mês.' },
     arrival_weekday: { label: 'Dia favorito', value: '{weekdayName}', line: '{pct}% dos seus seguidores chegaram nesse dia da semana.' },
     first_follower: { label: 'Seguidor mais antigo', value: '{year}', line: 'Alguém te segue desde {date}. São {years} anos.' },
-    longest_wait: { label: 'Espera mais longa', value: '{days} dias', line: 'Seu follow sem resposta mais antigo. No total, {count} contas nunca te seguiram de volta.' },
+    longest_wait: { label: 'Espera mais longa', value: 'Desde {year}', line: 'Seu follow sem resposta mais antigo, há {days} dias. No total, {count} contas nunca te seguiram de volta.' },
     recent_share: { label: 'Rostos novos', value: '{pct}%', line: 'dos seus seguidores chegaram nos últimos 12 meses ({count}).' },
-    follow_spree: { label: 'Maior maratona de follows', value: '{count}', line: 'contas seguidas em um dia, em {date}.' },
+    follow_spree: { label: 'Mais follows em um dia', value: '{count}', line: 'contas que você seguiu em {date}. Seguir muitas de uma vez pode parecer spam, então distribua.' },
     fans: { label: 'Fã-clube', value: '{count}', line: 'pessoas te seguem e você não segue de volta ({pct}% dos seguidores).' },
   },
   noCuriosities: 'Esta exportação não tem datas de follow, então há menos para descobrir. Exportações em JSON têm.',

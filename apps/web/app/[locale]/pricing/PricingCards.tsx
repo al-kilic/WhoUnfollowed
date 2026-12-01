@@ -60,7 +60,7 @@ export function ProCard({ c, m, billing, paymentsEnabled, userEmail, isPro, isLi
       <div className="pr-for">
         {billing === 'yearly' && <p className="pr-pm">{fillTemplate(c.perMonthTemplate, { price: `$${perMonth(prices.yearly)}` })}</p>}
         <p>{m.proFor}</p>
-        {launch && <p className="pr-launch"><i aria-hidden="true" />{fillTemplate(c.launchNoteTemplate, { std: `$${std}` })}</p>}
+        {launch && <p className="pr-launch"><i aria-hidden="true" />{fillTemplate(c.launchNoteTemplate, { std: `$${std} ${billing === 'yearly' ? c.perYearShort : c.perMonthShort}` })}</p>}
         <p className="pr-small">{c.proBetaNote}</p>
       </div>
       <div className="pr-act">

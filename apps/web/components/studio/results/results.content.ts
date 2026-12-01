@@ -15,6 +15,7 @@ export interface ResultsContent {
   markHints: { keep: string; unfollow: string; done: string; later: string; dead: string };
   filterHints: { untriaged: string; deactivated: string };
   howTo: (app: string) => string; profile: string; openOn: (u: string, app: string) => string; progress: string; leftToDecide: (n: string) => string; tapHint: (app: string) => string;
+  marksNote: (app: string) => string; leftDash: string;
   read: string; readBody: string; openToday: string; csv: string; csvBody: string; csvLocked: string; privacy: string;
   showing: (n: string, total: string) => string;
   exportNote: { title: string; teaser: (app: string) => string; partialTitle: string; source: (app: string) => string; info: string; partial: string; why: string; reasons: { label: string; detail: (app: string) => string }[]; how: string; dismiss: string };
@@ -41,6 +42,7 @@ const EN: ResultsContent = {
   markHints: { keep: "You'll keep following them. They drop out of your unfollow queue.", unfollow: 'You plan to unfollow them. Do it in the app, then mark Unfollowed.', done: 'You already unfollowed them on the app.', later: 'Not sure yet. Puts them aside to decide another time.', dead: "The profile doesn't open: it's deactivated, deleted or suspended. Exports keep these for a while. Mark it to clear it from your list." },
   filterHints: { untriaged: "Accounts you haven't sorted yet.", deactivated: 'Accounts you marked as deactivated, deleted or suspended. They stay in exports for a while, so mark them to keep your list clean.' },
   howTo: (app) => `For each account pick Keep or To unfollow. Unfollow on ${app}, then mark Unfollowed. Later puts it aside.`, profile: 'Profile', openOn: (u, app) => `Open @${u} on ${app}`, progress: 'Your progress', leftToDecide: (n) => `${n} left to decide`, tapHint: (app) => `Tap a name to open the profile on ${app}. Unfollow there, then mark it here.`,
+  marksNote: (app) => `Marks are just for you: they don't change anything on ${app}. Unfollow there, then mark it here.`, leftDash: 'Needs a second export',
   read: 'Your read', readBody: 'What these numbers mean for your account, in plain words.', openToday: 'Open', csv: 'CSV', csvBody: 'Download the list on screen.', csvLocked: 'Your free CSV is used. Pro keeps it unlimited.', privacy: 'Lists stay in this browser. Marks too.',
 };
 
@@ -65,6 +67,7 @@ const ES: ResultsContent = {
   markHints: { keep: 'Lo seguirás siguiendo. Sale de tu cola para dejar de seguir.', unfollow: 'Piensas dejar de seguirlo. Hazlo en la app y luego marca Ya no lo sigo.', done: 'Ya lo dejaste de seguir en la app.', later: 'Aún no lo sabes. Lo aparta para decidir en otro momento.', dead: 'El perfil no abre: está desactivado, eliminado o suspendido. Las exportaciones los conservan un tiempo. Márcalo para quitarlo de tu lista.' },
   filterHints: { untriaged: 'Cuentas que aún no marcaste.', deactivated: 'Cuentas que marcaste como desactivadas, eliminadas o suspendidas. Siguen en las exportaciones un tiempo, así que márcalas para mantener tu lista limpia.' },
   howTo: (app) => `En cada cuenta elige Mantener o Dejar de seguir. Hazlo en ${app} y marca Ya no lo sigo. Después la aparta.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} en ${app}`, progress: 'Tu progreso', leftToDecide: (n) => `${n} por decidir`, tapHint: (app) => `Toca un nombre para abrir el perfil en ${app}. Deja de seguirlo allí y márcalo aquí.`,
+  marksNote: (app) => `Las marcas son solo para ti: no cambian nada en ${app}. Deja de seguir allí y luego márcalo aquí.`, leftDash: 'Necesita una segunda exportación',
   read: 'Tu lectura', readBody: 'Qué significan estos números para tu cuenta, en palabras simples.', openToday: 'Abrir', csv: 'CSV', csvBody: 'Descarga la lista en pantalla.', csvLocked: 'Ya usaste tu CSV gratis. Pro lo deja ilimitado.', privacy: 'Las listas se quedan en este navegador. Las marcas también.',
 };
 
@@ -89,6 +92,7 @@ const PT: ResultsContent = {
   markHints: { keep: 'Você vai continuar seguindo. Sai da sua fila para deixar de seguir.', unfollow: 'Você pretende deixar de seguir. Faça no app e marque Já deixei.', done: 'Você já deixou de seguir no app.', later: 'Ainda não sabe. Deixa de lado para decidir outra hora.', dead: 'O perfil não abre: está desativado, excluído ou suspenso. As exportações mantêm esses perfis por um tempo. Marque para tirar da sua lista.' },
   filterHints: { untriaged: 'Contas que você ainda não marcou.', deactivated: 'Contas que você marcou como desativadas, excluídas ou suspensas. Elas ficam nas exportações por um tempo, então marque para manter sua lista limpa.' },
   howTo: (app) => `Em cada conta escolha Manter ou Deixar de seguir. Faça no ${app} e marque Já deixei. Depois deixa de lado.`, profile: 'Perfil', openOn: (u, app) => `Abrir @${u} no ${app}`, progress: 'Seu progresso', leftToDecide: (n) => `${n} para decidir`, tapHint: (app) => `Toque em um nome para abrir o perfil no ${app}. Deixe de seguir lá e marque aqui.`,
+  marksNote: (app) => `As marcas são só para você: não mudam nada no ${app}. Deixe de seguir lá e depois marque aqui.`, leftDash: 'Precisa de uma segunda exportação',
   read: 'Sua leitura', readBody: 'O que esses números significam para a sua conta, em palavras simples.', openToday: 'Abrir', csv: 'CSV', csvBody: 'Baixe a lista da tela.', csvLocked: 'Seu CSV grátis já foi usado. O Pro deixa ilimitado.', privacy: 'As listas ficam neste navegador. As marcas também.',
 };
 

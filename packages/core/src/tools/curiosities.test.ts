@@ -41,7 +41,7 @@ describe('curiosities', () => {
   it('dates the first follower and the longest wait', () => {
     const c = curiosities({ current: snap([acc('old', NOW - 800 * DAY), acc('new', NOW - 3 * DAY)], [acc('ghost', NOW - 400 * DAY), acc('old', NOW - 10 * DAY)]) });
     expect(byId(c, 'first_follower')!.params).toEqual({ date: '2024-08-23', years: 2 });
-    expect(byId(c, 'longest_wait')!.params).toEqual({ days: 400, count: 1 });
+    expect(byId(c, 'longest_wait')!.params).toMatchObject({ days: 400, count: 1 });
   });
 
   it('finds a follow spree of 10+ in one day', () => {

@@ -8,6 +8,7 @@ export interface FeedbackSentimentContent {
 }
 
 export interface FeedbackWidgetContent {
+  pill: string;
   ariaToggleOpen: string;
   ariaToggleClose: string;
   dialogAriaLabel: string;
@@ -23,6 +24,7 @@ export interface FeedbackWidgetContent {
 }
 
 export const EN_FEEDBACK_WIDGET: FeedbackWidgetContent = {
+  pill: 'Feedback',
   ariaToggleOpen: 'Give feedback',
   ariaToggleClose: 'Close feedback form',
   dialogAriaLabel: 'Feedback form',
@@ -37,40 +39,46 @@ export const EN_FEEDBACK_WIDGET: FeedbackWidgetContent = {
   sentiments: [
     { value: 'angry', emoji: '😠', label: 'Angry', reasons: [
       'My results are wrong',
-      "Couldn't get my export to work",
-      'The upload or parsing broke',
-      'Lost my snapshot history',
+      "My export wouldn't upload",
+      'The page broke or froze',
+      'Lost my history',
       'Something else',
     ] },
     { value: 'sad', emoji: '😞', label: 'Sad', reasons: [
-      'Followers show up as not following back',
+      'People show as not following back, but they do',
       "Numbers don't match Instagram",
-      'Instagram export took too long',
-      'Confusing to use',
+      'The export took too long',
+      'Hard to find my way around',
       'Missing a feature I needed',
-      'Pro price feels high',
+      'Pro AI feels too expensive',
       'Something else',
     ] },
     { value: 'neutral', emoji: '😐', label: 'Neutral', reasons: [
       'Works, but some numbers look off',
       'Works, but nothing stood out',
+      'Not sure what to do next',
       'Just exploring',
       'Something else',
     ] },
     { value: 'happy', emoji: '🙂', label: 'Happy', reasons: [
-      'Found exactly who unfollowed me',
+      'Found who unfollowed me',
       'Clean and easy to use',
+      'Love that nothing is uploaded',
+      'The insights are interesting',
       'Something else',
     ] },
     { value: 'delighted', emoji: '🤩', label: 'Delighted', reasons: [
       'Exactly what I needed',
       'Already recommending it',
+      'Better than other unfollower apps',
+      'I want more of this',
       'Something else',
     ] },
   ],
 };
 
 export const ES_FEEDBACK_WIDGET: FeedbackWidgetContent = {
+  pill: 'Opinión',
   ariaToggleOpen: 'Dar tu opinión',
   ariaToggleClose: 'Cerrar formulario de opinión',
   dialogAriaLabel: 'Formulario de opinión',
@@ -83,42 +91,48 @@ export const ES_FEEDBACK_WIDGET: FeedbackWidgetContent = {
   sending: 'Enviando…',
   sendFeedback: 'Enviar opinión',
   sentiments: [
-    { value: 'angry', emoji: '😠', label: 'Enfadado', reasons: [
+    { value: 'angry', emoji: '😠', label: 'Enojado', reasons: [
       'Mis resultados están mal',
-      'No pude hacer que mi exportación funcionara',
-      'La carga o el análisis fallaron',
-      'Perdí mi historial de snapshots',
+      'Mi exportación no se subió',
+      'La página se rompió o se congeló',
+      'Perdí mi historial',
       'Otra cosa',
     ] },
     { value: 'sad', emoji: '😞', label: 'Triste', reasons: [
-      'Seguidores aparecen como que no me siguen',
+      'Aparecen como que no me siguen, pero sí me siguen',
       'Los números no coinciden con Instagram',
-      'La exportación de Instagram tardó demasiado',
-      'Confuso de usar',
+      'La exportación tardó demasiado',
+      'Me cuesta orientarme',
       'Falta una función que necesitaba',
-      'El precio de Pro se siente alto',
+      'Pro AI me parece caro',
       'Otra cosa',
     ] },
-    { value: 'neutral', emoji: '😐', label: 'Neutral', reasons: [
+    { value: 'neutral', emoji: '😐', label: 'Normal', reasons: [
       'Funciona, pero algunos números no cuadran',
-      'Funciona, pero nada destacó',
-      'Solo estoy explorando',
+      'Funciona, pero nada me llamó la atención',
+      'No sé qué hacer ahora',
+      'Solo estoy mirando',
       'Otra cosa',
     ] },
     { value: 'happy', emoji: '🙂', label: 'Contento', reasons: [
-      'Encontré exactamente quién me dejó de seguir',
+      'Encontré quién me dejó de seguir',
       'Limpio y fácil de usar',
+      'Me encanta que no se suba nada',
+      'Los datos son interesantes',
       'Otra cosa',
     ] },
     { value: 'delighted', emoji: '🤩', label: 'Encantado', reasons: [
-      'Exactamente lo que necesitaba',
+      'Justo lo que necesitaba',
       'Ya lo estoy recomendando',
+      'Mejor que otras apps de unfollowers',
+      'Quiero más de esto',
       'Otra cosa',
     ] },
   ],
 };
 
 export const PT_FEEDBACK_WIDGET: FeedbackWidgetContent = {
+  pill: 'Feedback',
   ariaToggleOpen: 'Dar feedback',
   ariaToggleClose: 'Fechar formulário de feedback',
   dialogAriaLabel: 'Formulário de feedback',
@@ -131,36 +145,41 @@ export const PT_FEEDBACK_WIDGET: FeedbackWidgetContent = {
   sending: 'Enviando…',
   sendFeedback: 'Enviar feedback',
   sentiments: [
-    { value: 'angry', emoji: '😠', label: 'Bravo', reasons: [
+    { value: 'angry', emoji: '😠', label: 'Irritado', reasons: [
       'Meus resultados estão errados',
-      'Não consegui fazer minha exportação funcionar',
-      'O upload ou a análise quebrou',
-      'Perdi meu histórico de snapshots',
+      'Minha exportação não subiu',
+      'A página quebrou ou travou',
+      'Perdi meu histórico',
       'Outra coisa',
     ] },
     { value: 'sad', emoji: '😞', label: 'Triste', reasons: [
-      'Seguidores aparecem como se não me seguissem',
+      'Aparecem como se não me seguissem, mas seguem',
       'Os números não batem com o Instagram',
-      'A exportação do Instagram demorou demais',
-      'Confuso de usar',
-      'Faltou um recurso que eu precisava',
-      'O preço do Pro parece alto',
+      'A exportação demorou demais',
+      'Difícil de me achar no app',
+      'Falta um recurso que eu precisava',
+      'O Pro AI parece caro',
       'Outra coisa',
     ] },
     { value: 'neutral', emoji: '😐', label: 'Neutro', reasons: [
       'Funciona, mas alguns números parecem errados',
       'Funciona, mas nada se destacou',
+      'Não sei o que fazer agora',
       'Só estou explorando',
       'Outra coisa',
     ] },
     { value: 'happy', emoji: '🙂', label: 'Feliz', reasons: [
-      'Encontrei exatamente quem deixou de me seguir',
+      'Achei quem deixou de me seguir',
       'Limpo e fácil de usar',
+      'Adoro que nada é enviado',
+      'Os dados são interessantes',
       'Outra coisa',
     ] },
     { value: 'delighted', emoji: '🤩', label: 'Encantado', reasons: [
       'Exatamente o que eu precisava',
       'Já estou recomendando',
+      'Melhor que outros apps de unfollow',
+      'Quero mais disso',
       'Outra coisa',
     ] },
   ],

@@ -20,7 +20,8 @@ export function FixesSummary({ d }: { d: RadarData }) {
   return <Tiles tiles={[
     { label: k.found, value: f.length, icon: Crosshair, tone: f.length ? 'bad' : 'good' },
     { label: k.high, value: f.filter((x) => x.impact >= 60).length, icon: Flame },
-    { label: k.accounts, value: accounts.toLocaleString(locale), icon: Users },
+    // The parts too (97 + 212 + 6), so the total says where it comes from.
+    { label: k.accounts, value: f.length > 1 ? <>{accounts.toLocaleString(locale)} <small style={{ fontSize: 13, fontWeight: 400, color: 'var(--mute)' }}>({f.map((x) => x.accounts.length.toLocaleString(locale)).join(' + ')})</small></> : accounts.toLocaleString(locale), icon: Users },
   ]} />;
 }
 

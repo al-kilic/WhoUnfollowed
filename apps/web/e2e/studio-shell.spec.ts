@@ -114,8 +114,8 @@ test.describe('Pro AI in the navigation', () => {
   test('a visitor sees a Pro AI chip on each locked page and the card opens the sheet', async ({ page }) => {
     await page.goto('/app/radar');
     const side = page.locator('.s-app > .s-side');
-    // Ask, Create, Plan, plus Radar's Fixes, Growth and People.
-    await expect(side.locator('.s-propill')).toHaveCount(6);
+    // Ask, Create, Plan, plus Radar's Growth and People (Fixes has free fixes, no chip).
+    await expect(side.locator('.s-propill')).toHaveCount(5);
     await side.getByRole('button', { name: /What Pro AI adds/ }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
