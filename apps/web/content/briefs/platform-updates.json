@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-12-01",
   "items": [
     {
       "id": "ig-edit-story-after-posting",
@@ -77,6 +77,45 @@
       "statusChangedAt": null,
       "source": "https://www.socialmediatoday.com/news/tiktok-releases-2026-music-impact-report/875144/",
       "note": "US data, from TikTok itself",
+      "supersedes": null
+    },
+    {
+      "id": "ig-stories-multiselect-backgrounds-stickers",
+      "platform": "instagram",
+      "kind": "feature",
+      "summary": "Stories update: easier multi-select for photo dumps with a choice of layout, one background picker (blur, colors, gradients) for photos of any size, and refreshed stickers with new fonts, colors and shapes.",
+      "status": "rolling_out",
+      "firstSeen": "2026-11-18",
+      "lastVerified": "2026-12-01",
+      "statusChangedAt": null,
+      "source": "https://www.thetechoutlook.com/news/apps/instagram-announces-four-new-stories-updates/",
+      "note": "announced with Story editing; may not be on every account yet",
+      "supersedes": null
+    },
+    {
+      "id": "threads-ipad-app",
+      "platform": "threads",
+      "kind": "feature",
+      "summary": "Threads has a dedicated iPad app.",
+      "status": "live",
+      "firstSeen": "2026-11-24",
+      "lastVerified": "2026-12-01",
+      "statusChangedAt": null,
+      "source": "https://techcrunch.com/2026/11/24/threads-comes-to-ipad-and-takes-a-page-from-xs-playbook-with-cashtags/",
+      "note": null,
+      "supersedes": null
+    },
+    {
+      "id": "threads-cashtags",
+      "platform": "threads",
+      "kind": "feature",
+      "summary": "Cashtags on Threads: a $ and a ticker links to a stock (NYSE, Nasdaq), ETF or cryptocurrency.",
+      "status": "rolling_out",
+      "firstSeen": "2026-11-24",
+      "lastVerified": "2026-12-01",
+      "statusChangedAt": null,
+      "source": "https://techcrunch.com/2026/11/24/threads-comes-to-ipad-and-takes-a-page-from-xs-playbook-with-cashtags/",
+      "note": "rolling out gradually",
       "supersedes": null
     }
   ]
