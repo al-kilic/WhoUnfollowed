@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { compareSnapshots, snapshotPlatform } from '@ig-tracker/core';
 import type { Account, SnapshotComparison } from '@ig-tracker/core';
 import type { SnapshotRecord } from '@/lib/db';
-import { getSnapshot } from '@/hooks/useSnapshots';
+import { getSnapshot, readOwnedSnapshots } from '@/hooks/useSnapshots';
 import { useAuth } from '@/components/AuthProvider';
 import { T } from '@/components/landing/tokens';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -132,12 +132,16 @@ function DiffPageInner({ locale, inStudio }: { locale: AppLocale; inStudio: bool
     // getSnapshot verifies ownership, not just existence — a guessed or
     // reused id belonging to someone else on this browser returns undefined
     // rather than their data.
-    Promise.all([getSnapshot(oldId, userId), getSnapshot(currentId, userId)]).then(([o, cur]) => {
+    Promise.all([getSnapshot(oldId, userId), getSnapshot(currentId, userId), readOwnedSnapshots(userId).catch(() => [])]).then(([o, cur, all]) => {
       if (!o || !cur) { setError(c.notFound); return; }
-      if (snapshotPlatform(o.data) !== snapshotPlatform(cur.data)) { setError(c.platformMismatch); return; }
+      const platform = snapshotPlatform(o.data);
+      if (platform !== snapshotPlatform(cur.data)) { setError(c.platformMismatch); return; }
       setOldRecord(o);
       setCurrentRecord(cur);
-      setDiff(compareSnapshots(o.data, cur.data));
+      // Later exports prove who Instagram's file left out of `cur` (back with
+      // the same follow date), so they don't show as unfollows.
+      const later = all.filter((s) => s.exportedAt > cur.exportedAt && snapshotPlatform(s.data) === platform).map((s) => s.data);
+      setDiff(compareSnapshots(o.data, cur.data, { later }));
     }).catch(() => setError(c.failedToLoad));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oldId, currentId, userId]);
@@ -258,6 +262,20 @@ function DiffPageInner({ locale, inStudio }: { locale: AppLocale; inStudio: bool
             toolbarContent={toolbarContent}
             defaultOpen={diff.lostFollowers.length === 0}
           />
+          {diff.missingNow.length + diff.missingBefore.length > 0 && (
+            <>
+              <p style={{ margin: '4px 2px 0', fontSize: 13, color: T.inkDim, lineHeight: 1.5 }}>{c.missingNote}</p>
+              <DiffSection
+                title={c.missingTitle}
+                label={c.missingLabel}
+                count={diff.missingNow.length + diff.missingBefore.length}
+                accounts={[...diff.missingNow, ...diff.missingBefore]}
+                csvFilename={`left-out-by-instagram-${oldRecord.exportedAt}-${currentRecord.exportedAt}.csv`}
+                emptyMessage=""
+                toolbarContent={toolbarContent}
+              />
+            </>
+          )}
           <DiffSection
             title={c.youUnfollowedTitle}
             label={c.youUnfollowedLabel}

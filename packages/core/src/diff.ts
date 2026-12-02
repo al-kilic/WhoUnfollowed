@@ -16,6 +16,16 @@ export interface SingleSnapshotAnalysis {
 export interface SnapshotComparison {
   newFollowers: Account[];
   lostFollowers: Account[];
+  // Instagram's export sometimes leaves out people who still follow you
+  // (founder's own exports, Jun-Nov 2026: 46 of 47 "left then came back"
+  // accounts returned with their original follow date). These two lists hold
+  // the cases a follow date can prove, kept out of new and lost:
+  //   missingBefore: in the current export with a follow date from before the
+  //     old export, so they followed all along; the old file left them out.
+  //   missingNow: gone from the current export but back in a LATER export
+  //     (opts.later) with the same follow date; the current file left them out.
+  missingBefore: Account[];
+  missingNow: Account[];
   newFollowing: Account[];
   unfollowed: Account[];
   periodDays: number;
@@ -63,9 +73,20 @@ export function analyzeSnapshot(snapshot: ParsedSnapshot): SingleSnapshotAnalysi
   };
 }
 
+// Slack for clock and rounding differences between exports (HTML exports
+// carry minute-precision dates in local time).
+const SAME_FOLLOW_SLACK_S = 86400;
+
+export interface CompareOptions {
+  // Exports made after `current` (same platform), any order. Used only to
+  // prove that someone missing from `current` never left.
+  later?: readonly ParsedSnapshot[];
+}
+
 export function compareSnapshots(
   old: ParsedSnapshot,
   current: ParsedSnapshot,
+  opts: CompareOptions = {},
 ): SnapshotComparison {
   const oldFollowerSet = new Set(old.followers.map((a) => a.username));
   const currentFollowerSet = new Set(current.followers.map((a) => a.username));
@@ -78,16 +99,36 @@ export function compareSnapshots(
   const oldFollowingMap = new Map(old.following.map((a) => [a.username, a]));
 
   const newFollowers: Account[] = [];
+  const missingBefore: Account[] = [];
+  // The old export can't be older than its newest follow, and its stored date
+  // can be too late (a renamed file falls back to the upload time), so the
+  // earlier of the two is the safe cut-off: an error only keeps someone as new.
+  let oldNewest = -Infinity;
+  for (const a of old.followers) if (a.followedAt != null && a.followedAt > oldNewest) oldNewest = a.followedAt;
+  const followedBeforeOld = Math.min(old.exportedAt, oldNewest) - SAME_FOLLOW_SLACK_S;
   for (const username of currentFollowerSet) {
     if (!oldFollowerSet.has(username)) {
-      newFollowers.push(currentFollowerMap.get(username)!);
+      const a = currentFollowerMap.get(username)!;
+      if (a.followedAt != null && a.followedAt < followedBeforeOld) missingBefore.push(a);
+      else newFollowers.push(a);
     }
   }
 
+  const laterFollowers = (opts.later ?? [])
+    .filter((s) => s.exportedAt > current.exportedAt)
+    .map((s) => new Map(s.followers.map((a) => [a.username, a.followedAt])));
+  const backWithSameDate = (a: Account): boolean =>
+    a.followedAt != null && laterFollowers.some((m) => {
+      const t = m.get(a.username);
+      return t != null && Math.abs(t - a.followedAt!) <= SAME_FOLLOW_SLACK_S;
+    });
+
   const lostFollowers: Account[] = [];
+  const missingNow: Account[] = [];
   for (const username of oldFollowerSet) {
     if (!currentFollowerSet.has(username)) {
-      lostFollowers.push(oldFollowerMap.get(username)!);
+      const a = oldFollowerMap.get(username)!;
+      (backWithSameDate(a) ? missingNow : lostFollowers).push(a);
     }
   }
 
@@ -110,6 +151,8 @@ export function compareSnapshots(
   return {
     newFollowers: newFollowers.sort(byUsername),
     lostFollowers: lostFollowers.sort(byUsername),
+    missingBefore: missingBefore.sort(byUsername),
+    missingNow: missingNow.sort(byUsername),
     newFollowing: newFollowing.sort(byUsername),
     unfollowed: unfollowed.sort(byUsername),
     periodDays,

@@ -21,6 +21,9 @@ export interface DiffContent {
   newFollowersTitle: string;
   newFollowersLabel: string;
   newFollowersEmpty: string;
+  missingTitle: string;
+  missingLabel: string;
+  missingNote: string;
   youUnfollowedTitle: string;
   youUnfollowedLabel: string;
   youUnfollowedEmpty: string;
@@ -50,6 +53,9 @@ const EN: DiffContent = {
   newFollowersTitle: 'New followers',
   newFollowersLabel: 'Gained',
   newFollowersEmpty: 'No new followers in this period.',
+  missingTitle: 'Instagram left them out',
+  missingLabel: 'Still following',
+  missingNote: "Instagram's export sometimes leaves out people who still follow you. These accounts were missing from one export but kept their original follow date, so they aren't counted as unfollows or new followers.",
   youUnfollowedTitle: 'You unfollowed',
   youUnfollowedLabel: 'You dropped',
   youUnfollowedEmpty: "You didn't unfollow anyone in this period.",
@@ -79,6 +85,9 @@ const ES: DiffContent = {
   newFollowersTitle: 'Nuevos seguidores',
   newFollowersLabel: 'Ganados',
   newFollowersEmpty: 'No hay nuevos seguidores en este periodo.',
+  missingTitle: 'Instagram no los incluyó',
+  missingLabel: 'Te siguen',
+  missingNote: 'La exportación de Instagram a veces omite a personas que te siguen. Estas cuentas faltaban en una exportación pero conservan su fecha de seguimiento original, así que no cuentan como unfollows ni como seguidores nuevos.',
   youUnfollowedTitle: 'Dejaste de seguir',
   youUnfollowedLabel: 'Eliminaste',
   youUnfollowedEmpty: 'No dejaste de seguir a nadie en este periodo.',
@@ -108,6 +117,9 @@ const PT: DiffContent = {
   newFollowersTitle: 'Novos seguidores',
   newFollowersLabel: 'Ganhos',
   newFollowersEmpty: 'Nenhum seguidor novo neste período.',
+  missingTitle: 'O Instagram não os incluiu',
+  missingLabel: 'Ainda seguem',
+  missingNote: 'A exportação do Instagram às vezes deixa de fora pessoas que ainda te seguem. Estas contas faltaram em uma exportação, mas mantêm a data original em que te seguiram, então não contam como unfollows nem como seguidores novos.',
   youUnfollowedTitle: 'Você deixou de seguir',
   youUnfollowedLabel: 'Você removeu',
   youUnfollowedEmpty: 'Você não deixou de seguir ninguém neste período.',

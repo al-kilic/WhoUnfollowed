@@ -27,7 +27,7 @@ export { contactMessageSchema, contactSources, siteFeedbackSchema, siteFeedbackT
 export type { SiteFeedbackInput, SiteFeedbackType } from './schemas.js';
 export { emailOptInSchema, emailOptInSources, plannerCadences, plannerSyncSchema } from './schemas.js';
 export type { PlannerSyncInput } from './schemas.js';
-export type { SingleSnapshotAnalysis, SnapshotComparison } from './diff.js';
+export type { SingleSnapshotAnalysis, SnapshotComparison, CompareOptions } from './diff.js';
 // TikTok export helpers.
 export { TIKTOK_LIST_CAP, tiktokHref, tiktokListNearCap } from './tiktok.js';
 export type { ExportPlatform } from './errors.js';

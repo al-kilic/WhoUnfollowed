@@ -12,7 +12,8 @@ function makeSnapshot(
     followers: followers.map((u) => ({
       username: u,
       href: `https://www.instagram.com/${u}`,
-      followedAt: 1690000000,
+      // Followed shortly before this export, so a newcomer reads as new.
+      followedAt: exportedAt - 100,
     })),
     following: following.map((u) => ({
       username: u,
@@ -252,5 +253,69 @@ describe('findGhostFollowers', () => {
       ['mutual'],
     );
     expect(findGhostFollowers(snapshot)).toHaveLength(0);
+  });
+});
+
+// ─── accounts Instagram's export left out ─────────────────────────────────────
+
+describe('compareSnapshots: accounts missing from an export', () => {
+  const DAY = 86400;
+  const T0 = 1760000000;
+  const snap = (exportedAt: number, followers: [string, number | null][]): ParsedSnapshot => ({
+    exportedAt,
+    followers: followers.map(([username, followedAt]) => ({ username, href: `https://www.instagram.com/${username}`, followedAt })),
+    following: [],
+  });
+
+  it('puts someone back with a follow date older than the old export in missingBefore, not new', () => {
+    const old = snap(T0, [['ann', T0 - 400 * DAY], ['recent', T0 - 3600]]);
+    const cur = snap(T0 + 30 * DAY, [['ann', T0 - 400 * DAY], ['recent', T0 - 3600], ['pen', T0 - 300 * DAY], ['newbie', T0 + 10 * DAY]]);
+    const r = compareSnapshots(old, cur);
+    expect(r.missingBefore.map((a) => a.username)).toEqual(['pen']);
+    expect(r.newFollowers.map((a) => a.username)).toEqual(['newbie']);
+  });
+
+  it('uses the newest follow in the old file when its export date is too late', () => {
+    // Old export really made at T0 (newest follow T0 - 1h) but stored as T0 + 20 days.
+    const old = snap(T0 + 20 * DAY, [['ann', T0 - 3600]]);
+    const cur = snap(T0 + 30 * DAY, [['ann', T0 - 3600], ['mid', T0 + 10 * DAY]]);
+    const r = compareSnapshots(old, cur);
+    expect(r.newFollowers.map((a) => a.username)).toEqual(['mid']);
+    expect(r.missingBefore).toHaveLength(0);
+  });
+
+  it('keeps a real refollow (new date) as a new follower', () => {
+    const old = snap(T0, []);
+    const cur = snap(T0 + 30 * DAY, [['pen', T0 + 5 * DAY]]);
+    expect(compareSnapshots(old, cur).newFollowers.map((a) => a.username)).toEqual(['pen']);
+  });
+
+  it('keeps someone without a follow date as new (nothing to prove)', () => {
+    const r = compareSnapshots(snap(T0, []), snap(T0 + DAY, [['x', null]]));
+    expect(r.newFollowers).toHaveLength(1);
+    expect(r.missingBefore).toHaveLength(0);
+  });
+
+  it('moves a left account to missingNow when a later export has them with the same date', () => {
+    const old = snap(T0, [['pen', T0 - 300 * DAY], ['gone', T0 - 200 * DAY], ['refollow', T0 - 100 * DAY]]);
+    const cur = snap(T0 + 30 * DAY, []);
+    const later = [snap(T0 + 60 * DAY, [['pen', T0 - 300 * DAY + 3600], ['refollow', T0 + 40 * DAY]])];
+    const r = compareSnapshots(old, cur, { later });
+    expect(r.missingNow.map((a) => a.username)).toEqual(['pen']);
+    expect(r.lostFollowers.map((a) => a.username)).toEqual(['gone', 'refollow']);
+  });
+
+  it('ignores "later" exports that are not after the current one', () => {
+    const old = snap(T0, [['pen', T0 - 300 * DAY]]);
+    const cur = snap(T0 + 30 * DAY, []);
+    const r = compareSnapshots(old, cur, { later: [snap(T0 + 10 * DAY, [['pen', T0 - 300 * DAY]])] });
+    expect(r.lostFollowers.map((a) => a.username)).toEqual(['pen']);
+    expect(r.missingNow).toHaveLength(0);
+  });
+
+  it('without later exports, every missing follower stays in lostFollowers', () => {
+    const r = compareSnapshots(snap(T0, [['pen', T0 - 300 * DAY]]), snap(T0 + DAY, []));
+    expect(r.lostFollowers).toHaveLength(1);
+    expect(r.missingNow).toHaveLength(0);
   });
 });

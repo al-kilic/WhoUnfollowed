@@ -321,7 +321,7 @@ Is it safe to mass unfollow on Instagram? Unfollowing thoughtfully, at a human p
     metaDescription: 'Most follower trackers put your account at risk. Here\'s how to see who unfollowed you using Instagram\'s own data export, no password required.',
     excerpt: 'Every popular "who unfollowed me" tool works the same way: they ask for your Instagram password, then use it to call Instagram\'s API on your behalf. That\'s a TOS violation. Here\'s the safe alternative.',
     date: 'May 15, 2026',
-    updated: 'November 29, 2026',
+    updated: 'December 2, 2026',
     readTime: '9 min',
     tag: 'Guide',
     primaryKeyword: 'who unfollowed me on Instagram',
@@ -445,6 +445,8 @@ A few habits undercut the whole point of doing this safely:
 **Did they unfollow me, or block me?** Both remove them from your followers list. After a block, their profile shows as unavailable to you but loads normally for everyone else. After a plain unfollow it looks completely normal. How to tell is in [deactivated or blocked](/blog/deactivated-or-blocked-on-instagram-how-to-tell).
 
 **Did they unfollow me, or delete their account?** A deactivated, deleted or banned account also drops out of your followers list, but it looks unavailable to everyone, not just you. See [did they unfollow you or get banned](/blog/did-they-unfollow-you-or-get-banned-on-instagram).
+
+**Someone shows as unfollowed, but they still follow me. Why?** Instagram's export sometimes leaves out a few people who still follow you. Across one account's exports from June to November 2026, 46 of the 47 people who vanished from one file and came back in a later one returned with their original follow date, so they never left. Tap the name to check their profile. When they reappear in your next export with the old date, WhoUnfollowed marks them as left out by Instagram rather than counting them as unfollowers or new followers.
 
 **Does this cover Threads too?** Not with the same file. Threads keeps its own followers and following, so you need a separate Threads export. The steps are in [how to see who unfollowed you on Threads](/blog/how-to-see-who-unfollowed-you-on-threads).
 

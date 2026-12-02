@@ -130,6 +130,8 @@ function Lists({ d }: { d: RadarData }) {
               </>
             )}
           </div>
+          {/* Instagram's export drops some followers who never left (2026-12-02 analysis); say so plainly. */}
+          {tab === 'left' && cmp && <p className="s-pad s-sub-t" style={{ margin: 0, paddingBottom: 0, fontSize: 12.5 }}>{t.leftNote(cmp.missingBefore.length ? n(cmp.missingBefore.length) : null)}</p>}
           {tab === 'left' && !cmp ? <p className="s-pad s-sub-t" style={{ margin: 0 }}>{t.needTwo}</p>
             // Free: who left is counted, the names come with Pro AI.
             : tab === 'left' && !hasPro ? <div className="s-pad"><LockBar feature="history" text={t.leftLocked(n(counts.left))} /></div> : (
