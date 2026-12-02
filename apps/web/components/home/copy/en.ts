@@ -145,6 +145,7 @@ export const EN = {
         ['Why All time?', 'A shorter date range leaves followers out, so the list would be wrong.'],
         ['Will it remind me to post?', 'Yes. Pro AI reminds you on the days in your plan. A free account also gets a reminder when it is time to export again.'],
         ['How do I see who unfollowed me?', 'Keep one export and upload a newer one later. Pro AI compares them and names who left.'],
+        ['Someone shows as unfollowed but still follows me. Why?', "Instagram's export sometimes leaves out people who still follow you. Tap the name to check. When they show up again with their original follow date, we mark them as left out by Instagram, not as unfollows or new followers."],
         ['What is the weekly brief?', 'A short weekly read on what changed on Instagram, Threads and TikTok, and what is working in your niche.'],
       ],
       billing: [

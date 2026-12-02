@@ -144,6 +144,7 @@ export const ES: HomeCopy = {
         ['¿Por qué Desde siempre?', 'Con un rango más corto faltan seguidores, y la lista saldría mal.'],
         ['¿Me recordará cuándo publicar?', 'Sí. Pro AI te avisa los días de tu plan. Una cuenta gratis también recibe un aviso cuando toca exportar otra vez.'],
         ['¿Cómo veo quién me dejó de seguir?', 'Guarda una exportación y sube una más nueva después. Pro AI las compara y te dice quién se fue.'],
+        ['Alguien aparece como que me dejó de seguir, pero aún me sigue. ¿Por qué?', 'La exportación de Instagram a veces omite a personas que te siguen. Toca el nombre para comprobarlo. Cuando vuelven a aparecer con su fecha de seguimiento original, las marcamos como omitidas por Instagram, no como unfollows ni seguidores nuevos.'],
         ['¿Qué es el resumen semanal?', 'Una lectura corta cada semana sobre qué cambió en Instagram, Threads y TikTok, y qué funciona en tu nicho.'],
       ],
       billing: [
