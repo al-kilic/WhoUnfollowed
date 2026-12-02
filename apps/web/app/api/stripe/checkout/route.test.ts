@@ -326,6 +326,13 @@ describe('POST /api/stripe/checkout (Pro AI subscription)', () => {
     expect(msg).toMatch(/\]\(https?:\/\/[^)]+\/refund\)/);
   });
 
+  it('sends a buyer who backs out to the Studio page they came from, never off-site', async () => {
+    await POST(makeRequest({ plan: 'pro_ai', billing: 'monthly', locale: 'es', returnTo: '/es/app/radar' }));
+    expect(sessionsCreate.mock.calls[0]![0].cancel_url).toMatch(/^https?:\/\/[^/]+\/es\/app\/radar$/);
+    await POST(makeRequest({ plan: 'pro_ai', billing: 'monthly', locale: 'es', returnTo: '//evil.example/app' }));
+    expect(sessionsCreate.mock.calls[1]![0].cancel_url).toMatch(/^https?:\/\/[^/]+\/es\/pricing$/);
+  });
+
   describe('one subscription per member', () => {
     it('refuses a second subscription for a signed-in subscriber', async () => {
       validateRequest.mockResolvedValue({ user: { id: 'u1', email: 'a@b.co' } });

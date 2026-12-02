@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
 import { T } from '@/components/landing/tokens';
 import { Events, track } from '@/lib/analytics';
 import type { AppLocale } from '@/i18n/routing';
+import { useSeenOnce } from '@/hooks/useSeenOnce';
 
 // For signed-out visitors only. Their export is tied to this tab session (see
 // lib/localOwnership.ts), so without an account the next upload has nothing to
@@ -38,10 +38,10 @@ const CONTENT: Record<AppLocale, KeepExportContent> = {
 
 export function KeepExportCard({ locale }: { locale: AppLocale }) {
   const c = CONTENT[locale];
-  useEffect(() => { track(Events.offerView, { placement: 'results-keep-export' }); }, []);
+  const ref = useSeenOnce<HTMLElement>(() => track(Events.offerView, { placement: 'results-keep-export' }));
 
   return (
-    <section style={{ marginTop: 32, padding: '22px 24px', borderRadius: 16, background: T.surface1, border: `1px solid ${T.border2}` }}>
+    <section ref={ref} style={{ marginTop: 32, padding: '22px 24px', borderRadius: 16, background: T.surface1, border: `1px solid ${T.border2}` }}>
       <div style={{ fontFamily: T.mono, fontSize: 11, letterSpacing: '0.12em', color: T.tealMid, marginBottom: 8 }}>{c.eyebrow}</div>
       <h2 style={{ fontFamily: T.sans, fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, margin: '0 0 8px', color: T.ink }}>{c.title}</h2>
       <p style={{ fontSize: 14, lineHeight: 1.6, color: T.inkDim, margin: '0 0 16px', maxWidth: 620 }}>{c.body}</p>

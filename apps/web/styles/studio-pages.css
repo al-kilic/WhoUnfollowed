@@ -709,6 +709,8 @@ a.s-fbr:hover .tr i { filter: brightness(1.15); }
 .s-readrow .s-sub-t { display: block; font-size: 12px; }
 @media (max-width: 1180px) { .s-marks button { padding: 0 7px; font-size: 12px; } }
 @media (max-width: 1000px) { .s-gres { grid-template-columns: minmax(0, 1fr); } }
+/* Who-left offer above the results list: phones and tablets only. */
+@media (min-width: 1001px) { .s-rnudge { display: none; } }
 @media (max-width: 760px) {
   .s-rr { flex-wrap: wrap; }
   .s-marks { order: 5; width: 100%; }

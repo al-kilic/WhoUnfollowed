@@ -9,6 +9,7 @@ import { startCheckout, type CheckoutPlan } from '@/lib/checkoutClient';
 import { proAiPricesAt, isLaunchPricing, STANDARD_PRO_AI_PRICE_USD } from '@/lib/pricing';
 import type { AppLocale } from '@/i18n/routing';
 import { getNextCheckContent } from './nextCheck.content';
+import { useSeenOnce } from '@/hooks/useSeenOnce';
 
 // Remembers in this browser that a reminder is already set, so the box turns
 // into a one-line confirmation on later visits. A convenience only.
@@ -31,14 +32,15 @@ export function NextCheckSection({ locale, isPro, userEmail, nonFollowersCount }
   const [already, setAlready] = useState(false);
   const [loading, setLoading] = useState<CheckoutPlan | null>(null);
   const [error, setError] = useState(false);
+  // Counted when the offer is on screen, not when the page renders (it sits below a long list).
+  const offerRef = useSeenOnce<HTMLDivElement>(() => track(Events.offerView, { placement: 'results-next-check' }), !isPro);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(REMINDER_SET_KEY);
       if (saved && new Date(saved).getTime() > Date.now()) setReminderUntil(saved);
     } catch {}
-    if (!isPro) track(Events.offerView, { placement: 'results-next-check' });
-  }, [isPro]);
+  }, []);
 
   const prices = proAiPricesAt();
   const launch = isLaunchPricing();
@@ -94,7 +96,7 @@ export function NextCheckSection({ locale, isPro, userEmail, nonFollowersCount }
   return (
     <section className="grid grid-cols-1 md:grid-cols-2" style={{ marginTop: 40, gap: 14 }}>
       {reminder}
-      <div style={{
+      <div ref={offerRef} style={{
         display: 'grid', gap: 10, alignContent: 'start', padding: '22px 22px 20px', borderRadius: 18,
         background: 'linear-gradient(180deg, rgba(var(--t-accent-rgb),0.12) 0%, rgba(var(--t-accent-rgb),0.03) 100%)',
         border: `1.5px solid ${T.tealMid}`,

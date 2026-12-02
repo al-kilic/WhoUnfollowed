@@ -42,7 +42,7 @@ export const Events = {
   sameExportReopened: 'same-export-reopened', // { platform, pro } re-upload of an already saved export: results reopen, no limit dialog
   blogCtaClick: 'blog-cta-click',     // { slug } — the post's main "upload your export" CTA, not an upgrade click
   // V2 return loop and offers.
-  offerView: 'offer-view',            // { placement }
+  offerView: 'offer-view',            // { placement } once the offer is half on screen (useSeenOnce), not on render
   reminderOptin: 'reminder-optin',    // { source }
   revealView: 'reveal-view',          // { count_bucket }
   creatorWaitlist: 'creator-waitlist', // { placement }

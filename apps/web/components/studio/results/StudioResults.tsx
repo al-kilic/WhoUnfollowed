@@ -20,6 +20,7 @@ import { ResultsSide } from './ResultsSide';
 import { ResultsStats, type StatTile } from './ResultsStats';
 import { getResultsContent } from './results.content';
 import { ResultsScroll } from './ResultsScroll';
+import { ResultsNudge } from './ResultsNudge';
 import { Hint } from '../Hint';
 import { DEFAULT_SORT, nextSort, sortRows, type Sort } from './sortRows';
 
@@ -94,6 +95,10 @@ function Lists({ d }: { d: RadarData }) {
         <ResultsStats tiles={tiles} locale={locale} />
       </section>
       <TikTokCapNotice snapshot={d.snapshot} locale={locale} />
+      {/* Free: the who-left offer above the list on phones (see ResultsNudge). */}
+      {!hasPro && (cmp && counts.left > 0
+        ? <ResultsNudge text={t.leftLocked(n(counts.left))} cta={t.nudgeNames} />
+        : <ResultsNudge text={t.secondExport} cta={t.nudgeNext} />)}
 
       <div className="s-grid s-gres">
         <section className="s-card" style={{ overflow: 'hidden' }}>

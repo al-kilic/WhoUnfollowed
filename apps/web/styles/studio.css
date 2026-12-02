@@ -248,6 +248,18 @@ html.dark .studio {
 .s-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); backdrop-filter: blur(3px); z-index: 80; }
 .s-sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 81; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .4); font: 14px/1.45 var(--sans); }
 .s-sheet .s-b { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+/* iOS Safari counts the area behind its toolbar in 100vh, so a tall dialog
+   could hide its buttons there. dvh is the visible height. */
+.s-sheet { max-height: calc(100dvh - 32px); }
+/* Upgrade sheet on phones: slides up from the bottom, and the buy and
+   "Not now" buttons stay pinned in view while the rest scrolls. */
+@media (max-width: 640px) {
+  .s-sheet.s-upsheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 92dvh; border-radius: 16px 16px 0 0; border-bottom: 0; animation: s-upsheet-in .22s ease-out both; }
+  .s-sheet.s-upsheet .s-b { padding-bottom: 0; }
+  .s-sheet.s-upsheet .s-upsheet-act { position: sticky; bottom: 0; margin: 0 -22px; padding: 12px 22px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+}
+@keyframes s-upsheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .s-sheet.s-upsheet { animation: none; } }
 .s-ch { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
 .s-ch.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 

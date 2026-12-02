@@ -39,7 +39,7 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
     <Dialog.Root open={feature !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       <Dialog.Portal container={container}>
         <Dialog.Backdrop className="s-scrim" />
-        <Dialog.Popup className="s-sheet">
+        <Dialog.Popup className="s-sheet s-upsheet">
           <div className="s-b">
             <div className="s-row" style={{ justifyContent: 'space-between' }}>
               <span className="s-bic tone-acc"><Sparkles size={16} /></span>
@@ -71,15 +71,15 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
                 </button>
               ))}
             </div>
-            <div className="s-col" style={{ gap: 8 }}>
-              <button type="button" onClick={go} disabled={busy} className="s-btn lg wide">{s.start}</button>
-              {failed && <p role="alert" style={{ fontSize: 13, color: 'var(--bad)', margin: 0 }}>{s.error}</p>}
-              <button type="button" onClick={onClose} className="s-btn sec lg wide">{s.notNow}</button>
-            </div>
             <Dialog.Description className="s-row s-sub-t" style={{ alignItems: 'flex-start', fontSize: 12, margin: 0 }}>
               <Lock size={13} style={{ marginTop: 2 }} />
               <span>{s.cancel} {s.privacy}</span>
             </Dialog.Description>
+            <div className="s-col s-upsheet-act" style={{ gap: 8 }}>
+              <button type="button" onClick={go} disabled={busy} className="s-btn lg wide">{s.start}</button>
+              {failed && <p role="alert" style={{ fontSize: 13, color: 'var(--bad)', margin: 0 }}>{s.error}</p>}
+              <button type="button" onClick={onClose} className="s-btn sec lg wide">{s.notNow}</button>
+            </div>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

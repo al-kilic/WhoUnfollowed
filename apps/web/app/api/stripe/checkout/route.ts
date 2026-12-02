@@ -18,6 +18,7 @@ import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { checkoutConsent } from '@/lib/checkoutConsent';
 import { checkoutDiscount, lifetimeUpgradeDiscount } from '@/lib/launchOffers';
 import { createCheckoutSession } from '@/lib/checkoutSession';
+import { checkoutCancelPath } from '@/lib/checkoutReturn';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest) {
     mode: 'payment',
     line_items: [{ price, quantity: 1 }],
     success_url: `${APP_URL}${welcomePath}?session_id={CHECKOUT_SESSION_ID}&plan=${isLifetime ? 'lifetime' : 'unlock'}`,
-    cancel_url: `${APP_URL}${pricingPath}`,
+    cancel_url: `${APP_URL}${isLifetime ? checkoutCancelPath(body.returnTo, locale) : pricingPath}`,
     allow_promotion_codes: true,
     billing_address_collection: 'auto',
     // Lifetime is sold now; the old one-time unlock is not, so it is left as it was.
@@ -183,7 +184,7 @@ async function proAiCheckout(body: Record<string, unknown>): Promise<NextRespons
     // Signed-in buyers go straight to their coach; buy-first buyers set a
     // password on /welcome first (overwritten below when signed in).
     success_url: `${APP_URL}${localizedPathname('/welcome', locale)}?session_id={CHECKOUT_SESSION_ID}&plan=pro_ai`,
-    cancel_url: `${APP_URL}${localizedPathname('/pricing', locale)}`,
+    cancel_url: `${APP_URL}${checkoutCancelPath(body.returnTo, locale)}`,
     // No promotion-code box: the Stripe account is shared with another site,
     // and a code made there could make Pro AI (and its AI spend) free. Our own
     // launch offers are applied as fixed discounts below.

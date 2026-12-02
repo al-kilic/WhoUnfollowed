@@ -19,13 +19,13 @@ import { StudioFrame } from '@/components/studio/StudioFrame';
 import { Tutorial } from '@/components/Tutorial';
 import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { NextCheckSection } from './NextCheckSection';
+import { TopOffer } from './TopOffer';
 import { KeepExportCard } from './KeepExportCard';
 import { StudioDoor } from './StudioDoor';
 import { OpenSourceStar } from './OpenSourceStar';
 import { AccountTypeTap } from './AccountTypeTap';
 import { ResultsLists } from './ResultsLists';
 import { VerdictCard } from '@/components/tools/VerdictCard';
-import { jumpToSection } from '@/components/radar/RadarSection';
 import type { AppLocale } from '@/i18n/routing';
 import { getResultsContent } from './content';
 import { getFeedbackWidgetContent } from '@/components/feedbackWidget.content';
@@ -90,12 +90,7 @@ export function ResultsClient({ locale }: { locale: AppLocale }) {
             <span style={{ color: T.tealLight }}>{analysis.nonFollowers.length.toLocaleString()}</span>{' '}
             {c.headlineSuffix(analysis.nonFollowers.length, PLATFORM_NAME[platform])}
           </h1>
-          {!isPro && (
-            <p style={{ marginTop: 12, fontSize: 14, lineHeight: 1.55, color: T.inkDim, maxWidth: 620 }}>
-              {c.todayHint.text}{' '}
-              <a href="#radar-teaser" onClick={(e) => jumpToSection(e, 'radar-teaser')} style={{ color: T.tealLight, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>{c.todayHint.link} ↓</a>
-            </p>
-          )}
+          {!isPro && <TopOffer locale={locale} hint={c.todayHint} />}
           <TikTokCapNotice snapshot={snapshot} locale={locale} />
           {snapshot.format === 'html' && !snapshot.followers.some(a => a.followedAt !== null) && (
             <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 12, background: 'rgba(var(--t-accent-rgb),0.06)', border: '1px solid rgba(var(--t-accent-rgb),0.2)', display: 'flex', alignItems: 'flex-start', gap: 10, maxWidth: 560 }}>

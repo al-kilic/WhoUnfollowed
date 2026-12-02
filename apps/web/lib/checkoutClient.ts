@@ -3,6 +3,7 @@
 import { track, Events, trackFunnel } from '@/lib/analytics';
 import type { AppLocale } from '@/i18n/routing';
 import { openBillingPortal } from '@/lib/billingPortalClient';
+import { currentReturnTo } from '@/lib/checkoutReturn';
 
 // pro_ai_*: the Pro AI subscription. yearly/monthly: the old one-time unlock,
 // kept for links that still use it.
@@ -24,13 +25,15 @@ export async function startCheckout(opts: {
 
   let acquisitionSource: string | undefined;
   try { acquisitionSource = sessionStorage.getItem('wu:acq_source') ?? undefined; } catch {}
+  // Stripe's back link returns here (Studio) instead of /pricing; checked again on the server.
+  const returnTo = currentReturnTo(window.location.pathname, opts.locale);
 
   const body = opts.plan === 'topup'
     ? { plan: 'topup', locale: opts.locale }
     : opts.plan === 'lifetime'
-    ? { plan: 'lifetime', marketingOptIn: opts.marketingOptIn === true, acquisitionSource, locale: opts.locale }
+    ? { plan: 'lifetime', marketingOptIn: opts.marketingOptIn === true, acquisitionSource, returnTo, locale: opts.locale }
     : opts.plan === 'pro_ai_yearly' || opts.plan === 'pro_ai_monthly'
-      ? { plan: 'pro_ai', billing: opts.plan === 'pro_ai_yearly' ? 'yearly' : 'monthly', acquisitionSource, locale: opts.locale }
+      ? { plan: 'pro_ai', billing: opts.plan === 'pro_ai_yearly' ? 'yearly' : 'monthly', acquisitionSource, returnTo, locale: opts.locale }
       : { mode: 'unlock', billing: opts.plan, acquisitionSource, locale: opts.locale };
 
   try {

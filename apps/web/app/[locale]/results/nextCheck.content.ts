@@ -30,6 +30,10 @@ export interface NextCheckContent {
   bigListHint: string;
   redirecting: string;
   offerError: string;
+
+  // Compact offer under the results headline (free users). {price}
+  topCta: string;
+  topMonthly: string;
 }
 
 const EN: NextCheckContent = {
@@ -45,15 +49,17 @@ const EN: NextCheckContent = {
   reminderDone: 'Done. We\'ll remind you on {date}. Keep this export, you\'ll compare against it.',
   reminderAlready: 'You already have a reminder set. We\'ll email you when it\'s time.',
 
-  offerEyebrow: 'Pro · 1 year',
+  offerEyebrow: 'Pro AI · 1 year',
   offerTitle: 'Your next export will show who left.',
   offerBody: 'Upload again in 2 weeks and see every unfollower by name, with dates. Every export stays saved, so each check builds on the last.',
   offerCta: 'Pro AI for a year · {price}',
   offerMonthly: 'or {price} a month, cancel any time',
   offerLaunch: 'Launch price. {std} from January 1.',
-  bigListHint: '{n} accounts to go through? Pro opens them in batches of 20 and keeps your progress on every device.',
+  bigListHint: '{n} accounts to go through? Pro AI opens them in batches of 20 and keeps your progress on every device.',
   redirecting: 'Redirecting...',
   offerError: 'Checkout didn\'t start. Please try again.',
+  topCta: 'See who leaves next time · {price}/year',
+  topMonthly: 'or {price} a month',
 };
 
 const ES: NextCheckContent = {
@@ -69,15 +75,17 @@ const ES: NextCheckContent = {
   reminderDone: 'Listo. Te lo recordaremos el {date}. Guarda esta exportación, compararás con ella.',
   reminderAlready: 'Ya tienes un recordatorio. Te escribiremos cuando toque.',
 
-  offerEyebrow: 'Pro · 1 año',
+  offerEyebrow: 'Pro AI · 1 año',
   offerTitle: 'Tu próxima exportación mostrará quién se fue.',
   offerBody: 'Vuelve a subir en 2 semanas y ve a cada persona que te dejó de seguir, con fechas. Cada exportación queda guardada, así cada revisión suma a la anterior.',
   offerCta: 'Pro AI por un año · {price}',
   offerMonthly: 'o {price} al mes, cancela cuando quieras',
   offerLaunch: 'Precio de lanzamiento. {std} desde el 1 de enero.',
-  bigListHint: '¿{n} cuentas por revisar? Pro las abre en lotes de 20 y guarda tu progreso en todos tus dispositivos.',
+  bigListHint: '¿{n} cuentas por revisar? Pro AI las abre en lotes de 20 y guarda tu progreso en todos tus dispositivos.',
   redirecting: 'Redirigiendo...',
   offerError: 'No se pudo abrir el pago. Inténtalo de nuevo.',
+  topCta: 'Ver quién se va la próxima vez · {price}/año',
+  topMonthly: 'o {price} al mes',
 };
 
 const PT: NextCheckContent = {
@@ -93,15 +101,17 @@ const PT: NextCheckContent = {
   reminderDone: 'Pronto. Vamos te lembrar em {date}. Guarde esta exportação, você vai comparar com ela.',
   reminderAlready: 'Você já tem um lembrete. Vamos te avisar quando for a hora.',
 
-  offerEyebrow: 'Pro · 1 ano',
+  offerEyebrow: 'Pro AI · 1 ano',
   offerTitle: 'Sua próxima exportação vai mostrar quem saiu.',
   offerBody: 'Envie de novo em 2 semanas e veja cada pessoa que deixou de te seguir, com datas. Cada exportação fica salva, então cada conferida soma à anterior.',
   offerCta: 'Pro AI por um ano · {price}',
   offerMonthly: 'ou {price} por mês, cancele quando quiser',
   offerLaunch: 'Preço de lançamento. {std} a partir de 1º de janeiro.',
-  bigListHint: '{n} contas para revisar? O Pro abre em lotes de 20 e guarda seu progresso em todos os dispositivos.',
+  bigListHint: '{n} contas para revisar? O Pro AI abre em lotes de 20 e guarda seu progresso em todos os dispositivos.',
   redirecting: 'Redirecionando...',
   offerError: 'O pagamento não abriu. Tente de novo.',
+  topCta: 'Ver quem sai da próxima vez · {price}/ano',
+  topMonthly: 'ou {price} por mês',
 };
 
 export function getNextCheckContent(locale: AppLocale): NextCheckContent {
