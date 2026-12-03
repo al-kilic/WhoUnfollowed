@@ -53,10 +53,13 @@ export const WRAP_MIN_ACTIVITY = 5;
 // The last wrap that opened by itself in this browser (epoch seconds).
 export interface WrapSeen { shownAt: number; exportedAt: number }
 
-// Opens by itself about once a quarter: never seen, or at least WRAP_REPLAY_DAYS
+// Opens by itself about once a quarter, and only for accounts at least
+// WRAP_MONTHS old (a brand-new member gets no wrap pushed at them; the button
+// still plays it). Otherwise: never seen, or at least WRAP_REPLAY_DAYS
 // since the last auto-play AND for a newer export than that one. One record per
 // browser, across apps and sign-in, so nobody gets a wrap per app or per login.
-export function shouldAutoPlayWrap(seen: WrapSeen | null, exportedAt: number, now: number, activity: number): boolean {
+export function shouldAutoPlayWrap(seen: WrapSeen | null, exportedAt: number, now: number, activity: number, memberSince: number | null): boolean {
+  if (memberSince === null || memberSince > monthsBefore(now, WRAP_MONTHS)) return false;
   if (activity < WRAP_MIN_ACTIVITY) return false;
   if (!seen) return true;
   return now - seen.shownAt >= WRAP_REPLAY_DAYS * DAY && exportedAt > seen.exportedAt;

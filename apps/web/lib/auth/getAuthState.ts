@@ -21,6 +21,9 @@ export interface AuthState {
   displayName: string | null;
   // Signed in and Studio setup not finished (skipped or never seen).
   needsSetup: boolean;
+  // Signup date (epoch seconds). The 3-month wrap only opens by itself once
+  // the account is at least 3 months old.
+  memberSince: number | null;
 }
 
 // Resolved once per request (React cache dedupes). Served to the client-side
@@ -41,5 +44,5 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
   // buyer with the never-expiring trial left still has the coach.
   const access = user ? await getProAiAccess(user.id).catch(() => null) : null;
   const named = user ? await getProfileRow(user.id).catch(() => null) : null;
-  return { userId: user?.id ?? null, userEmail: user?.email ?? null, isPro, isInsider, hasProAi: !!access, isLegacyPro: isPro && !access && !isInsider, displayName: named?.displayName ?? null, needsSetup: !!user && !named?.onboardedAt };
+  return { userId: user?.id ?? null, userEmail: user?.email ?? null, isPro, isInsider, hasProAi: !!access, isLegacyPro: isPro && !access && !isInsider, displayName: named?.displayName ?? null, needsSetup: !!user && !named?.onboardedAt, memberSince: user ? Math.floor(new Date(user.createdAt).getTime() / 1000) : null };
 });

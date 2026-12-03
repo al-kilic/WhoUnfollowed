@@ -30,14 +30,14 @@ import { getRadarPagesContent } from './radarPages.content';
 const stack = { display: 'flex', flexDirection: 'column' as const, gap: 16 };
 
 function Overview({ d }: { d: RadarData }) {
-  const { locale, userId, hasPro } = useStudio();
+  const { locale, userId, memberSince, hasPro } = useStudio();
   const dc = getDashboardContent(locale);
   const [about, setAbout] = useState(false);
   const wrap = useMemo(
     () => quarterWrap({ current: d.snapshot, previous: d.previousSnapshot, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     [d.snapshot, d.previousSnapshot],
   );
-  const wrapState = useWrapAutoplay(userId, d.snapshot.exportedAt, wrap !== null, wrap ? wrap.arrived + wrap.followsMade : 0);
+  const wrapState = useWrapAutoplay(userId, memberSince, d.snapshot.exportedAt, wrap !== null, wrap ? wrap.arrived + wrap.followsMade : 0);
   const dateLocale = DATE_FNS_LOCALES[locale];
   return (
     <>
