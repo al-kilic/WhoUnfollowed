@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { ImageResponse } from 'next/og';
 
 // Site-wide share image: Studio look (Geist, near-black, teal) with a
@@ -5,7 +6,6 @@ import { ImageResponse } from 'next/og';
 // - big type, nothing under 24px, so it reads at ~350px wide (X, iMessage)
 // - everything inside the centre 630px, so square crops (WhatsApp, Google
 //   result thumbnails) still show the headline and the glass card
-export const runtime = 'edge';
 export const alt = 'WhoUnfollowed: see who unfollowed you, privately';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -28,7 +28,6 @@ const ROWS = [
   { initials: 'DK', handle: '@dan.kitchen', av: 'linear-gradient(135deg, #a855f7, #f472b6)', chip: 'No follow back', c: '#ffe9b8', s: 'rgba(251,191,36,0.24)', b: 'rgba(251,191,36,0.5)' },
 ];
 
-const font = (file: string) => fetch(new URL(`./_og-fonts/${file}`, import.meta.url)).then((r) => r.arrayBuffer());
 
 const glass = {
   background: 'linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 45%, rgba(255,255,255,0.04) 100%)',
@@ -37,7 +36,11 @@ const glass = {
 };
 
 export default async function OgImage() {
-  const [medium, semibold] = await Promise.all([font('Geist-Medium.ttf'), font('Geist-SemiBold.ttf')]);
+  // Static URLs so the bundler copies the fonts next to the built route.
+  const [medium, semibold] = await Promise.all([
+    readFile(new URL('./_og-fonts/Geist-Medium.ttf', import.meta.url)),
+    readFile(new URL('./_og-fonts/Geist-SemiBold.ttf', import.meta.url)),
+  ]);
 
   return new ImageResponse(
     <div
