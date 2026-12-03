@@ -55,22 +55,15 @@ describe('quarterWrap', () => {
 
 describe('shouldAutoPlayWrap', () => {
   const seen = { shownAt: NOW, exportedAt: NOW };
-  const OLD = NOW - 400 * DAY; // signed up long ago
   it('plays the first time when the wrap has enough in it', () => {
-    expect(shouldAutoPlayWrap(null, NOW, NOW, WRAP_MIN_ACTIVITY, OLD)).toBe(true);
-    expect(shouldAutoPlayWrap(null, NOW, NOW, WRAP_MIN_ACTIVITY - 1, OLD)).toBe(false);
+    expect(shouldAutoPlayWrap(null, NOW, NOW, WRAP_MIN_ACTIVITY)).toBe(true);
+    expect(shouldAutoPlayWrap(null, NOW, NOW, WRAP_MIN_ACTIVITY - 1)).toBe(false);
   });
   it('waits a quarter and needs a newer export', () => {
     const later = NOW + WRAP_REPLAY_DAYS * DAY;
-    expect(shouldAutoPlayWrap(seen, NOW + DAY, NOW + DAY, 50, OLD)).toBe(false); // too soon
-    expect(shouldAutoPlayWrap(seen, NOW, later, 50, OLD)).toBe(false); // same export, months later
-    expect(shouldAutoPlayWrap(seen, later - DAY, later - DAY, 50, OLD)).toBe(false); // newer export, too soon
-    expect(shouldAutoPlayWrap(seen, later, later, 50, OLD)).toBe(true);
-  });
-  it('never plays by itself in the first 3 months of an account', () => {
-    expect(shouldAutoPlayWrap(null, NOW, NOW, 50, NOW - DAY)).toBe(false); // just signed up
-    expect(shouldAutoPlayWrap(null, NOW, NOW, 50, monthsBefore(NOW, 3) + DAY)).toBe(false);
-    expect(shouldAutoPlayWrap(null, NOW, NOW, 50, monthsBefore(NOW, 3))).toBe(true);
-    expect(shouldAutoPlayWrap(null, NOW, NOW, 50, null)).toBe(false); // unknown signup date
+    expect(shouldAutoPlayWrap(seen, NOW + DAY, NOW + DAY, 50)).toBe(false); // too soon
+    expect(shouldAutoPlayWrap(seen, NOW, later, 50)).toBe(false); // same export, months later
+    expect(shouldAutoPlayWrap(seen, later - DAY, later - DAY, 50)).toBe(false); // newer export, too soon
+    expect(shouldAutoPlayWrap(seen, later, later, 50)).toBe(true);
   });
 });

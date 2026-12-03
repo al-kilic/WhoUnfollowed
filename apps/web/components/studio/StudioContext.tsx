@@ -24,8 +24,6 @@ interface StudioValue {
   // mode, which shows every Pro AI screen unlocked on the made-up account).
   memberProAi: boolean;
   userId: string | null;
-  // Signup date (epoch seconds), null when signed out.
-  memberSince: number | null;
   // Pro AI state (credits, onboarding, latest read). Null until loaded, and
   // never requested without Pro AI.
   coach: ReturnType<typeof useCoachState>;
@@ -71,12 +69,11 @@ export function StudioProvider({ locale, earlyCoupons = null, children }: { loca
     hasProAi,
     memberProAi: realProAi,
     userId: auth.userId,
-    memberSince: auth.memberSince,
     coach,
     openUpgrade,
     portal,
     earlyPrices: earlyCoupons?.monthly && earlyCoupons.yearly ? earlyLifetimePricesAt() : null,
-  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, auth.memberSince, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly]);
+  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly]);
 
   return (
     <Ctx.Provider value={value}>

@@ -33,12 +33,11 @@ function writeSeen(userId: string, seen: WrapSeen) {
 }
 
 // Opens the wrap by itself only for signed-in accounts, about once a quarter
-// and once per export, and never in the account's first 3 months (see
-// shouldAutoPlayWrap). Signed-out visitors never get
+// and once per export (see shouldAutoPlayWrap). Signed-out visitors never get
 // it by itself. Anyone opening the wrap email (?wrap=1) gets it once, and the
 // parameter is removed right after so a refresh doesn't replay it. `activity`
 // is new followers plus follows made in the window. The button always works.
-export function useWrapAutoplay(userId: string | null, memberSince: number | null, exportedAt: number | null, available: boolean, activity: number) {
+export function useWrapAutoplay(userId: string | null, exportedAt: number | null, available: boolean, activity: number) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -50,13 +49,13 @@ export function useWrapAutoplay(userId: string | null, memberSince: number | nul
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     }
     const now = Math.floor(Date.now() / 1000);
-    const auto = userId !== null && shouldAutoPlayWrap(readSeen(userId, now), exportedAt, now, activity, memberSince);
+    const auto = userId !== null && shouldAutoPlayWrap(readSeen(userId, now), exportedAt, now, activity);
     if (fromEmail || auto) {
       if (userId) writeSeen(userId, { shownAt: now, exportedAt });
       setOpen(true);
       track(Events.wrapShown, { trigger: fromEmail ? 'email' : 'auto' });
     }
-  }, [userId, memberSince, exportedAt, available, activity]);
+  }, [userId, exportedAt, available, activity]);
 
   const openManually = () => { setOpen(true); track(Events.wrapShown, { trigger: 'chip' }); };
   return { open, close: () => setOpen(false), openManually };

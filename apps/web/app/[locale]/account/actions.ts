@@ -10,6 +10,8 @@ import { validateRequest, invalidateSession } from '@/lib/auth/session';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
 import { ageDays, deletedPlan, reportAccountDeleted } from '@/lib/accountDeleted';
+import { leaveReasonSchema } from '@ig-tracker/core';
+import { churnSnapshot } from '@/lib/billing/churn';
 
 const ARGON2_OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 
@@ -81,9 +83,14 @@ export async function setMarketingOptOut(): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-export async function deleteAccountAction() {
+export async function deleteAccountAction(leaving?: unknown) {
   const { user, session } = await validateRequest();
   if (!user || !session) redirect('/login');
+  // The optional "why are you leaving?" answer, and usage counts, for the
+  // founder's note. Read before the rows go; never blocks the deletion.
+  const why = leaveReasonSchema.safeParse(leaving ?? {});
+  const usage = await churnSnapshot(user.id).catch(() => null);
+  const extra = { reason: why.success ? why.data.reason : null, note: why.success ? why.data.note || null : null, setup: usage?.setup ?? 'never', aiActions: usage?.aiActions ?? 0 } as const;
 
   const profile = await db.query.profiles.findFirst({
     where: eq(profiles.userId, user.id),
@@ -116,7 +123,7 @@ export async function deleteAccountAction() {
   // live in Postgres, not on disk), sync_settings, email verifications,
   // password resets, feedback and unfollow plans.
   await db.delete(users).where(eq(users.id, user.id));
-  await reportAccountDeleted(plan, ageDays(account?.createdAt)).catch(() => null);
+  await reportAccountDeleted(plan, ageDays(account?.createdAt), extra).catch(() => null);
 
   redirect('/');
 }

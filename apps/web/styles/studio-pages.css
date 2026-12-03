@@ -1330,3 +1330,17 @@ html.dark .studio .s-xnote-side::after { background: linear-gradient(105deg, tra
 .studio .s-empty-acct{margin:16px 0 0;font-size:14px}
 .studio .s-empty-acct a{color:var(--accent);font-weight:600}
 @media (max-width:640px){.studio .s-empty{margin:12px auto;padding:22px 18px}.studio .s-empty-acts .s-btn{flex:1 1 100%}}
+
+/* "Before you go" sheet (CancelSheet.tsx): reasons as big tap rows, both
+   buttons the same size so staying is as easy as leaving. */
+.s-leave-set { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.s-leave-reasons { display: grid; gap: 6px; }
+.s-leave-r { font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.s-leave-r:hover { border-color: var(--faint); }
+.s-leave-r.on { border-color: var(--accent); background: var(--acc-soft); }
+.s-leave-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--faint); display: grid; place-items: center; flex: none; }
+.s-leave-r.on .s-leave-dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.s-leave-keep { display: flex; flex-direction: column; gap: 6px; background: var(--sunk); border-radius: 10px; padding: 12px; font-size: 13.5px; }
+.s-leave-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.s-leave-acts .s-btn { justify-content: center; min-height: 44px; }
+@media (max-width: 520px) { .s-leave-acts { grid-template-columns: 1fr; } }

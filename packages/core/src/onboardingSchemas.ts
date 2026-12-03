@@ -29,3 +29,16 @@ export type OnboardingFreq = (typeof onboardingFreqs)[number];
 
 // "Skip for now": nothing is saved except that setup was skipped.
 export const onboardingSkipSchema = z.object({ skip: z.literal(true), locale: z.enum(['en', 'es', 'pt']) });
+
+// Offboarding (2026-12): why a member is leaving, picked in Studio before
+// Stripe's cancel page or before deleting the account. Stripe's own reason
+// codes, so both sources line up. Both fields optional: leaving never waits
+// on an answer.
+export const leaveReasons = ['unused', 'too_expensive', 'missing_features', 'too_complex', 'low_quality', 'switched_service', 'other'] as const;
+export const leaveReasonSchema = z.object({
+  reason: z.enum(leaveReasons).nullable().default(null),
+  note: z.string().max(1000).transform((v) => v.trim()).default(''),
+  locale: z.enum(['en', 'es', 'pt']).default('en'),
+});
+export type LeaveReason = (typeof leaveReasons)[number];
+export type LeaveReasonInput = z.infer<typeof leaveReasonSchema>;

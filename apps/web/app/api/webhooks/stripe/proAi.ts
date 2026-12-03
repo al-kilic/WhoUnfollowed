@@ -12,6 +12,9 @@ import { Events } from '@/lib/analytics';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { sendEmail } from '@/lib/email/send';
 import { proAiConfirmationEmail } from '@/lib/email/proAiTemplates';
+import { accessEndedEmail, cancelConfirmEmail } from '@/lib/email/offboardingTemplates';
+import { churnSnapshot, recentLeaveReason, recordSubscriptionEvent } from '@/lib/billing/churn';
+import { churnAlertText, churnEventProps, type ChurnSnapshot } from '@/lib/billing/churnText';
 
 // A completed Pro AI checkout: tie the subscription to an account (the
 // logged-in buyer, an existing account with that email, or a new account
@@ -83,22 +86,46 @@ export async function handleSubscriptionEvent(sub: Stripe.Subscription, type: st
   if (!found) return;
   const change = type === 'customer.subscription.deleted' ? 'ended' : type === 'customer.subscription.updated' ? subscriptionChange(sub, previous ?? null) : null;
   if (!change) return;
-  const email = await memberEmail(sub).catch(() => null);
-  const who = email ? ` ${escapeTelegramHtml(email)}` : '';
   const end = sub.cancel_at ?? sub.items?.data?.[0]?.current_period_end ?? null;
-  const day = end ? new Date(end * 1000).toISOString().slice(0, 10) : '?';
-  const text = {
-    ended: `👋 Pro AI ended:${who} (${escapeTelegramHtml(sub.id)})`,
-    cancel_scheduled: `🔕 Pro AI cancel scheduled:${who}. Keeps access until ${day}.`,
-    cancel_undone: `↩️ Pro AI cancel undone:${who}. Renews again.`,
-    payment_failed: `💳 Pro AI renewal payment failed:${who}. Stripe retries; AI access pauses until it is paid.`,
-    payment_recovered: `✅ Pro AI payment recovered:${who}.`,
-  }[change];
-  await sendTelegramMessage(text, 'sales').catch(() => null);
-  void trackServerEvent('pro-ai-change', '/app/you', { change });
+  const accessUntil = end ? new Date(end * 1000).toISOString().slice(0, 10) : null;
+  // Stripe's portal asks why (when "cancellation reasons" is on in its settings).
+  let reason: string | null = sub.cancellation_details?.feedback ?? null;
+  let comment = sub.cancellation_details?.comment?.trim() || null;
+  const userId = await memberUserId(sub).catch(() => null);
+  // Or the reason they picked in Studio's "Before you go" sheet just before.
+  if (userId && !reason && !comment && (change === 'cancel_scheduled' || change === 'ended')) {
+    const picked = await recentLeaveReason(userId).catch(() => null);
+    reason = picked?.reason ?? null;
+    comment = picked?.comment ?? null;
+  }
+  // Who it was and how they used the product: stored for later reading,
+  // sent to the sales chat, and counted (in coarse buckets) in analytics.
+  const snap = userId ? await churnSnapshot(userId).catch((err: unknown) => { console.error('[stripe webhook] churn snapshot failed:', err); return null; }) : null;
+  if (userId && snap) {
+    await recordSubscriptionEvent({ userId, kind: change, snap, reason, comment }).catch((err: unknown) => console.error('[stripe webhook] recording subscription event failed:', err));
+  }
+  const empty: ChurnSnapshot = { interval: null, daysSubscribed: null, daysSinceSignup: null, setup: 'never', goal: null, kind: null, size: null, coachSetUp: false, aiActions: 0, aiCostUsd: 0, aiByAction: {}, lastAiAt: null, remindersOn: false };
+  const text = churnAlertText({ kind: change, email: snap?.email ?? null, snap: snap ?? empty, reason, comment, accessUntil, esc: escapeTelegramHtml });
+  await sendTelegramMessage(snap ? text : `${text}\n(${escapeTelegramHtml(sub.id)}, no account found)`, 'sales').catch(() => null);
+  void trackServerEvent('pro-ai-change', '/app/you', churnEventProps(change, snap ?? empty, reason));
+  // A personal note from Alan when they cancel and when access ends. Not for
+  // a dispute (that conversation happens elsewhere).
+  if (userId && snap?.email && (change === 'cancel_scheduled' || change === 'ended') && sub.cancellation_details?.reason !== 'payment_disputed') {
+    await sendOffboardingEmail(userId, snap.email, change, end ? new Date(end * 1000) : null).catch((err: unknown) => console.error('[stripe webhook] offboarding email failed:', err));
+  }
+}
+
+async function sendOffboardingEmail(userId: string, email: string, change: 'cancel_scheduled' | 'ended', until: Date | null): Promise<void> {
+  const p = await db.query.profiles.findFirst({ where: eq(profiles.userId, userId), columns: { locale: true, displayName: true } });
+  const locale: AppLocale = hasLocale(routing.locales, p?.locale) ? p.locale : routing.defaultLocale;
+  const name = p?.displayName ?? null;
+  const mail = change === 'cancel_scheduled' ? cancelConfirmEmail({ locale, name, until }) : accessEndedEmail({ locale, name });
+  const res = await sendEmail({ to: email, ...mail, replyTo: 'alan@whounfollowed.co' });
+  if (!res.ok) console.error('[stripe webhook] offboarding email not sent:', res.error);
 }
 
 export type SubscriptionChange = 'cancel_scheduled' | 'cancel_undone' | 'payment_failed' | 'payment_recovered';
+// ('ended' comes from customer.subscription.deleted; see ChurnKind.)
 
 // What a customer.subscription.updated event changed that the founder should
 // hear about. previous_attributes holds only the fields that changed.
@@ -115,11 +142,9 @@ export function subscriptionChange(sub: Pick<Stripe.Subscription, 'status' | 'ca
   return null;
 }
 
-async function memberEmail(sub: Stripe.Subscription): Promise<string | null> {
+async function memberUserId(sub: Stripe.Subscription): Promise<string | null> {
   const row = await db.query.profiles.findFirst({ where: eq(profiles.stripeSubscriptionId, sub.id), columns: { userId: true } });
-  if (!row) return null;
-  const user = await db.query.users.findFirst({ where: eq(users.id, row.userId), columns: { email: true } });
-  return user?.email ?? null;
+  return row?.userId ?? null;
 }
 
 // What the confirmation email states: what Stripe charged today, what each

@@ -15,7 +15,6 @@ export const lucia = new Lucia(adapter, {
   getUserAttributes(attributes) {
     return {
       email: attributes.email,
-      createdAt: attributes.createdAt,
     };
   },
 });
@@ -25,7 +24,6 @@ declare module 'lucia' {
     Lucia: typeof lucia;
     DatabaseUserAttributes: {
       email: string;
-      createdAt: Date;
     };
   }
 }

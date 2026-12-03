@@ -7,6 +7,7 @@ import { profiles } from '@/lib/db/schema';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { routing } from '@/i18n/routing';
 import { localizedPathname } from '@/i18n/localizedPathname';
+import { trackServerEvent } from '@/lib/umamiServer';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
@@ -32,5 +33,8 @@ export async function POST(req: Request) {
     // subscription at once (see /api/stripe/sync).
     return_url: `${APP_URL}${localizedPathname('/app/you', locale)}?billing=returned#billing`,
   });
+  // Opening Stripe's billing page is where cancelling starts: counted
+  // server-side so ad blockers never hide it.
+  void trackServerEvent('billing-portal-open', '/app/you');
   return NextResponse.json({ url: session.url });
 }

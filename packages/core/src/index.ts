@@ -53,8 +53,8 @@ export {
   aiMemoryOpsSchema, aiNoteTypes, EMPTY_MEMORY_OPS,
 } from './aiSchemas.js';
 export type { AiOnboardingInput, ExportStats, AiRead, AiDraft, AiCheck, AiPlan, AiIdeas, AiPlanCalendarItem, AiChat, AiChatTurn, AiChatAttachments, AiInsights, AiInsightsPost, AiPhotoStyle, AiPlanRequest, AiPrefs, DisplayNameInput, AiSignal, AiMemoryOps, AiNoteType } from './aiSchemas.js';
-export { onboardingSchema, onboardingSkipSchema, onboardingKinds, onboardingNiches, onboardingSizes, onboardingGoals, onboardingFreqs } from './onboardingSchemas.js';
-export type { OnboardingInput, OnboardingFreq } from './onboardingSchemas.js';
+export { onboardingSchema, onboardingSkipSchema, onboardingKinds, onboardingNiches, onboardingSizes, onboardingGoals, onboardingFreqs, leaveReasons, leaveReasonSchema } from './onboardingSchemas.js';
+export type { OnboardingInput, OnboardingFreq, LeaveReason, LeaveReasonInput } from './onboardingSchemas.js';
 export { exportStats } from './tools/exportStats.js';
 export { radarFacts, RADAR_FACT_VALUE } from './tools/radarFacts.js';
 export type { RadarFact } from './tools/radarFacts.js';

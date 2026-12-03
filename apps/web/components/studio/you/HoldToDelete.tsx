@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { deleteAccountAction } from '@/app/[locale]/account/actions';
 import { useStudio } from '../StudioContext';
+import { leaveReasons, type LeaveReason } from '@ig-tracker/core';
 import { getYouContent } from './you.content';
+import { getLeaveContent } from './leave.content';
 
 const HOLD_MS = 3000;
 
@@ -13,6 +15,9 @@ const HOLD_MS = 3000;
 export function HoldToDelete({ errorText }: { errorText: string }) {
   const { locale } = useStudio();
   const t = getYouContent(locale);
+  const l = getLeaveContent(locale);
+  const [reason, setReason] = useState<LeaveReason | ''>('');
+  const [note, setNote] = useState('');
   const [p, setP] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -24,7 +29,7 @@ export function HoldToDelete({ errorText }: { errorText: string }) {
 
   async function fire() {
     setBusy(true); setError(false);
-    try { await deleteAccountAction(); } catch { setBusy(false); setP(0); setError(true); }
+    try { await deleteAccountAction({ reason: reason || null, note, locale }); } catch { setBusy(false); setP(0); setError(true); }
   }
   const begin = () => {
     if (busy || raf.current) return;
@@ -40,6 +45,14 @@ export function HoldToDelete({ errorText }: { errorText: string }) {
 
   return (
     <div className="s-col" style={{ gap: 8 }}>
+      <label className="s-col" style={{ gap: 6 }}>
+        <span className="s-sub-t" style={{ fontSize: 12.5 }}>{l.deleteWhy}</span>
+        <select className="s-input" value={reason} onChange={(e) => setReason(e.target.value as LeaveReason | '')}>
+          <option value="">-</option>
+          {leaveReasons.map((r) => <option key={r} value={r}>{l.reasons[r]}</option>)}
+        </select>
+      </label>
+      <textarea className="s-input" rows={2} maxLength={1000} aria-label={l.deleteNotePh} placeholder={l.deleteNotePh} value={note} onChange={(e) => setNote(e.target.value)} style={{ resize: 'vertical' }} />
       <button
         type="button" className={`s-hold${p > 0 ? ' on' : ''}`} disabled={busy} aria-describedby="s-hold-hint"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); begin(); }} onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}

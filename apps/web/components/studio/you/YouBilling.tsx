@@ -6,6 +6,7 @@ import { CalendarCheck, Check, ExternalLink, Gift, Sparkles } from 'lucide-react
 import { Link } from '@/i18n/navigation';
 import { startCheckout } from '@/lib/checkoutClient';
 import { openBillingPortal, syncAfterPortal } from '@/lib/billingPortalClient';
+import { CancelSheet } from './CancelSheet';
 import type { AiPlan } from '@/lib/ai/config';
 import { useStudio } from '../StudioContext';
 import { getYouContent } from './you.content';
@@ -31,6 +32,8 @@ export function YouBilling({ b }: { b: BillingInfo }) {
   const usage = useAllowance();
   const [opening, setOpening] = useState(false);
   const [failed, setFailed] = useState(false);
+  // "Cancel plan" opens the "Before you go" sheet first (CancelSheet).
+  const [leaving, setLeaving] = useState(false);
   const router = useRouter();
   // Back from Stripe's billing portal: show the new state straight away.
   useEffect(() => { void syncAfterPortal(() => router.refresh()); }, [router]);
@@ -146,11 +149,12 @@ export function YouBilling({ b }: { b: BillingInfo }) {
             <button type="button" className="s-btn sec" disabled={opening} onClick={() => void portal()}><ExternalLink size={14} />{opening ? t.opening : t.manage}</button>
             {ends
               ? <button type="button" className="s-btn acc" disabled={opening} onClick={() => void portal()}>{k.keepPlan}</button>
-              : <button type="button" className="s-btn sec" disabled={opening} onClick={() => void portal()}>{k.cancelBtn}</button>}
+              : <button type="button" className="s-btn sec" disabled={opening} onClick={() => setLeaving(true)}>{k.cancelBtn}</button>}
           </div>
         )}
         {failed && <span role="alert" style={{ color: 'var(--bad)', fontSize: 13 }}>{t.billingError}</span>}
       </div>
+      {b.isSubscriber && !ends && <CancelSheet open={leaving} onClose={() => setLeaving(false)} until={end} />}
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function devPreviewProfile() {
   };
 }
 
-export const DEV_PREVIEW_USER: User = { id: 'dev-pro-preview', email: 'pro-preview@localhost', createdAt: new Date('2025-01-01T00:00:00Z') };
+export const DEV_PREVIEW_USER: User = { id: 'dev-pro-preview', email: 'pro-preview@localhost' };
 
 export function devPreviewSession(): { user: User; session: Session } {
   return {

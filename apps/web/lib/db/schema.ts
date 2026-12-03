@@ -578,6 +578,26 @@ export const aiMoments = pgTable('ai_moments', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 }, (t) => [uniqueIndex('ai_moments_user_kind_at_uq').on(t.userId, t.platform, t.kind, t.at)]);
 
+// Pro AI cancellations and payment changes (migration 0032), each with a
+// snapshot of how the member used the product, so churn can be read later.
+// Counts, dates and setup answers only. Deleted with the account.
+export const subscriptionEvents = pgTable('subscription_events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // 'cancel_scheduled' | 'cancel_undone' | 'ended' | 'payment_failed' | 'payment_recovered'
+  kind: text('kind').notNull(),
+  interval: text('interval'),
+  // Stripe's cancellation_details: the portal's reason pick and free text.
+  reason: text('reason'),
+  comment: text('comment'),
+  daysSubscribed: integer('days_subscribed'),
+  aiActions: integer('ai_actions').notNull().default(0),
+  aiCostUsd: doublePrecision('ai_cost_usd').notNull().default(0),
+  // The rest of the snapshot as JSON (see lib/billing/churn.ts).
+  details: text('details'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (t) => [index('subscription_events_created_idx').on(t.createdAt)]);
+
 export const aiUsageLog = pgTable('ai_usage_log', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
