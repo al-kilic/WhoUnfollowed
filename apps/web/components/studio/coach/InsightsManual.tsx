@@ -17,7 +17,7 @@ export function InsightsRow({ r, n, set, remove }: { r: Row; n: number; set: (id
   return (
     <div className="s-ins-row">
       {/* eslint-disable-next-line @next/next/no-img-element -- local object URL from this browser */}
-      {r.url ? <img src={r.url} alt="" /> : <span className="s-noimg" style={{ width: 52, height: 65, borderRadius: 7 }} />}
+      {r.url ? <img className="rr-block" src={r.url} alt="" /> : <span className="s-noimg" style={{ width: 52, height: 65, borderRadius: 7 }} />}
       <div className="s-col" style={{ gap: 6, minWidth: 0, flex: 1 }}>
         <div className="s-row" style={{ gap: 6, flexWrap: 'wrap' }}>
           <b style={{ fontWeight: 600, fontSize: 13 }}>P{n}</b>

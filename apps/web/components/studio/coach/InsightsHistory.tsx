@@ -33,7 +33,7 @@ export function InsightsRuns({ items, activeId, onPick, label, latest, locale }:
           <button key={run.id} type="button" className="s-insrun" aria-pressed={run.id === activeId} onClick={() => onPick(run)}>
             <span className="st" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element -- local thumbnails from this browser */}
-              {thumbs.length ? thumbs.map((src) => <img key={src.slice(-24)} src={src} alt="" />) : [0, 1, 2].map((k) => <i key={k} />)}
+              {thumbs.length ? thumbs.map((src) => <img className="rr-block" key={src.slice(-24)} src={src} alt="" />) : [0, 1, 2].map((k) => <i key={k} />)}
             </span>
             <span>{when(run.createdAt)}{i === 0 && <small>{latest}</small>}</span>
           </button>

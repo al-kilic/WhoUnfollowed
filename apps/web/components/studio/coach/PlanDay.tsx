@@ -41,7 +41,7 @@ export function DayPanel({ start, items, day, todayIdx, onChange, planId, onPhot
         {photos.urls[0] ? (
           <div style={{ position: 'relative' }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL from this browser */}
-            <img src={photos.urls[0]} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
+            <img className="rr-block" src={photos.urls[0]} alt="" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
             {photos.urls.length > 1 && <span className="ig-cnt">1/{photos.urls.length}</span>}
           </div>
         ) : <div className={`s-noimg big f-${it.format}`}><Ic size={26} /><small>{p.noPhoto}</small></div>}

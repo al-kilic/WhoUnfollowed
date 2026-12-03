@@ -68,7 +68,7 @@ export function CurCard({ cu, c, locale, i, today }: { cu: Curiosity; c: RadarPa
 
 export function VerdictCard({ v, ribbon, title, sub, photo }: { v: VerdictState; ribbon: React.ReactNode; title: string; sub: string; photo: ReturnType<typeof useCardPhoto> }) {
   return (
-    <section className={`s-card s-verdict${photo.ok ? ' s-onphoto ph' : ''}`} style={photo.ok ? { backgroundImage: `var(--s-scrim-l), url(${photo.src})` } : undefined}>
+    <section className={`s-card s-verdict${photo.ok ? ' s-onphoto ph rr-block' : ''}`} style={photo.ok ? { backgroundImage: `var(--s-scrim-l), url(${photo.src})` } : undefined}>
       <div className="s-vpost">
         <span className="s-vk">{v.c.typeLabel}</span>
         <h2 key={v.name}>{v.name}</h2>

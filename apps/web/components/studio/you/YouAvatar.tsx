@@ -13,7 +13,7 @@ export function Avatar({ size = 28 }: { size?: number }) {
   const { userEmail } = useAuth();
   const { value } = useAvatar(userEmail ?? 'guest');
   // eslint-disable-next-line @next/next/no-img-element -- local file or data URL from this browser
-  return <img className={`s-avimg${value.kind === 'animal' ? ' an' : ''}`} src={avatarSrc(value)} alt="" width={size} height={size} />;
+  return <img className={`rr-block s-avimg${value.kind === 'animal' ? ' an' : ''}`} src={avatarSrc(value)} alt="" width={size} height={size} />;
 }
 
 // Settings > Profile: the avatar with a camera button, and a picker with the

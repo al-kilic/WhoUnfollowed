@@ -104,7 +104,7 @@ export function LearnPhotoStyle({ file, learned, onSaved }: { file: File | null;
             {photos.map((src, i) => (
               <span key={i}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" />
+                <img className="rr-block" src={src} alt="" />
                 <button type="button" className="s-icb" aria-label={getMemoryContent(locale).voice.remove} disabled={photos.length <= MIN || step === 'sending'} onClick={() => setPhotos(photos.filter((_, j) => j !== i))}><X size={12} /></button>
               </span>
             ))}

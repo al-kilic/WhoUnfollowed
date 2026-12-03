@@ -36,7 +36,7 @@ export function PhotoCredit({ credit }: { credit: { photographer: string; page: 
 export function WrapCard({ onOpen, kicker, title, sub, label }: { onOpen: () => void; kicker: string; title: string; sub: string; label: string }) {
   const p = useCardPhoto('wrap');
   return (
-    <div className="s-card s-wrapc s-onphoto" style={p.ok ? { backgroundImage: `var(--s-scrim-b), url(${p.src})` } : undefined}>
+    <div className={`s-card s-wrapc s-onphoto${p.ok ? ' rr-block' : ''}`} style={p.ok ? { backgroundImage: `var(--s-scrim-b), url(${p.src})` } : undefined}>
       <button type="button" className="s-wrapc-hit" onClick={onOpen} aria-label={label} />
       <span className="s-wplay" aria-hidden="true"><Play size={22} /></span>
       <div className="s-col" style={{ gap: 4 }}>

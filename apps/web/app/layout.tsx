@@ -7,6 +7,7 @@ import { FontLoader } from '@/components/FontLoader';
 import { HydrationReporter } from '@/components/HydrationReporter';
 import { AuthProvider } from '@/components/AuthProvider';
 import { BetaBadge } from '@/components/BetaBadge';
+import { ReplayPrivacy } from '@/components/ReplayPrivacy';
 import { HM_FONTS } from '@/components/home/fonts';
 import './globals.css';
 
@@ -200,6 +201,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AuthProvider>
               <FontLoader />
               <HydrationReporter />
+              <ReplayPrivacy />
               {children}
               <BetaBadge />
             </AuthProvider>

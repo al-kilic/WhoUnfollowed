@@ -19,7 +19,7 @@ export function PhotoStrip({ photos, multiple, max, swipeNote = true }: { photos
         {photos.urls.slice(0, limit).map((u, i) => (
           <span key={u} className="s-thumb">
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
-            <img src={u} alt="" />
+            <img className="rr-block" src={u} alt="" />
             <button type="button" aria-label={`${k.removePhoto} ${i + 1}`} onClick={() => photos.remove(i)}><X size={11} /></button>
             {multiple && photos.urls.length > 1 && (
               <span className="s-thumb-mv">

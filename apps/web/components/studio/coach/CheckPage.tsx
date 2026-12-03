@@ -85,7 +85,7 @@ export function CheckPage() {
                 <div className="s-pad s-col" style={{ alignItems: 'center', gap: 6, width: 150 }}>
                   {photos.urls[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-                    <div className="s-crop" style={{ position: 'relative' }}><img src={photos.urls[0]} alt="" />{photos.urls.length > 1 && <span className="ig-cnt" style={{ top: 6, right: 6 }}>1/{photos.urls.length}</span>}</div>
+                    <div className="s-crop" style={{ position: 'relative' }}><img className="rr-block" src={photos.urls[0]} alt="" />{photos.urls.length > 1 && <span className="ig-cnt" style={{ top: 6, right: 6 }}>1/{photos.urls.length}</span>}</div>
                   ) : <div className={`s-noimg f-${format}`} style={{ width: 96, height: 120 }}><ImageIcon size={20} /><small>{k.cover}</small></div>}
                   {format === 'carousel' && photos.urls.length > 1 && <span className="s-sub-t" style={{ fontSize: 11.5, textAlign: 'center' }}>{k.firstSlide}</span>}
                 </div>

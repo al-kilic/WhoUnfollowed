@@ -43,6 +43,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+// Not translated: the registered address of the company behind WhoUnfollowed.
+const CONTROLLER_ADDRESS = 'SONMEZ LLC, 30 N Gould St, Ste R, Sheridan, WY 82801, United States';
+
 export default async function PrivacyPage({ params }: PageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -59,7 +62,7 @@ export default async function PrivacyPage({ params }: PageProps) {
         <div className="lg-box acc"><p className="lg-eyebrow">{c.tldrLabel}</p><p>{c.tldrBody}</p></div>
       </>}
       sections={[
-        { title: c.s1Title, body: <p>{c.s1Body}</p> },
+        { title: c.s1Title, body: <><p>{c.s1Body}</p><p>{c.controller}</p></> },
         { title: c.s2Title, body: <>
           <p>{c.s2Intro}</p>
           <ul className="lg-list">{c.legalBases.map((item) => <li key={item.label}><span><strong>{item.label}:</strong> {item.text}</span></li>)}</ul>
@@ -70,6 +73,11 @@ export default async function PrivacyPage({ params }: PageProps) {
         { title: c.s6Title, body: <><p>{c.s6Body1}</p><p>{c.s6Body2}</p></> },
         { title: c.s7Title, body: <><p>{c.s7Body1}</p><p>{c.s7Body2}</p></> },
         { title: c.s8Title, body: <><p><strong>{c.s8FreeLabel}</strong> {c.s8FreeBody}</p><p><strong>{c.s8ProLabel}</strong> {c.s8ProBody}</p></> },
+        { title: c.procTitle, body: <>
+          <p>{c.procIntro}</p>
+          <ul className="lg-list">{c.processors.map((item) => <li key={item.name}><span><strong>{item.name}:</strong> {item.text}</span></li>)}</ul>
+          <p>{c.procTransfers}</p>
+        </> },
         { title: c.s9Title, body: <>
           <p>{c.s9Intro}</p>
           <ul className="lg-list">{c.gdprRights.map((r) => <li key={r}><span>{r}</span></li>)}</ul>
@@ -77,7 +85,7 @@ export default async function PrivacyPage({ params }: PageProps) {
         </> },
         { title: c.s10Title, body: <p>{c.s10Body}</p> },
         { title: c.s11Title, body: <p>{c.s11Body}</p> },
-        { title: c.s12Title, body: <><p>{c.s12Intro}<br /><MailLink /></p><p className="lg-small">{c.s12Footer}</p></> },
+        { title: c.s12Title, body: <><p>{c.s12Intro}<br /><MailLink /></p><p>{CONTROLLER_ADDRESS}</p><p className="lg-small">{c.s12Footer}</p></> },
       ]} />
   );
 }

@@ -66,7 +66,7 @@ export function Calendar({ start, items, sel, onSel, todayIdx, blur = false, cov
           const cover = covers?.get(planPhotoId(items, it));
           const movable = !!move && !it.posted;
           return (
-            <button key={d} type="button" data-day={d} className={`${cls} ${cover ? 'ph' : 'np'} f-${it.format}${movable ? ' mov' : ''}`} style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+            <button key={d} type="button" data-day={d} className={`${cls} ${cover ? 'ph rr-block' : 'np'} f-${it.format}${movable ? ' mov' : ''}`} style={cover ? { backgroundImage: `url(${cover})` } : undefined}
               title={move ? (it.posted ? p.postedLocked : p.dragHint) : undefined}
               aria-label={blur ? label(d) : `${label(d)}: ${it.idea}${it.posted ? `, ${p.posted}` : ''}`} aria-pressed={d === sel} onClick={() => choose(d)} {...(movable ? bind(d) : {})}>
               <span className="d">{num}</span>{cover ? <span style={{ flex: 1 }} /> : <span className="tt">{blur ? <Blur>{it.idea}</Blur> : it.idea}</span>}

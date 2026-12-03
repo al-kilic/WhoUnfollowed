@@ -54,7 +54,7 @@ export function PostWidget({ tp }: { tp: ReturnType<typeof useTodayPlan> }) {
         {photos.urls[0] ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- local object URL from this browser */}
-            <img src={photos.urls[0]} alt="" />
+            <img className="rr-block" src={photos.urls[0]} alt="" />
             {photos.urls.length > 1 && <span className="ig-cnt">1/{photos.urls.length}</span>}
           </>
         ) : (

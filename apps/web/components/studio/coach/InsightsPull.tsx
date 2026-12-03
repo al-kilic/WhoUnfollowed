@@ -104,7 +104,7 @@ export function InsightsPull({ max, onAdd, cta }: { max: number; onAdd: (posts: 
                 <button key={`${p.date}-${i}`} type="button" className={`s-pullp${on ? ' on' : ''}`} aria-pressed={on}
                   disabled={!on && picked.length >= max} onClick={() => setPicked((x) => (on ? x.filter((k) => k !== i) : [...x, i]))}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- local object URL from the member's ZIP */}
-                  {thumbs[i] ? <img src={thumbs[i]} alt="" /> : <span className="s-shim" style={{ height: '100%' }} />}
+                  {thumbs[i] ? <img className="rr-block" src={thumbs[i]} alt="" /> : <span className="s-shim" style={{ height: '100%' }} />}
                   {on && <span className="tick"><Check size={11} strokeWidth={3} /></span>}
                   <span className="cap">{m ?? fmt(p.date)}</span>
                 </button>

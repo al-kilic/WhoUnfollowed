@@ -27,7 +27,7 @@ export function InsightsCard({ d, i }: { d: CardData; i: number }) {
     <article className={`s-inscard${d.verdict ? ` ${d.verdict}` : ''}`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
       <div className="ph">
         {/* eslint-disable-next-line @next/next/no-img-element -- local thumbnail from this browser */}
-        {d.thumb ? <img src={d.thumb} alt="" /> : <span className="ph0" aria-hidden="true">{d.post}</span>}
+        {d.thumb ? <img className="rr-block" src={d.thumb} alt="" /> : <span className="ph0" aria-hidden="true">{d.post}</span>}
         <span className="rk">{d.rank?.rank ? `#${d.rank.rank}` : d.post}</span>
         {label && <span className={`x ${times! >= 1 ? 'up' : 'down'}`}>{label}</span>}
       </div>

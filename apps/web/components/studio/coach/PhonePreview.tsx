@@ -44,7 +44,7 @@ function StatusBar() {
 type AddPhotos = ((files: FileList | null) => void) | undefined;
 function Photo({ src, label, className, onAdd, multiple }: { src: string | null; label: string; className: string; onAdd: AddPhotos; multiple: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-  if (src) return <img className={className} src={src} alt="" />;
+  if (src) return <img className={`rr-block${className ? ` ${className}` : ''}`} src={src} alt="" />;
   if (!onAdd) return <div className={`${className} ig-nophoto`}><ImagePlus size={28} /><span>{label}</span></div>;
   return (
     <label className={`${className} ig-nophoto add`}>

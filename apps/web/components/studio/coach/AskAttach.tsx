@@ -62,7 +62,7 @@ export function AskAttachChips({ att, locale }: { att: Att; locale: string }) {
       {att.photos.map((p, i) => (
         <span key={p.thumb} className="s-att-c ph">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the member's own photo */}
-          <img src={p.thumb} alt={t.labels.photo(i + 1)} />
+          <img className="rr-block" src={p.thumb} alt={t.labels.photo(i + 1)} />
           <button type="button" aria-label={t.remove(t.labels.photo(i + 1))} onClick={() => att.removePhoto(i)}><X size={11} /></button>
         </span>
       ))}
