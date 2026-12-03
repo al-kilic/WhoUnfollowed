@@ -4,26 +4,26 @@
    follows the light and dark theme. Classes are prefixed ob-. */
 
 .studio .ob {
-  --ob-hero: #eef2f2; --ob-glass: rgba(255,255,255,.52); --ob-glass-line: rgba(255,255,255,.75);
+  --ob-hero: #eef2f2; --ob-hero-2: #f3f1f8; --ob-glass: rgba(255,255,255,.52); --ob-glass-line: rgba(255,255,255,.75);
   --ob-pill: rgba(255,255,255,.6); --ob-deep: #0b2426; --ob-on-deep: #ffffff; --ob-chip-line: #dcdce1;
   --ob-b1: #8fe3e6; --ob-b2: #c9c2f5; --ob-b3: #ffd9a8; --ob-amber: #fff1d1; --ob-amber-i: #b45309; --ob-lilac: #ece9fb; --ob-lilac-i: #5b4bc4;
   position: fixed; inset: 0; z-index: 140; display: flex; justify-content: center; overflow: hidden;
   background: var(--bg); color: var(--ink); font-family: var(--sans);
 }
 html.dark .studio .ob {
-  --ob-hero: #0d1617; --ob-glass: rgba(28,32,34,.55); --ob-glass-line: rgba(255,255,255,.12);
+  --ob-hero: #0d1617; --ob-hero-2: #120f1c; --ob-glass: rgba(28,32,34,.55); --ob-glass-line: rgba(255,255,255,.12);
   --ob-pill: rgba(28,32,34,.6); --ob-deep: #4cc3c8; --ob-on-deep: #06282a; --ob-chip-line: #34343a;
   --ob-b1: #145e62; --ob-b2: #3a3170; --ob-b3: #5a3d16; --ob-amber: #382a0d; --ob-amber-i: #fbbf24; --ob-lilac: #221a38; --ob-lilac-i: #b79cff;
 }
 @media (prefers-color-scheme: dark) {
   html:not(.light) .studio .ob {
-    --ob-hero: #0d1617; --ob-glass: rgba(28,32,34,.55); --ob-glass-line: rgba(255,255,255,.12);
+    --ob-hero: #0d1617; --ob-hero-2: #120f1c; --ob-glass: rgba(28,32,34,.55); --ob-glass-line: rgba(255,255,255,.12);
     --ob-pill: rgba(28,32,34,.6); --ob-deep: #4cc3c8; --ob-on-deep: #06282a; --ob-chip-line: #34343a;
     --ob-b1: #145e62; --ob-b2: #3a3170; --ob-b3: #5a3d16; --ob-amber: #382a0d; --ob-amber-i: #fbbf24; --ob-lilac: #221a38; --ob-lilac-i: #b79cff;
   }
 }
 .ob *, .ob *::before, .ob *::after { box-sizing: border-box; }
-.ob-bg { position: absolute; inset: 0 0 auto; height: 300px; background: var(--ob-hero); overflow: hidden; pointer-events: none; }
+.ob-bg { position: absolute; inset: 0; background: linear-gradient(180deg, var(--ob-hero) 0%, var(--ob-hero-2) 100%); overflow: hidden; pointer-events: none; }
 .ob-blob { position: absolute; border-radius: 50%; filter: blur(42px); opacity: .9; }
 .ob-col { position: relative; width: 100%; max-width: 560px; height: 100%; display: flex; flex-direction: column; }
 
@@ -136,8 +136,10 @@ html.dark .studio .ob-orb { background: linear-gradient(160deg, rgba(255,255,255
 
 /* Wider screens: the column floats over a fuller wash of colour. */
 @media (min-width: 720px) {
-  .ob-bg { height: 380px; }
+  /* The column floats as a card over the full-screen wash. */
+  .ob-col { padding-bottom: 24px; }
   .ob-hero { padding-top: 28px; }
+  .ob-foot { border-radius: 0 0 28px 28px; box-shadow: 0 18px 40px -20px rgba(0,0,0,.35); }
   .ob-title { font-size: 28px; }
   .ob-body { padding: 26px 24px 14px; border-radius: 28px 28px 0 0; box-shadow: 0 -1px 0 var(--line); }
   .ob-foot { padding: 14px 24px 28px; }

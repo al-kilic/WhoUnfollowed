@@ -127,6 +127,9 @@ export default async function HomePage({ params }: PageProps) {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     url: SITE_URL,
+    // Hints Google toward the share image for the result thumbnail instead of
+    // the export video's poster.
+    image: `${SITE_URL}/opengraph-image`,
     inLanguage: locale,
     description: meta.appDescription,
     offers: [

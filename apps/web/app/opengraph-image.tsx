@@ -1,11 +1,44 @@
 import { ImageResponse } from 'next/og';
 
+// Site-wide share image: Studio look (Geist, near-black, teal) with a
+// liquid-glass card over soft colour light. Built for phones first:
+// - big type, nothing under 24px, so it reads at ~350px wide (X, iMessage)
+// - everything inside the centre 630px, so square crops (WhatsApp, Google
+//   result thumbnails) still show the headline and the glass card
 export const runtime = 'edge';
-export const alt = 'WhoUnfollowed - See who unfollowed you. Privately.';
+export const alt = 'WhoUnfollowed: see who unfollowed you, privately';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export default function OgImage() {
+const INK = '#f5f5f7';
+const MUTE = 'rgba(245,245,247,0.62)';
+const ACCENT = '#5fd3d8';
+
+// Coloured light behind the glass (teal, violet, warm), all soft radials.
+const LIGHT = [
+  'radial-gradient(420px 320px at 38% 70%, rgba(76,195,200,0.55), rgba(76,195,200,0))',
+  'radial-gradient(380px 300px at 66% 58%, rgba(168,85,247,0.45), rgba(168,85,247,0))',
+  'radial-gradient(300px 240px at 60% 92%, rgba(251,146,60,0.35), rgba(251,146,60,0))',
+  'radial-gradient(700px 400px at 50% 0%, rgba(255,255,255,0.06), rgba(255,255,255,0))',
+].join(', ');
+
+// Made-up accounts; gradient initials instead of faces.
+const ROWS = [
+  { initials: 'MS', handle: '@mara.shoots', av: 'linear-gradient(135deg, #4cc3c8, #2558c9)', chip: 'Unfollowed', c: '#ffd1e6', s: 'rgba(244,114,182,0.28)', b: 'rgba(244,114,182,0.55)' },
+  { initials: 'DK', handle: '@dan.kitchen', av: 'linear-gradient(135deg, #a855f7, #f472b6)', chip: 'No follow back', c: '#ffe9b8', s: 'rgba(251,191,36,0.24)', b: 'rgba(251,191,36,0.5)' },
+];
+
+const font = (file: string) => fetch(new URL(`./_og-fonts/${file}`, import.meta.url)).then((r) => r.arrayBuffer());
+
+const glass = {
+  background: 'linear-gradient(160deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.07) 45%, rgba(255,255,255,0.04) 100%)',
+  border: '1.5px solid rgba(255,255,255,0.22)',
+  boxShadow: '0 40px 90px rgba(0,0,0,0.55), inset 0 1.5px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.08)',
+};
+
+export default async function OgImage() {
+  const [medium, semibold] = await Promise.all([font('Geist-Medium.ttf'), font('Geist-SemiBold.ttf')]);
+
   return new ImageResponse(
     <div
       style={{
@@ -13,171 +46,118 @@ export default function OgImage() {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-        background: '#0b2426',
-        padding: '80px 96px',
-        fontFamily: 'sans-serif',
-        position: 'relative',
+        alignItems: 'center',
+        backgroundColor: '#07080a',
+        backgroundImage: LIGHT,
+        fontFamily: 'Geist',
+        color: INK,
+        paddingTop: 40,
       }}
     >
-      {/* Background dot grid */}
+      {/* glass pill wordmark */}
       <div
         style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: 'radial-gradient(circle, rgba(1,105,111,0.2) 1.5px, transparent 1.5px)',
-          backgroundSize: '40px 40px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '9px 20px 9px 16px',
+          borderRadius: 999,
+          fontSize: 24,
+          fontWeight: 600,
+          ...glass,
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)',
         }}
-      />
-
-      {/* Background glow orbs */}
-      <div
-        style={{
-          position: 'absolute',
-          top: -120,
-          left: -120,
-          width: 500,
-          height: 500,
-          borderRadius: '50%',
-          background: '#01696f',
-          opacity: 0.08,
-          filter: 'blur(80px)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          bottom: -80,
-          right: -80,
-          width: 400,
-          height: 400,
-          borderRadius: '50%',
-          background: '#a84b2f',
-          opacity: 0.06,
-          filter: 'blur(80px)',
-        }}
-      />
-
-      {/* Decorative network nodes (right side) */}
-      <div style={{ position: 'absolute', right: 80, top: '50%', display: 'flex' }}>
-        {[
-          { x: 0, y: -120, r: 18, color: '#01696f', opacity: 0.9 },
-          { x: 90, y: -50, r: 12, color: '#01696f', opacity: 0.7 },
-          { x: 80, y: 60, r: 14, color: '#01696f', opacity: 0.8 },
-          { x: -10, y: 110, r: 10, color: '#01696f', opacity: 0.6 },
-          { x: -90, y: 50, r: 8, color: '#a84b2f', opacity: 0.7 },
-          { x: -80, y: -70, r: 9, color: '#a84b2f', opacity: 0.6 },
-          { x: 140, y: -10, r: 7, color: '#f4f0e8', opacity: 0.15 },
-          { x: -140, y: 10, r: 6, color: '#f4f0e8', opacity: 0.12 },
-        ].map((n, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              left: 150 + n.x - n.r,
-              top: -n.r + n.y,
-              width: n.r * 2,
-              height: n.r * 2,
-              borderRadius: '50%',
-              background: n.color,
-              opacity: n.opacity,
-            }}
-          />
-        ))}
-        {/* Center node */}
-        <div
-          style={{
-            position: 'absolute',
-            left: 126,
-            top: -24,
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            background: '#01696f',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <div style={{ color: '#f4f0e8', fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>
-            YOU
-          </div>
-        </div>
+      >
+        <div style={{ width: 12, height: 12, borderRadius: 6, background: ACCENT, boxShadow: `0 0 14px ${ACCENT}` }} />
+        WhoUnfollowed
       </div>
 
-      {/* Content */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 0, maxWidth: 720, zIndex: 1 }}>
-        {/* Label */}
-        <div
-          style={{
-            color: '#01696f',
-            fontSize: 14,
-            fontWeight: 700,
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            marginBottom: 24,
-          }}
-        >
-          Privacy-first · No password · Open source
-        </div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginTop: 22,
+          fontSize: 80,
+          fontWeight: 600,
+          letterSpacing: '-0.045em',
+          lineHeight: 1.0,
+        }}
+      >
+        <span>See who</span>
+        <span>{'unfollowed you.'}</span>
+      </div>
 
-        {/* Main headline */}
-        <div
-          style={{
-            color: '#f4f0e8',
-            fontSize: 72,
-            fontWeight: 800,
-            lineHeight: 1.0,
-            letterSpacing: '-0.02em',
-            marginBottom: 8,
-          }}
-        >
-          See who unfollowed you.
-        </div>
-        <div
-          style={{
-            color: '#01696f',
-            fontSize: 56,
-            fontWeight: 800,
-            lineHeight: 1.05,
-            letterSpacing: '-0.02em',
-            marginBottom: 32,
-          }}
-        >
-          Privately.
-        </div>
+      {/* liquid glass card */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: 560,
+          marginTop: 30,
+          borderRadius: 32,
+          padding: '8px 22px',
+          ...glass,
+        }}
+      >
+        {ROWS.map((r, i) => (
+          <div
+            key={r.handle}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              height: 84,
+              borderBottom: i < ROWS.length - 1 ? '1px solid rgba(255,255,255,0.12)' : 'none',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 52,
+                height: 52,
+                borderRadius: 26,
+                background: r.av,
+                boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.45)',
+                fontSize: 19,
+                fontWeight: 600,
+              }}
+            >
+              {r.initials}
+            </div>
+            <div style={{ display: 'flex', marginLeft: 18, fontSize: 28, fontWeight: 500 }}>{r.handle}</div>
+            <div
+              style={{
+                display: 'flex',
+                marginLeft: 'auto',
+                padding: '8px 16px',
+                borderRadius: 999,
+                background: r.s,
+                border: `1px solid ${r.b}`,
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)',
+                color: r.c,
+                fontSize: 22,
+                fontWeight: 600,
+              }}
+            >
+              {r.chip}
+            </div>
+          </div>
+        ))}
+      </div>
 
-        {/* Subtext */}
-        <div
-          style={{
-            color: 'rgba(244, 240, 232, 0.55)',
-            fontSize: 22,
-            lineHeight: 1.5,
-            marginBottom: 48,
-          }}
-        >
-          Upload your Instagram or Threads data export. We parse it in your browser. Nothing touches a server.
-        </div>
-
-        {/* URL badge */}
-        <div
-          style={{
-            display: 'flex',
-            alignSelf: 'flex-start',
-            alignItems: 'center',
-            gap: 10,
-            background: 'rgba(1,105,111,0.15)',
-            border: '1px solid rgba(1,105,111,0.3)',
-            borderRadius: 999,
-            padding: '10px 20px',
-          }}
-        >
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#01696f' }} />
-          <div style={{ color: '#01696f', fontSize: 16, fontWeight: 600 }}>whounfollowed.co</div>
-        </div>
+      <div style={{ display: 'flex', marginTop: 26, fontSize: 26, fontWeight: 500, color: MUTE }}>
+        <span style={{ color: ACCENT }}>No password.</span>
+        <span>{' Nothing leaves your browser.'}</span>
       </div>
     </div>,
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        { name: 'Geist', data: medium, weight: 500, style: 'normal' },
+        { name: 'Geist', data: semibold, weight: 600, style: 'normal' },
+      ],
+    },
   );
 }

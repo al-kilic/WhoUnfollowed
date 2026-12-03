@@ -97,6 +97,8 @@ export function Onboarding() {
         <span className="ob-blob" style={{ width: 260, height: 260, background: 'var(--ob-b1)', top: -100, right: '8%' }} />
         <span className="ob-blob" style={{ width: 230, height: 230, background: 'var(--ob-b2)', top: 40, left: '-4%', opacity: 0.75 }} />
         <span className="ob-blob" style={{ width: 180, height: 180, background: 'var(--ob-b3)', top: 100, right: '30%', opacity: 0.55 }} />
+        <span className="ob-blob" style={{ width: 320, height: 320, background: 'var(--ob-b2)', bottom: -120, right: '-6%', opacity: 0.45 }} />
+        <span className="ob-blob" style={{ width: 260, height: 260, background: 'var(--ob-b1)', bottom: '18%', left: '-8%', opacity: 0.35 }} />
       </div>
       <div className="ob-col">
         <OnboardingHero c={c} step={s.step} name={s.name} isPro={isPro} onSkip={s.step < 6 ? skip : null} />
