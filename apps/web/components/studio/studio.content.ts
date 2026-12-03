@@ -46,6 +46,7 @@ export interface StudioContent {
   cloud: {
     title: (n: number) => string; loading: (n: number) => string; lockedBody: string;
     password: string; unlock: string; unlocking: string; wrong: string; failed: string; retry: string;
+    synced: string; syncedTitle: string; sync: string; syncTitle: string; syncing: string; syncFailed: string;
   };
   lock: {
     pro: string;
@@ -129,6 +130,7 @@ const EN: StudioContent = {
     lockedBody: 'Enter your account password to unlock them on this device. They stay encrypted until then.',
     password: 'Account password', unlock: 'Load them here', unlocking: 'Unlocking...',
     wrong: 'Wrong password. Try again.', failed: 'Some exports didn’t load. Try again in a moment.', retry: 'Try again',
+    synced: 'Synced', syncedTitle: 'Encrypted copy saved. It loads on your other devices.', sync: 'Sync', syncTitle: 'Save an encrypted copy so this export shows on your other devices', syncing: 'Syncing...', syncFailed: 'Didn’t sync. Try again.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'See what Pro AI adds' },
   sheet: {
@@ -212,6 +214,7 @@ const ES: StudioContent = {
     lockedBody: 'Escribe la contraseña de tu cuenta para abrirlas en este dispositivo. Siguen cifradas hasta entonces.',
     password: 'Contraseña de la cuenta', unlock: 'Cargarlas aquí', unlocking: 'Desbloqueando...',
     wrong: 'Contraseña incorrecta. Inténtalo de nuevo.', failed: 'Algunas exportaciones no se cargaron. Inténtalo en un momento.', retry: 'Reintentar',
+    synced: 'Sincronizada', syncedTitle: 'Copia cifrada guardada. Se carga en tus otros dispositivos.', sync: 'Sincronizar', syncTitle: 'Guarda una copia cifrada para ver esta exportación en tus otros dispositivos', syncing: 'Sincronizando...', syncFailed: 'No se sincronizó. Inténtalo de nuevo.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Mira lo que añade Pro AI' },
   sheet: {
@@ -295,6 +298,7 @@ const PT: StudioContent = {
     lockedBody: 'Digite a senha da sua conta para abri-las neste aparelho. Elas continuam criptografadas até lá.',
     password: 'Senha da conta', unlock: 'Carregar aqui', unlocking: 'Desbloqueando...',
     wrong: 'Senha incorreta. Tente de novo.', failed: 'Algumas exportações não carregaram. Tente de novo em instantes.', retry: 'Tentar de novo',
+    synced: 'Sincronizada', syncedTitle: 'Cópia criptografada salva. Ela abre nos seus outros aparelhos.', sync: 'Sincronizar', syncTitle: 'Salve uma cópia criptografada para ver esta exportação nos seus outros aparelhos', syncing: 'Sincronizando...', syncFailed: 'Não sincronizou. Tente de novo.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Veja o que o Pro AI adiciona' },
   sheet: {

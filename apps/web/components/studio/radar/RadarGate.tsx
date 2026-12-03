@@ -9,6 +9,7 @@ import { useRadarData } from '@/hooks/useRadarData';
 import type { ParsedSnapshot } from '@ig-tracker/core';
 import { useStudio } from '../StudioContext';
 import { PageHead } from '../PageHead';
+import { ExportSyncChip } from '../results/ExportSyncChip';
 import { StudioEmpty, StudioLoading } from '../StudioStates';
 
 export type RadarData = ReturnType<typeof useRadarData> & { snapshot: ParsedSnapshot };
@@ -27,9 +28,13 @@ export function RadarGate({ title, sub, children }: { title: string; sub: string
   // bar is the only way to reach History, where cloud exports can be restored.
   if (!data.snapshot) return <><PageHead title={title} sub={sub} /><StudioEmpty /></>;
 
+  // The sync chip sits right under the switcher, for the export on screen.
   const switcher = (
-    <PlatformSwitcher options={allPlatforms} active={data.platform} onChange={data.switchPlatform}
-      ariaLabel={dc.header.platformSwitcherLabel} empty={data.emptyPlatforms} />
+    <div className="s-col s-sync-stack">
+      <PlatformSwitcher options={allPlatforms} active={data.platform} onChange={data.switchPlatform}
+        ariaLabel={dc.header.platformSwitcherLabel} empty={data.emptyPlatforms} />
+      <ExportSyncChip snapshot={data.snapshot} records={data.snapshots} />
+    </div>
   );
   return (
     <>
