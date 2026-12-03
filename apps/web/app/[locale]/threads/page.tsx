@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { ThreadsContent } from './ThreadsContent';
 import { getThreadsPageContent } from './content';
 import { SitePage } from '@/components/landing/SitePage';
@@ -38,14 +39,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/threads', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/threads', locale: l })]),
-  );
 
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/threads', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       title: meta.title,

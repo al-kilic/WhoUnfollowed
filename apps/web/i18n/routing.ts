@@ -16,6 +16,10 @@ export const routing = defineRouting({
   // NEXT_LOCALE cookie after the first detection or an explicit switch, so
   // it doesn't re-negotiate every visit.
   localeDetection: true,
+  // No automatic hreflang Link header: it would list every locale, including
+  // the noindexed es/pt pages. Each page sets hreflang in its metadata via
+  // i18n/seoPolicy.ts instead.
+  alternateLinks: false,
 });
 
 export type AppLocale = (typeof routing.locales)[number];

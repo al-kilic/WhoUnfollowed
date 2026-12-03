@@ -6,6 +6,7 @@ import { hasLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { PricingClient } from './PricingClient';
 import { getAuthState } from '@/lib/auth/getAuthState';
@@ -60,14 +61,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/pricing', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/pricing', locale: l })]),
-  );
 
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/pricing', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       type: 'website',

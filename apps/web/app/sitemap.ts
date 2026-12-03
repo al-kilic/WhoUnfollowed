@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { BLOG_POSTS } from './blog/posts';
 import { COMPARISONS } from './compare/comparisons';
-import { routing } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
+import { indexableLocales } from '@/i18n/seoPolicy';
 import { listBriefDates } from '@/lib/briefs';
 import { shownLastModified } from './sitemapDates';
 import { STUDY_DATE } from './research/instagram-unfollower-apps/data';
@@ -57,6 +57,15 @@ function postDate(post: (typeof BLOG_POSTS)[number]): Date | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
+// One entry per indexable language version of `href`, with hreflang only
+// between those versions (see i18n/seoPolicy.ts). Noindexed pages are left out.
+function localizedEntries(href: string, fields: Omit<MetadataRoute.Sitemap[number], 'url' | 'alternates'>): MetadataRoute.Sitemap {
+  const locales = indexableLocales(href);
+  const url = (locale: (typeof locales)[number]) => `${SITE_URL}${getPathname({ href, locale })}`;
+  const alternates = locales.length > 1 ? { alternates: { languages: Object.fromEntries(locales.map((l) => [l, url(l)])) } } : {};
+  return locales.map((locale) => ({ url: url(locale), ...fields, ...alternates }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const briefDates = await listBriefDates();
   // Pages whose content is a list of dated items change when the newest item does.
@@ -69,18 +78,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/instagram-updates': briefDates[0] ? new Date(`${briefDates[0]}T12:00:00Z`) : undefined,
   };
 
-  const localizedEntries: MetadataRoute.Sitemap = LOCALIZED_STATIC_PAGES.flatMap((page) => {
-    const languages = Object.fromEntries(
-      routing.locales.map((l) => [l, `${SITE_URL}${getPathname({ href: page.path, locale: l })}`]),
-    );
+  const localizedStaticEntries: MetadataRoute.Sitemap = LOCALIZED_STATIC_PAGES.flatMap((page) => {
     const lastModified = shownLastModified(page.path) ?? LISTING_DATES[page.path];
-    return routing.locales.map((locale) => ({
-      url: `${SITE_URL}${getPathname({ href: page.path, locale })}`,
+    return localizedEntries(page.path, {
       ...(lastModified ? { lastModified } : {}),
       changeFrequency: page.changeFrequency,
       priority: page.priority,
-      alternates: { languages },
-    }));
+    });
   });
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
@@ -99,31 +103,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  const compareEntries: MetadataRoute.Sitemap = COMPARISONS.flatMap((comparison) => {
-    const languages = Object.fromEntries(
-      routing.locales.map((l) => [l, `${SITE_URL}${getPathname({ href: `/compare/${comparison.slug}`, locale: l })}`]),
-    );
-    return routing.locales.map((locale) => ({
-      url: `${SITE_URL}${getPathname({ href: `/compare/${comparison.slug}`, locale })}`,
+  const compareEntries: MetadataRoute.Sitemap = COMPARISONS.flatMap((comparison) =>
+    localizedEntries(`/compare/${comparison.slug}`, {
       lastModified: new Date(`${comparison.updated}T12:00:00Z`),
-      changeFrequency: 'monthly' as const,
+      changeFrequency: 'monthly',
       priority: 0.7,
-      alternates: { languages },
-    }));
-  });
+    }),
+  );
 
-  // One dated page per weekly brief, in every language.
-  const briefEntries: MetadataRoute.Sitemap = briefDates.flatMap((date) => {
-    const href = `/instagram-updates/${date}`;
-    const languages = Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}${getPathname({ href, locale: l })}`]));
-    return routing.locales.map((locale) => ({
-      url: `${SITE_URL}${getPathname({ href, locale })}`,
+  // Dated weekly briefs are noindexed (thin, time-bound), so this is empty
+  // today; it follows i18n/seoPolicy.ts if that changes.
+  const briefEntries: MetadataRoute.Sitemap = briefDates.flatMap((date) =>
+    localizedEntries(`/instagram-updates/${date}`, {
       lastModified: new Date(`${date}T12:00:00Z`),
-      changeFrequency: 'yearly' as const,
+      changeFrequency: 'yearly',
       priority: 0.5,
-      alternates: { languages },
-    }));
-  });
+    }),
+  );
 
-  return [...localizedEntries, ...staticEntries, ...blogEntries, ...compareEntries, ...briefEntries];
+  return [...localizedStaticEntries, ...staticEntries, ...blogEntries, ...compareEntries, ...briefEntries];
 }

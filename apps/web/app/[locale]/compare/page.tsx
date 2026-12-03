@@ -8,6 +8,7 @@ import { COMPARISONS, resolveComparison } from '@/app/compare/comparisons';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { SitePage } from '@/components/landing/SitePage';
 import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
 
@@ -46,15 +47,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/compare', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/compare', locale: l })]),
-  );
 
   return {
     // The title already names the brand, so skip the " | WhoUnfollowed" template.
     title: { absolute: meta.title },
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/compare', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       type: 'website',

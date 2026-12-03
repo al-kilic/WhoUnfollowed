@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { LegalDoc } from '@/components/site/LegalDoc';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getCookiesContent } from './content';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
@@ -26,14 +27,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/cookies', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/cookies', locale: l })]),
-  );
 
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/cookies', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       title: meta.title,

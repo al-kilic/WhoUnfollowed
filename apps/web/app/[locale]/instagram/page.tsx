@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { getGuidesSectionContent } from '@/components/landing/guidesSection.content';
 import { InstagramContent } from './InstagramContent';
 import { getInstagramPageContent } from './content';
@@ -19,11 +20,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const { meta } = getInstagramPageContent(locale);
   const canonical = getPathname({ href: '/instagram', locale });
-  const languages = Object.fromEntries(routing.locales.map((l) => [l, getPathname({ href: '/instagram', locale: l })]));
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/instagram', locale),
     openGraph: { images: DEFAULT_OG_IMAGES, title: meta.title, description: meta.description, url: `${SITE_URL}${canonical}`, locale: OG_LOCALE[locale], alternateLocale: ogAlternateLocales(locale) },
     twitter: { images: DEFAULT_TWITTER_IMAGES, title: meta.title, description: meta.description },
   };

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { HowToExportContent } from './HowToExportContent';
 import { getHowToExportContent } from './content';
 import { EXPORT_VIDEO } from '@/components/exportVideo/videoChapters';
@@ -79,14 +80,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/how-to-export', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/how-to-export', locale: l })]),
-  );
 
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/how-to-export', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       title: meta.title,

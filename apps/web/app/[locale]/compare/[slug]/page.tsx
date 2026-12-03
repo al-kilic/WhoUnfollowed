@@ -6,6 +6,7 @@ import { getComparison, COMPARISONS, resolveComparison } from '@/app/compare/com
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { compareFaq } from './faq';
 import { CompareDetailContent } from './CompareDetailContent';
 import { getCompareDetailUiContent } from './detailContent';
@@ -33,15 +34,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const resolved = resolveComparison(c, locale);
 
   const canonical = getPathname({ href: `/compare/${slug}`, locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: `/compare/${slug}`, locale: l })]),
-  );
 
   return {
     // The title already names the brand, so skip the " | WhoUnfollowed" template.
     title: { absolute: resolved.metaTitle },
     description: resolved.metaDescription,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo(`/compare/${slug}`, locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       type: 'article',

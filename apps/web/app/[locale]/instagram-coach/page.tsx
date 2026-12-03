@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { PRICE_INCREASE_AT, PRO_AI_PRICE_USD, isLaunchPricing } from '@/lib/pricing';
 import { CoachPageView } from './CoachPageView';
 import { getCoachPageContent } from './content';
@@ -23,11 +24,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const { meta } = contentFor(locale);
   const canonical = getPathname({ href: PATH, locale });
-  const languages = Object.fromEntries(routing.locales.map((l) => [l, getPathname({ href: PATH, locale: l })]));
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo(PATH, locale),
     openGraph: { title: meta.title, description: meta.description, url: `${SITE_URL}${canonical}`, locale: OG_LOCALE[locale], alternateLocale: ogAlternateLocales(locale), images: [{ url: `/og/coach/${locale}`, width: 1200, height: 630, alt: meta.title }] },
     twitter: { title: meta.title, description: meta.description, images: [`/og/coach/${locale}`] },
   };

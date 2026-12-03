@@ -13,7 +13,7 @@ import {
   TOPUP_PRICE_USD, TOPUP_VALID_MONTHS, isLaunchPricing,
 } from '@/lib/pricing';
 import { routing, type AppLocale } from '@/i18n/routing';
-import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getHomeContent } from './homeContent';
 import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/seo/ogImage';
@@ -56,15 +56,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
-  const canonical = getPathname({ href: '/', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/', locale: l })]),
-  );
-
   return {
     title: meta.title,
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       title: meta.title,

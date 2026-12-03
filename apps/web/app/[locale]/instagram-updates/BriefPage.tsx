@@ -3,7 +3,8 @@ import '@/styles/home-page.css';
 import '@/styles/pillar.css';
 import type { Metadata } from 'next';
 import { Link, getPathname } from '@/i18n/navigation';
-import { routing, type AppLocale } from '@/i18n/routing';
+import type { AppLocale } from '@/i18n/routing';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -56,11 +57,12 @@ export async function briefMetadata(locale: AppLocale, date: string | null): Pro
   const pageTitle = dated && b?.title ? b.title : c.meta.title;
   const description = (dated && b?.date && briefDescription(b.blocks, c.weekOf.replace('{date}', formatBriefDate(b.date, locale)))) || c.meta.description;
   const canonical = getPathname({ href: pathFor(date), locale });
-  const languages = Object.fromEntries(routing.locales.map((l) => [l, getPathname({ href: pathFor(date), locale: l })]));
+  const seo = localizedSeo(pathFor(date), locale);
   return {
     title: dated ? { absolute: pageTitle } : pageTitle,
     description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en }, types: { 'application/rss+xml': `${SITE_URL}/feeds/instagram-updates.xml` } },
+    ...seo,
+    alternates: { ...seo.alternates, types: { 'application/rss+xml': `${SITE_URL}/feeds/instagram-updates.xml` } },
     openGraph: { type: 'article', title: pageTitle, description, url: `${SITE_URL}${canonical}`, locale: OG_LOCALE[locale], alternateLocale: ogAlternateLocales(locale), images: [{ url: `/og/updates/${locale}`, width: 1200, height: 630, alt: c.meta.title }] },
     twitter: { title: pageTitle, description, images: [`/og/updates/${locale}`] },
   };

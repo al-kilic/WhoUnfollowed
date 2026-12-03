@@ -9,6 +9,7 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { getPathname } from '@/i18n/navigation';
+import { localizedSeo } from '@/i18n/seoPolicy';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getChangelogContent } from './content';
 import { CHANGELOG_ENTRIES } from './entries';
@@ -38,15 +39,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!hasLocale(routing.locales, locale)) notFound();
   const meta = SEO_META[locale];
   const canonical = getPathname({ href: '/changelog', locale });
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, getPathname({ href: '/changelog', locale: l })]),
-  );
 
   return {
     // The title already names the brand, so skip the " | WhoUnfollowed" template.
     title: { absolute: meta.title },
     description: meta.description,
-    alternates: { canonical, languages: { ...languages, 'x-default': languages.en } },
+    ...localizedSeo('/changelog', locale),
     openGraph: {
       images: DEFAULT_OG_IMAGES,
       title: meta.title,
