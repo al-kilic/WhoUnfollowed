@@ -17,6 +17,8 @@ export interface AuthState {
   // Signed in and Studio setup (/app/welcome) not finished: the menu keeps a
   // "Finish setup" link.
   needsSetup: boolean;
+  // Signup date (epoch seconds), null when signed out.
+  memberSince: number | null;
   // False until the login state is known. Lets UI that differs by login state
   // (the nav's account area) wait instead of flashing the logged-out version.
   ready: boolean;
@@ -24,7 +26,7 @@ export interface AuthState {
 
 export type ServerAuthState = Omit<AuthState, 'ready'>;
 
-const LOGGED_OUT: ServerAuthState = { userId: null, userEmail: null, isPro: false, isInsider: false, hasProAi: false, isLegacyPro: false, displayName: null, needsSetup: false };
+const LOGGED_OUT: ServerAuthState = { userId: null, userEmail: null, isPro: false, isInsider: false, hasProAi: false, isLegacyPro: false, displayName: null, needsSetup: false, memberSince: null };
 
 const AuthContext = createContext<AuthState>({ ...LOGGED_OUT, ready: false });
 
