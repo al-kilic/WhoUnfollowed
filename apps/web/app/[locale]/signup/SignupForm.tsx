@@ -16,6 +16,9 @@ export function SignupForm({ locale }: { locale: AppLocale }) {
   const [state, action, pending] = useActionState(
     async (_prev: unknown, formData: FormData) => {
       const password = (formData.get('password') as string) ?? '';
+      // Only the time zone name (e.g. Europe/Berlin), turned into a country
+      // for our signup notice; never stored.
+      try { formData.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { /* optional */ }
       const res = await signupAction(formData);
       if (res && 'ok' in res && res.ok) {
         // Derive + cache the cloud-sync key from the password, then navigate.

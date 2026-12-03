@@ -4,6 +4,7 @@ import { db } from '@/lib/db/index';
 import { contactMessages } from '@/lib/db/schema';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { textPointer } from '@/lib/telegramPrivacy';
 import { sendEmail } from '@/lib/email/send';
 import { feedbackPlainText, formatFeedback } from '@/lib/feedback/format';
 import { toEnglish } from '@/lib/feedback/translate';
@@ -34,7 +35,8 @@ export async function POST(req: Request) {
   const mail = await sendEmail({ to: NOTIFY_EMAIL, subject: fb.subject, html, text, ...(f.email ? { replyTo: f.email } : {}) });
   if (!mail.ok) console.error('[site-feedback] email notify failed');
 
-  const tg = [`💬 <b>${escapeTelegramHtml(fb.subject)}</b>`, ...fb.lines.slice(1).map(([k, v]) => `${k}: ${escapeTelegramHtml(v)}`), '', escapeTelegramHtml(fb.body)];
+  // The message itself is in the inbox email above; Telegram gets a pointer.
+  const tg = [`💬 <b>${escapeTelegramHtml(fb.subject)}</b>`, ...fb.lines.slice(1).map(([k, v]) => `${k}: ${escapeTelegramHtml(v)}`), `Message: ${textPointer(f.message, 'your inbox')}`];
   const sent = await sendTelegramMessage(tg.join('\n'), 'inbox');
   if (!sent.ok) console.error('[site-feedback] telegram notify failed');
 

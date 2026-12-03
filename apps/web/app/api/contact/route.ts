@@ -3,6 +3,7 @@ import { contactMessageSchema } from '@ig-tracker/core';
 import { db } from '@/lib/db/index';
 import { contactMessages } from '@/lib/db/schema';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { textPointer } from '@/lib/telegramPrivacy';
 import { sendEmail } from '@/lib/email/send';
 import { contactNotificationEmail } from '@/lib/email/templates';
 
@@ -69,14 +70,15 @@ export async function POST(req: Request) {
     console.error('[contact] email notify failed:', emailResult.error);
   }
 
-  const from = name ? `${name}${email ? ` <${email}>` : ''}` : (email ?? '(no email given)');
+  // No name or message text in Telegram: the full message is in the inbox
+  // email above and in contact_messages. The email is masked by the sender.
   const lines = [
     `✉️ <b>New contact message</b> (${escapeTelegramHtml(source)})`,
-    `From: ${escapeTelegramHtml(from)}`,
+    `From: ${email ? escapeTelegramHtml(email) : '(no email given)'}`,
   ];
   if (topic) lines.push(`Topic: ${escapeTelegramHtml(topic)}`);
   if (page) lines.push(`Page: ${escapeTelegramHtml(page)}`);
-  lines.push(`Message: ${escapeTelegramHtml(message)}`);
+  lines.push(`Message: ${textPointer(message, 'your inbox')}`);
 
   const telegramResult = await sendTelegramMessage(lines.join('\n'), 'inbox');
   if (!telegramResult.ok) {

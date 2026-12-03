@@ -2,10 +2,11 @@ import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 
 // Calls the model. Since 2026-11-19 every Pro AI action runs on Claude
-// (Haiku 5.5 or Sonnet 5.5, see config.ts), called directly through the
-// Anthropic API: Anthropic does not keep prompts or answers by default and
-// never trains on them. OpenRouter stays as a fallback (AI_PROVIDER=openrouter),
-// limited to hosts that keep nothing (ALLOWED_HOSTS).
+// (Haiku 5.5 or Sonnet 5.5, see config.ts). Production runs through OpenRouter
+// (AI_PROVIDER=openrouter, founder decision 2026-12-03), limited to hosts that
+// keep nothing and don't train (ALLOWED_HOSTS, zdr, data_collection: 'deny').
+// Setting ANTHROPIC_API_KEY without AI_PROVIDER calls the Anthropic API
+// directly instead; the privacy policy (section 5 and 9) covers both.
 //
 // AI_PROVIDER=mock (or no API key outside production) returns the action's
 // sample answer instead, for local work and tests.

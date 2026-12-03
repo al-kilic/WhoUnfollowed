@@ -7,6 +7,7 @@ import { profiles, users } from '@/lib/db/schema';
 import { getStripe } from '@/lib/stripe';
 import { applySubscription, subscriptionFields } from '@/lib/proAiBilling';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { countryLabel } from '@/lib/telegramPrivacy';
 import { trackServerEvent } from '@/lib/umamiServer';
 import { Events } from '@/lib/analytics';
 import { routing, type AppLocale } from '@/i18n/routing';
@@ -61,6 +62,8 @@ export async function handleProAiCheckout(session: Stripe.Checkout.Session): Pro
   const lines = [isNewAccount ? '🤖 New Pro AI subscriber (new account)!' : '🤖 New Pro AI subscriber!'];
   if (email) lines.push(`Email: ${escapeTelegramHtml(email)}`);
   if (amount) lines.push(`Amount: ${escapeTelegramHtml(amount)}`);
+  const country = countryLabel(session.customer_details?.address?.country);
+  if (country) lines.push(`Country: ${country}`);
   lines.push(`Plan: Pro AI ${interval}`);
   // Stripe keeps the checkbox answer on the session (dispute evidence).
   lines.push(`Terms + immediate start: ${session.consent?.terms_of_service === 'accepted' ? 'accepted' : 'not recorded'}`);

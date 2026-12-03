@@ -14,6 +14,9 @@ import { routing } from '@/i18n/routing';
 import { isDisposableEmail } from '@/lib/disposableEmail';
 import { enableReminders } from '@/lib/reminders/store';
 import { trackServerEvent } from '@/lib/umamiServer';
+import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { countryLabel, shortId } from '@/lib/telegramPrivacy';
+import { countryFromTimeZone } from '@/lib/timeZoneCountry';
 
 const ARGON2_OPTIONS = {
   memoryCost: 19456,
@@ -90,6 +93,11 @@ export async function signupAction(formData: FormData) {
   await createSession(user.id);
   // Server-side, so ad blockers never hide a signup from the funnel.
   void trackServerEvent('account-created', '/signup', { locale });
+  // Signup notice: masked email (by the sender), short id, rough country
+  // from the browser's time zone. Best-effort, never blocks the signup.
+  const tz = formData.get('tz');
+  const country = countryLabel(countryFromTimeZone(typeof tz === 'string' ? tz.slice(0, 64) : null));
+  void sendTelegramMessage(`🆕 New account ${shortId(user.id)}: ${escapeTelegramHtml(email)}, ${country ?? 'country unknown'}, ${locale}`, 'sales').catch(() => null);
 
   // Create the sync salt now and return it so the client can derive the
   // cloud-sync encryption key from the password before navigating.

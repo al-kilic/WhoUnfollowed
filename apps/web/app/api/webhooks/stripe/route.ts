@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { hasLocale } from 'next-intl';
 import { getStripe, isStripeConfigured, extendUnlockExpiry, type UnlockDuration } from '@/lib/stripe';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { countryLabel } from '@/lib/telegramPrivacy';
 import { trackServerEvent } from '@/lib/umamiServer';
 import { Events } from '@/lib/analytics';
 import { sendEmail } from '@/lib/email/send';
@@ -19,7 +20,7 @@ import { handleChargeRefunded, handleDisputeCreated } from './refunds';
 interface CheckoutSession {
   customer: string;
   customer_email: string | null;
-  customer_details?: { email?: string | null };
+  customer_details?: { email?: string | null; address?: { country?: string | null } | null };
   mode: 'payment' | 'subscription' | 'setup';
   // Set when checkout required the Terms checkbox (lib/checkoutConsent.ts).
   consent?: { terms_of_service?: 'accepted' | null } | null;
@@ -208,6 +209,8 @@ export async function POST(request: NextRequest) {
     const lines = [heading];
     if (email) lines.push(`Email: ${escapeTelegramHtml(email)}`);
     if (amount) lines.push(`Amount: ${escapeTelegramHtml(amount)}`);
+    const country = countryLabel(session.customer_details?.address?.country);
+    if (country) lines.push(`Country: ${country}`);
     lines.push(`Plan: ${unlockDuration === 'yearly' ? 'Yearly' : 'Monthly'}`);
     if (acquisitionSource) lines.push(`Source: ${escapeTelegramHtml(acquisitionSource)}`);
 
@@ -311,6 +314,8 @@ async function handleLifetimePurchase(session: CheckoutSession): Promise<void> {
   const lines = ['🏆 Insider purchase!'];
   if (email) lines.push(`Email: ${escapeTelegramHtml(email)}`);
   if (amount) lines.push(`Amount: ${escapeTelegramHtml(amount)}`);
+  const country = countryLabel(session.customer_details?.address?.country);
+  if (country) lines.push(`Country: ${country}`);
   lines.push(`New account: ${isNewAccount ? 'Yes' : 'No'}`);
   lines.push(`Marketing opt-in: ${marketingOptIn ? 'Yes' : 'No'}`);
   lines.push(`Terms + immediate start: ${session.consent?.terms_of_service === 'accepted' ? 'accepted' : 'not recorded'}`);

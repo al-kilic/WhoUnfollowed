@@ -4,6 +4,7 @@ import { db } from '@/lib/db/index';
 import { feedback } from '@/lib/db/schema';
 import { validateRequest } from '@/lib/auth/session';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
+import { shortId, textPointer } from '@/lib/telegramPrivacy';
 
 // Simple in-memory rate limit: max 10 requests per IP per 10 minutes
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -62,8 +63,9 @@ export async function POST(req: Request) {
     `Page: ${escapeTelegramHtml(page)}`,
   ];
   if (reason) lines.push(`Reason: ${escapeTelegramHtml(reason)}`);
-  if (comment) lines.push(`Comment: ${escapeTelegramHtml(comment)}`);
-  if (user?.email) lines.push(`From: ${escapeTelegramHtml(user.email)}`);
+  // The comment stays in the feedback table; Telegram gets a pointer only.
+  if (comment) lines.push(`Comment: ${textPointer(comment, 'admin (feedback)')}`);
+  if (user) lines.push(`From: account ${shortId(user.id)}`);
 
   const notify = await sendTelegramMessage(lines.join('\n'), 'inbox');
   if (!notify.ok) {

@@ -1,3 +1,5 @@
+import { textPointer } from '@/lib/telegramPrivacy';
+
 // Pure formatting for Pro AI cancellation alerts, so it is easy to test.
 // Telegram HTML: every value from a member is escaped by the caller's esc.
 
@@ -53,7 +55,7 @@ export function churnAlertText(opts: {
   // Payment changes stay one line; cancellations get the full picture.
   if (kind === 'cancel_started') {
     const r = reasonLabel(opts.reason);
-    return [title, `Reason: ${r ? esc(r) : 'not given'}`, ...(opts.comment ? [`Their words: “${esc(opts.comment.slice(0, 500))}”`] : [])].join('\n');
+    return [title, `Reason: ${r ? esc(r) : 'not given'}`, ...(opts.comment ? [`Their words: ${textPointer(opts.comment, 'admin (subscription events)')}`] : [])].join('\n');
   }
   if (kind !== 'cancel_scheduled' && kind !== 'ended') return title;
 
@@ -61,7 +63,7 @@ export function churnAlertText(opts: {
   if (kind === 'cancel_scheduled' && opts.accessUntil) lines.push(`Keeps access until ${opts.accessUntil}`);
   const reason = reasonLabel(opts.reason);
   lines.push(`Reason: ${reason ? esc(reason) : 'not given'}`);
-  if (opts.comment) lines.push(`Their words: “${esc(opts.comment.slice(0, 500))}”`);
+  if (opts.comment) lines.push(`Their words: ${textPointer(opts.comment, 'admin (subscription events)')}`);
   lines.push(`Plan: ${s.interval === 'year' ? 'yearly' : s.interval === 'month' ? 'monthly' : '?'}, subscribed ${days(s.daysSubscribed)}, account ${days(s.daysSinceSignup)} old`);
   const setup = s.setup === 'done'
     ? `done (${[s.kind, s.size, s.goal && `goal ${s.goal}`].filter(Boolean).map((v) => esc(String(v))).join(', ')})`

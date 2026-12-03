@@ -13,7 +13,8 @@ describe('churnAlertText', () => {
     expect(t).toContain('a@b.co');
     expect(t).toContain('Keeps access until 2027-01-03');
     expect(t).toContain('Reason: Too expensive');
-    expect(t).toContain('Too &lt;much&gt;');
+    expect(t).toContain('Their words: 10 characters, read it in admin (subscription events)');
+    expect(t).not.toContain('much');
     expect(t).toContain('monthly, subscribed 3 days, account 9 days old');
     expect(t).toContain('Setup: done (creator, 1k, goal grow). Coach set up: yes. Export reminders: on');
     expect(t).toContain('AI used: 7 times (chat 5, read 2), $0.0421 cost, last 2026-12-02');
@@ -43,7 +44,8 @@ describe('cancel started (Before you go sheet)', () => {
     const t = churnAlertText({ kind: 'cancel_started', email: 'a@b.co', snap, reason: 'missing_features', comment: 'Needs TikTok', accessUntil: null, esc });
     expect(t).toContain('cancel started');
     expect(t).toContain('Reason: Missing features');
-    expect(t).toContain('Needs TikTok');
+    expect(t).toContain('Their words: 12 characters');
+    expect(t).not.toContain('TikTok');
     expect(t.split('\n')).toHaveLength(3);
   });
 });

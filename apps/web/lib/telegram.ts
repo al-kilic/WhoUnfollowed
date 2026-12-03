@@ -1,3 +1,5 @@
+import { redactEmails } from '@/lib/telegramPrivacy';
+
 export function escapeTelegramHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -49,7 +51,8 @@ export async function sendTelegramMessage(text: string, kind: TelegramKind = 'al
       body: JSON.stringify({
         chat_id: target.chatId,
         ...(target.threadId ? { message_thread_id: target.threadId } : {}),
-        text,
+        // Never a full email address in Telegram (see lib/telegramPrivacy.ts).
+        text: redactEmails(text),
         parse_mode: 'HTML',
       }),
     });
