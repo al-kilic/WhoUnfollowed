@@ -70,83 +70,57 @@ describe('POST /api/stripe/checkout', () => {
 
   it('rejects when payments are disabled', async () => {
     isPaidFeaturesEnabled.mockReturnValue(false);
-    const res = await POST(makeRequest({ billing: 'monthly' }));
+    const res = await POST(makeRequest({ plan: 'lifetime' }));
     expect(res.status).toBe(404);
     expect(sessionsCreate).not.toHaveBeenCalled();
   });
 
-  it('rejects when the price for the requested duration is not configured', async () => {
-    delete process.env.STRIPE_PRICE_UNLOCK_MONTHLY;
-    const res = await POST(makeRequest({ billing: 'monthly' }));
-    expect(res.status).toBe(500);
+  it('refuses the old one-time unlock (no longer sold), whatever the body says', async () => {
+    for (const body of [{}, { billing: 'monthly' }, { mode: 'unlock', billing: 'yearly' }, { plan: 'unlock' }, { plan: 'pro' }]) {
+      const res = await POST(makeRequest(body));
+      expect(res.status).toBe(410);
+    }
     expect(sessionsCreate).not.toHaveBeenCalled();
   });
 
-  it('leaves the old one-time unlock (no longer sold) without the consent checkbox', async () => {
-    await POST(makeRequest({ billing: 'monthly' }));
-    const args = sessionsCreate.mock.calls[0]![0];
-    expect(args.consent_collection).toBeUndefined();
-    expect(args.custom_text).toBeUndefined();
-  });
+  describe('lifetime buyer details', () => {
+    beforeEach(() => { seatsSold.n = 0; process.env.STRIPE_PRICE_LIFETIME_499 = 'price_lifetime_499'; });
 
-  it('defaults to the monthly (30-day) price when billing is omitted or unrecognized', async () => {
-    await POST(makeRequest({}));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({
-      line_items: [{ price: 'price_monthly', quantity: 1 }],
-    }));
-  });
+    it('collects the email inline for an anonymous buyer who supplied one', async () => {
+      await POST(makeRequest({ plan: 'lifetime', email: 'guest@example.com' }));
+      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer_email: 'guest@example.com' }));
+    });
 
-  it('uses the yearly price when billing is "yearly"', async () => {
-    await POST(makeRequest({ billing: 'yearly' }));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({
-      line_items: [{ price: 'price_yearly', quantity: 1 }],
-    }));
-  });
+    it('leaves email collection to Stripe when an anonymous buyer supplied none', async () => {
+      await POST(makeRequest({ plan: 'lifetime' }));
+      const args = sessionsCreate.mock.calls[0]![0];
+      expect(args.customer_email).toBeUndefined();
+      expect(args.customer).toBeUndefined();
+      expect(args.customer_creation).toBe('always');
+    });
 
-  it('always creates a one-time payment session, never a subscription', async () => {
-    await POST(makeRequest({ billing: 'monthly' }));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ mode: 'payment' }));
-  });
+    it('reuses an existing Stripe customer id for a logged-in buyer who already has one', async () => {
+      validateRequest.mockResolvedValue({ user: { id: 'user_1', email: 'user@example.com' } });
+      profilesFindFirst.mockResolvedValue({ stripeCustomerId: 'cus_existing', lifetimePurchasedAt: null });
+      await POST(makeRequest({ plan: 'lifetime' }));
+      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_existing' }));
+      const args = sessionsCreate.mock.calls[0]![0];
+      // Stripe rejects customer_creation alongside an existing customer.
+      expect(args.customer_creation).toBeUndefined();
+      expect(args.metadata).toEqual(expect.objectContaining({ type: 'lifetime', userId: 'user_1' }));
+    });
 
-  it('collects the email inline for an anonymous buyer who supplied one', async () => {
-    await POST(makeRequest({ billing: 'monthly', email: 'guest@example.com' }));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({
-      customer_email: 'guest@example.com',
-    }));
-  });
+    it('prefills the account email for a logged-in buyer with no Stripe customer yet', async () => {
+      validateRequest.mockResolvedValue({ user: { id: 'user_2', email: 'user2@example.com' } });
+      profilesFindFirst.mockResolvedValue({ stripeCustomerId: null, lifetimePurchasedAt: null });
+      await POST(makeRequest({ plan: 'lifetime' }));
+      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer_email: 'user2@example.com', customer_creation: 'always' }));
+    });
 
-  it('leaves email collection to Stripe when an anonymous buyer supplied none', async () => {
-    await POST(makeRequest({ billing: 'monthly' }));
-    const args = sessionsCreate.mock.calls[0]![0];
-    expect(args.customer_email).toBeUndefined();
-    expect(args.customer).toBeUndefined();
-    expect(args.customer_creation).toBe('always');
-  });
-
-  it('reuses an existing Stripe customer id for a logged-in buyer who already has one', async () => {
-    validateRequest.mockResolvedValue({ user: { id: 'user_1', email: 'user@example.com' } });
-    profilesFindFirst.mockResolvedValue({ stripeCustomerId: 'cus_existing' });
-    await POST(makeRequest({ billing: 'monthly' }));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_existing' }));
-    const args = sessionsCreate.mock.calls[0]![0];
-    // Stripe rejects customer_creation alongside an existing customer.
-    expect(args.customer_creation).toBeUndefined();
-    expect(args.metadata).toEqual(expect.objectContaining({ type: 'unlock', userId: 'user_1' }));
-  });
-
-  it('prefills the account email for a logged-in buyer with no Stripe customer yet', async () => {
-    validateRequest.mockResolvedValue({ user: { id: 'user_2', email: 'user2@example.com' } });
-    profilesFindFirst.mockResolvedValue({ stripeCustomerId: null });
-    await POST(makeRequest({ billing: 'monthly' }));
-    expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer_email: 'user2@example.com', customer_creation: 'always' }));
-  });
-
-  it('tags the session metadata with the unlock duration and truncated acquisition source', async () => {
-    const longSource = 'x'.repeat(200);
-    await POST(makeRequest({ billing: 'yearly', acquisitionSource: longSource }));
-    const args = sessionsCreate.mock.calls[0]![0];
-    expect(args.metadata.unlockDuration).toBe('yearly');
-    expect(args.metadata.acquisitionSource).toHaveLength(100);
+    it('truncates the acquisition source in the metadata', async () => {
+      await POST(makeRequest({ plan: 'lifetime', acquisitionSource: 'x'.repeat(200) }));
+      expect(sessionsCreate.mock.calls[0]![0].metadata.acquisitionSource).toHaveLength(100);
+    });
   });
 
   describe('lifetime plan', () => {

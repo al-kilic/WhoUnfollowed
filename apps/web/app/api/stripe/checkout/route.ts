@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { hasLocale } from 'next-intl';
 import { validateRequest } from '@/lib/auth/session';
 import { isPaidFeaturesEnabled } from '@/lib/flags';
-import { getStripe, isStripeConfigured, priceIdForUnlock, type UnlockDuration } from '@/lib/stripe';
+import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
 import { priceIdForProAi } from '@/lib/proAiBilling';
 import { priceIdForTopup } from '@/lib/aiTopup';
@@ -23,8 +23,10 @@ import { checkoutCancelPath } from '@/lib/checkoutReturn';
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
 // Three kinds of checkout: the Pro AI subscription (`body.plan === 'pro_ai'`,
-// see proAiCheckout below), a one-time dated unlock (30 or 365 days,
-// `body.billing`), or the never-expiring Lifetime tier (`body.plan === 'lifetime'`).
+// see proAiCheckout below), a refill (`'topup'`), or the never-expiring
+// Lifetime tier (`'lifetime'`). The old one-time dated unlock is no longer
+// sold, so anything else is refused (members who bought it keep it until it
+// expires; the webhook still knows that purchase type).
 export async function POST(request: NextRequest) {
   if (!isPaidFeaturesEnabled() || !isStripeConfigured()) {
     return NextResponse.json({ error: 'Payments not enabled' }, { status: 404 });
@@ -38,8 +40,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   if (body.plan === 'pro_ai') return proAiCheckout(body);
   if (body.plan === 'topup') return topupCheckout(body);
-  const isLifetime = body.plan === 'lifetime';
-  const unlockDuration: UnlockDuration = body.billing === 'yearly' ? 'yearly' : 'monthly';
+  if (body.plan !== 'lifetime') return NextResponse.json({ error: 'not_sold' }, { status: 410 });
   const email: string | undefined = typeof body.email === 'string' ? body.email : undefined;
   // Where the visitor first came from this tab session (utm_source, referring
   // domain, or "direct"), captured client-side in layout.tsx. Purely for the
@@ -54,18 +55,12 @@ export async function POST(request: NextRequest) {
 
   // Lifetime sells in a seat ladder, so its price depends on how many seats
   // are already sold at the moment of checkout.
-  let price: string | null;
-  let lifetimePrice: number | null = null;
-  if (isLifetime) {
-    const availability = await getLifetimeAvailability();
-    if (availability.status === 'sold_out') {
-      return NextResponse.json({ error: 'Lifetime is sold out' }, { status: 410 });
-    }
-    price = availability.status === 'open' ? availability.priceId : null;
-    lifetimePrice = availability.status === 'open' ? availability.offer.price : null;
-  } else {
-    price = priceIdForUnlock(unlockDuration);
+  const availability = await getLifetimeAvailability();
+  if (availability.status === 'sold_out') {
+    return NextResponse.json({ error: 'Lifetime is sold out' }, { status: 410 });
   }
+  const price = availability.status === 'open' ? availability.priceId : null;
+  const lifetimePrice = availability.status === 'open' ? availability.offer.price : null;
   if (!price) {
     return NextResponse.json({ error: 'Plan is not configured' }, { status: 500 });
   }
@@ -77,24 +72,20 @@ export async function POST(request: NextRequest) {
   // their new account, see welcome/actions.ts) to an attacker-controlled
   // domain after checkout completes.
   const welcomePath = localizedPathname('/welcome', locale);
-  const pricingPath = localizedPathname('/pricing', locale);
 
   const sessionParams: Parameters<typeof stripe.checkout.sessions.create>[0] = {
     mode: 'payment',
     line_items: [{ price, quantity: 1 }],
-    success_url: `${APP_URL}${welcomePath}?session_id={CHECKOUT_SESSION_ID}&plan=${isLifetime ? 'lifetime' : 'unlock'}`,
-    cancel_url: `${APP_URL}${isLifetime ? checkoutCancelPath(body.returnTo, locale) : pricingPath}`,
+    success_url: `${APP_URL}${welcomePath}?session_id={CHECKOUT_SESSION_ID}&plan=lifetime`,
+    cancel_url: `${APP_URL}${checkoutCancelPath(body.returnTo, locale)}`,
     allow_promotion_codes: true,
     billing_address_collection: 'auto',
-    // Lifetime is sold now; the old one-time unlock is not, so it is left as it was.
-    ...(isLifetime ? checkoutConsent('lifetime', locale, APP_URL) : {}),
+    ...checkoutConsent('lifetime', locale, APP_URL),
   };
 
-  const metadata: Record<string, string> = isLifetime
-    ? { type: 'lifetime', locale, ...(lifetimePrice !== null && { lifetimePrice: String(lifetimePrice) }) }
-    : { type: 'unlock', unlockDuration, locale };
+  const metadata: Record<string, string> = { type: 'lifetime', locale, ...(lifetimePrice !== null && { lifetimePrice: String(lifetimePrice) }) };
   if (acquisitionSource) metadata.acquisitionSource = acquisitionSource;
-  if (isLifetime && marketingOptIn) metadata.marketingOptIn = 'true';
+  if (marketingOptIn) metadata.marketingOptIn = 'true';
 
   if (user) {
     // Logged-in upgrade: reuse the existing Stripe customer if we have one so we
@@ -112,7 +103,7 @@ export async function POST(request: NextRequest) {
     // Early Lifetime upgrading: $100 off (no promotion-code box with a fixed
     // discount). The old purchase date rides along so a refund of this one
     // gives back the early Lifetime instead of removing it (refunds.ts).
-    const upgrade = isLifetime ? lifetimeUpgradeDiscount(profile) : null;
+    const upgrade = lifetimeUpgradeDiscount(profile);
     if (upgrade && profile?.lifetimePurchasedAt) {
       sessionParams.discounts = [{ coupon: upgrade.coupon }];
       delete sessionParams.allow_promotion_codes;
@@ -130,7 +121,7 @@ export async function POST(request: NextRequest) {
   if (!sessionParams.customer) sessionParams.customer_creation = 'always';
   sessionParams.metadata = metadata;
 
-  return checkoutResponse(await createCheckoutSession(stripe, sessionParams, { kind: isLifetime ? 'lifetime' : 'unlock', email: user?.email ?? email, offer: metadata.offer }));
+  return checkoutResponse(await createCheckoutSession(stripe, sessionParams, { kind: 'lifetime', email: user?.email ?? email, offer: metadata.offer }));
 }
 
 function checkoutResponse(r: Awaited<ReturnType<typeof createCheckoutSession>>): NextResponse {

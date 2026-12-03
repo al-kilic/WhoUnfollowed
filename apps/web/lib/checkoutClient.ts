@@ -5,9 +5,9 @@ import type { AppLocale } from '@/i18n/routing';
 import { openBillingPortal } from '@/lib/billingPortalClient';
 import { currentReturnTo } from '@/lib/checkoutReturn';
 
-// pro_ai_*: the Pro AI subscription. yearly/monthly: the old one-time unlock,
-// kept for links that still use it.
-export type CheckoutPlan = 'pro_ai_yearly' | 'pro_ai_monthly' | 'topup' | 'yearly' | 'monthly' | 'lifetime';
+// pro_ai_*: the Pro AI subscription. The old one-time unlock is no longer sold
+// (the server refuses it).
+export type CheckoutPlan = 'pro_ai_yearly' | 'pro_ai_monthly' | 'topup' | 'lifetime';
 export type CheckoutPlacement = 'results' | 'pricing' | 'reveal' | 'diff' | 'home' | 'studio';
 
 // Starts a Stripe Checkout from any page (pricing, results offer card, the
@@ -20,7 +20,7 @@ export async function startCheckout(opts: {
   marketingOptIn?: boolean;
 }): Promise<boolean> {
   trackFunnel('Upgrade CTA Clicked', { placement: opts.placement });
-  const billing = opts.plan === 'topup' ? 'topup' : opts.plan === 'lifetime' ? 'lifetime' : opts.plan.startsWith('pro_ai') ? opts.plan.replace(/_/g, '-') : `unlock-${opts.plan}`;
+  const billing = opts.plan === 'topup' ? 'topup' : opts.plan === 'lifetime' ? 'lifetime' : opts.plan.replace(/_/g, '-');
   track(Events.checkoutStart, { billing, placement: opts.placement });
 
   let acquisitionSource: string | undefined;
@@ -32,9 +32,7 @@ export async function startCheckout(opts: {
     ? { plan: 'topup', locale: opts.locale }
     : opts.plan === 'lifetime'
     ? { plan: 'lifetime', marketingOptIn: opts.marketingOptIn === true, acquisitionSource, returnTo, locale: opts.locale }
-    : opts.plan === 'pro_ai_yearly' || opts.plan === 'pro_ai_monthly'
-      ? { plan: 'pro_ai', billing: opts.plan === 'pro_ai_yearly' ? 'yearly' : 'monthly', acquisitionSource, returnTo, locale: opts.locale }
-      : { mode: 'unlock', billing: opts.plan, acquisitionSource, locale: opts.locale };
+    : { plan: 'pro_ai', billing: opts.plan === 'pro_ai_yearly' ? 'yearly' : 'monthly', acquisitionSource, returnTo, locale: opts.locale };
 
   try {
     const res = await fetch('/api/stripe/checkout', {

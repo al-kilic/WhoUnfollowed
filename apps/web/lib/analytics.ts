@@ -34,7 +34,7 @@ export const Events = {
   lockedView: 'locked-view',          // { feature }
   teaserSeen: 'teaser-seen',          // { placement } fired once when an upgrade teaser is actually on screen (locked-view fires on render)
   upgradeClick: 'upgrade-click',      // { source }
-  checkoutStart: 'checkout-start',    // { billing: 'unlock-monthly' | 'unlock-yearly' | 'lifetime' }
+  checkoutStart: 'checkout-start',    // { billing: 'pro-ai-monthly' | 'pro-ai-yearly' | 'topup' | 'lifetime' }
   subscribeComplete: 'subscribe-complete',
   csvExport: 'csv-export',            // { mode: pro | free | capture | limit }
   emailCaptured: 'email-captured',    // { context }
