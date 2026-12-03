@@ -181,6 +181,6 @@ This repository uses an open-core model:
 
 ## Contact
 
-Built by [Alan Kılıç](https://github.com/al-kilic) · [aekilicc@gmail.com](mailto:aekilicc@gmail.com)
+Built by [Alan Kılıç](https://github.com/al-kilic) · [email me](iam@alankilic.com) · [alankilic.com](alankilic.com)
 
 Not affiliated with Instagram or Meta.
