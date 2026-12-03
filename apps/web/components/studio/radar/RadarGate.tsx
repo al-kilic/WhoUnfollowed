@@ -23,7 +23,9 @@ export function RadarGate({ title, sub, children }: { title: string; sub: string
   // The header stays put while the export loads, so switching between pages
   // of a section (Results > List and History) never shifts the layout.
   if (data.loading) return <><PageHead title={title} sub={sub} /><StudioLoading /></>;
-  if (!data.snapshot) return <StudioEmpty />;
+  // Keep the header (and its tabs) on an empty device too: on a phone the tab
+  // bar is the only way to reach History, where cloud exports can be restored.
+  if (!data.snapshot) return <><PageHead title={title} sub={sub} /><StudioEmpty /></>;
 
   const switcher = (
     <PlatformSwitcher options={allPlatforms} active={data.platform} onChange={data.switchPlatform}

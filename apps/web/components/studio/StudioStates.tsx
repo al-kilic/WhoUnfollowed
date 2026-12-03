@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { useStudio } from './StudioContext';
 import { SampleTryButton } from './sample/SampleTryButton';
 import { getSampleContent } from './sample/sample.content';
+import { CloudRestore } from './CloudRestore';
 
 // A skeleton of a Studio page, shown the moment a link is clicked.
 export function StudioLoading() {
@@ -26,6 +27,8 @@ export function StudioEmpty() {
   const e = c.empty;
   const anon = tier === 'anon';
   return (
+    <>
+    <CloudRestore />
     <section className="s-card s-pad s-empty">
       <span className="s-bic big tone-acc" style={{ margin: '0 auto 14px' }}><FileArchive size={20} /></span>
       <h1 className="s-empty-t">{anon ? e.anonTitle : e.title}</h1>
@@ -49,6 +52,7 @@ export function StudioEmpty() {
         <SampleTryButton entry="empty" />
       </div>
     </section>
+    </>
   );
 }
 

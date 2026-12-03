@@ -1344,3 +1344,4 @@ html.dark .studio .s-xnote-side::after { background: linear-gradient(105deg, tra
 .s-leave-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .s-leave-acts .s-btn { justify-content: center; min-height: 44px; }
 @media (max-width: 520px) { .s-leave-acts { grid-template-columns: 1fr; } }
+.studio .s-cloud-restore{max-width:540px;margin:32px auto -16px}

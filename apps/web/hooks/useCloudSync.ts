@@ -28,6 +28,9 @@ export function useCloudSync() {
   const [saltB64, setSaltB64] = useState<string | null>(null);
   const [state, setState] = useState<SyncState>('idle');
   const [error, setError] = useState<string | null>(null);
+  // True once the cached session key has been looked up, so callers can tell
+  // "locked" apart from "not checked yet".
+  const [keyChecked, setKeyChecked] = useState(false);
 
   // Cloud sync unlocks automatically: the key was derived from the account
   // password at login and cached in sessionStorage. Load it on mount.
@@ -39,6 +42,7 @@ export function useCloudSync() {
         setKey(cached);
         setSaltB64(loadSyncSalt());
       }
+      if (active) setKeyChecked(true);
     })();
     return () => {
       active = false;
@@ -152,6 +156,7 @@ export function useCloudSync() {
 
   return {
     isUnlocked: key !== null,
+    keyChecked,
     state,
     error,
     unlockWithPassword,

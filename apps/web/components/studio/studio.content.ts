@@ -43,6 +43,10 @@ export interface StudioContent {
     anonTitle: string; anonBody: string; steps: [string, string, string];
     privacy: string; haveAccount: string; noAccount: string;
   };
+  cloud: {
+    title: (n: number) => string; loading: (n: number) => string; lockedBody: string;
+    password: string; unlock: string; unlocking: string; wrong: string; failed: string; retry: string;
+  };
   lock: {
     pro: string;
     proAi: string;
@@ -118,6 +122,13 @@ const EN: StudioContent = {
     privacy: 'Your file stays on this device. We never see it.',
     haveAccount: 'Already have an account?',
     noAccount: 'No account needed to look around.',
+  },
+  cloud: {
+    title: (n) => `${n} export${n === 1 ? '' : 's'} saved from your other devices`,
+    loading: (n) => `Loading ${n} export${n === 1 ? '' : 's'} from your other devices...`,
+    lockedBody: 'Enter your account password to unlock them on this device. They stay encrypted until then.',
+    password: 'Account password', unlock: 'Load them here', unlocking: 'Unlocking...',
+    wrong: 'Wrong password. Try again.', failed: 'Some exports didn’t load. Try again in a moment.', retry: 'Try again',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'See what Pro AI adds' },
   sheet: {
@@ -195,6 +206,13 @@ const ES: StudioContent = {
     haveAccount: '¿Ya tienes cuenta?',
     noAccount: 'No necesitas cuenta para echar un vistazo.',
   },
+  cloud: {
+    title: (n) => `${n} ${n === 1 ? 'exportación guardada' : 'exportaciones guardadas'} desde tus otros dispositivos`,
+    loading: (n) => `Cargando ${n} ${n === 1 ? 'exportación' : 'exportaciones'} de tus otros dispositivos...`,
+    lockedBody: 'Escribe la contraseña de tu cuenta para abrirlas en este dispositivo. Siguen cifradas hasta entonces.',
+    password: 'Contraseña de la cuenta', unlock: 'Cargarlas aquí', unlocking: 'Desbloqueando...',
+    wrong: 'Contraseña incorrecta. Inténtalo de nuevo.', failed: 'Algunas exportaciones no se cargaron. Inténtalo en un momento.', retry: 'Reintentar',
+  },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Mira lo que añade Pro AI' },
   sheet: {
     eyebrow: 'PRO AI',
@@ -270,6 +288,13 @@ const PT: StudioContent = {
     privacy: 'Seu arquivo fica neste aparelho. Nós nunca o vemos.',
     haveAccount: 'Já tem conta?',
     noAccount: 'Não precisa de conta para dar uma olhada.',
+  },
+  cloud: {
+    title: (n) => `${n} ${n === 1 ? 'exportação salva' : 'exportações salvas'} nos seus outros aparelhos`,
+    loading: (n) => `Carregando ${n} ${n === 1 ? 'exportação' : 'exportações'} dos seus outros aparelhos...`,
+    lockedBody: 'Digite a senha da sua conta para abri-las neste aparelho. Elas continuam criptografadas até lá.',
+    password: 'Senha da conta', unlock: 'Carregar aqui', unlocking: 'Desbloqueando...',
+    wrong: 'Senha incorreta. Tente de novo.', failed: 'Algumas exportações não carregaram. Tente de novo em instantes.', retry: 'Tentar de novo',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Veja o que o Pro AI adiciona' },
   sheet: {
