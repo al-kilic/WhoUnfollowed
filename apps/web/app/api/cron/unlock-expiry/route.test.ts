@@ -30,6 +30,7 @@ const { sendTelegramMessage, countDueReminders, countDueWraps, countDuePlans } =
 }));
 vi.mock('@/lib/telegram', () => ({ sendTelegramMessage, escapeTelegramHtml: (s: string) => s }));
 vi.mock('@/lib/reminders/store', () => ({ countDueReminders, countDueWraps }));
+vi.mock('@/lib/onboarding/store', () => ({ sendDueExportNudges: vi.fn().mockResolvedValue({ sent: 0, failed: 0 }) }));
 vi.mock('@/lib/planner/store', () => ({ countDuePlans }));
 const { sendDueReminders } = vi.hoisted(() => ({ sendDueReminders: vi.fn() }));
 vi.mock('@/lib/reminders/send', () => ({ sendDueReminders, reminderDailyCap: () => 80 }));

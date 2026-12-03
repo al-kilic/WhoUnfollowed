@@ -1,6 +1,6 @@
 'use client';
 
-import { FileArchive, Hourglass } from 'lucide-react';
+import { FileArchive, Hourglass, ShieldCheck } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useStudio } from './StudioContext';
 import { SampleTryButton } from './sample/SampleTryButton';
@@ -19,21 +19,34 @@ export function StudioLoading() {
   );
 }
 
-// No export in this browser yet.
+// No export in this browser yet. Friendly, not a warning: what Studio does,
+// three plain steps, and (signed out) a clear way to sign in.
 export function StudioEmpty() {
-  const { c, locale } = useStudio();
+  const { c, locale, tier } = useStudio();
+  const e = c.empty;
+  const anon = tier === 'anon';
   return (
-    <section className="s-card s-pad" style={{ maxWidth: 520, margin: '40px auto', textAlign: 'center', padding: 32 }}>
+    <section className="s-card s-pad s-empty">
       <span className="s-bic big tone-acc" style={{ margin: '0 auto 14px' }}><FileArchive size={20} /></span>
-      <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.02em', margin: '0 0 6px' }}>{c.empty.title}</h1>
-      <p className="s-sub-t" style={{ margin: '0 0 20px', fontSize: 14 }}>{c.empty.body}</p>
-      <div className="s-row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-        <Link href="/" className="s-btn">{c.empty.upload}</Link>
-        <Link href="/how-to-export" className="s-btn sec">{c.empty.howTo}</Link>
+      <h1 className="s-empty-t">{anon ? e.anonTitle : e.title}</h1>
+      <p className="s-sub-t s-empty-b">{anon ? e.anonBody : e.body}</p>
+      <ol className="s-empty-steps">
+        {e.steps.map((step, i) => <li key={step}><span aria-hidden="true">{i + 1}</span>{step}</li>)}
+      </ol>
+      <div className="s-row s-empty-acts">
+        <Link href="/" className="s-btn">{e.upload}</Link>
+        <Link href="/how-to-export" className="s-btn sec">{e.howTo}</Link>
       </div>
+      <p className="s-empty-priv"><ShieldCheck size={14} aria-hidden="true" />{e.privacy}</p>
+      {anon && (
+        <p className="s-empty-acct">
+          {e.haveAccount} <Link href="/login">{c.signIn}</Link>
+          <span className="s-sub-t"> · {e.noAccount}</span>
+        </p>
+      )}
       <div className="s-sample-try">
         <span className="s-sub-t" style={{ fontSize: 13 }}>{getSampleContent(locale).tryHint}</span>
-        <SampleTryButton entry="empty" primary />
+        <SampleTryButton entry="empty" />
       </div>
     </section>
   );

@@ -134,8 +134,19 @@ export const profiles = pgTable('profiles', {
   // (e.g. 'lifetime-2026-09'), so a later copy change doesn't retroactively
   // muddy what an earlier consent actually covered.
   marketingConsentVersion: text('marketing_consent_version'),
+  // Studio first-run setup (migration 0031): the answers as JSON (fixed
+  // choices only, see onboardingSchema), when it was finished or skipped, the
+  // one "add your full export" email (due time, cleared once sent), and when
+  // the welcome email from Alan went out.
+  onboarding: text('onboarding'),
+  onboardedAt: timestamp('onboarded_at'),
+  onboardingSkippedAt: timestamp('onboarding_skipped_at'),
+  exportNudgeAt: timestamp('export_nudge_at'),
+  welcomeEmailSentAt: timestamp('welcome_email_sent_at'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
-});
+}, (t) => [
+  index('profiles_export_nudge_at_idx').on(t.exportNudgeAt).where(sql`${t.exportNudgeAt} IS NOT NULL`),
+]);
 
 export const cloudSnapshots = pgTable('cloud_snapshots', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -188,6 +199,10 @@ export const emailSubscribers = pgTable('email_subscribers', {
   // people actually use them.
   reminderEngagedAt: timestamp('reminder_engaged_at'),
   reminderOptedOutAt: timestamp('reminder_opted_out_at'),
+  // A rhythm the member picked in setup (migration 0031): every 7, 14 or 30
+  // days on reminderWeekday (0 = Monday). Null = the default series.
+  reminderEveryDays: integer('reminder_every_days'),
+  reminderWeekday: integer('reminder_weekday'),
   // Random token in every reminder's unsubscribe and open links, so those
   // links work without logging in and without exposing the email address.
   token: text('token').unique(),

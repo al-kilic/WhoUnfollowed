@@ -6,14 +6,16 @@ import { TAB_HINTS, TAB_KEYS } from './tabHints.content';
 
 const LOCALES = ['en', 'es', 'pt'] as const;
 
-// Every page under app/[locale]/app (except the /app redirect) needs a guide.
+// Every page under app/[locale]/app needs a guide, except the /app redirect
+// and Studio setup (/app/welcome), a full-screen flow with no guide button.
+const NO_GUIDE = new Set(['/app/welcome']);
 function studioRoutesOnDisk(): string[] {
   const root = path.join(__dirname, '../../app/[locale]/app');
   const out: string[] = [];
   const walk = (dir: string, rel: string) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.isDirectory()) walk(path.join(dir, e.name), `${rel}/${e.name}`);
-      else if (e.name === 'page.tsx' && rel) out.push(`/app${rel}`);
+      else if (e.name === 'page.tsx' && rel && !NO_GUIDE.has(`/app${rel}`)) out.push(`/app${rel}`);
     }
   };
   walk(root, '');

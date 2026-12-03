@@ -195,7 +195,7 @@ async function proAiCheckout(body: Record<string, unknown>): Promise<NextRespons
     if (profile?.stripeCustomerId) params.customer = profile.stripeCustomerId;
     else params.customer_email = user.email;
     metadata.userId = user.id;
-    params.success_url = `${APP_URL}${localizedPathname('/app/today', locale)}?welcome=1`;
+    params.success_url = `${APP_URL}${localizedPathname('/app/welcome', locale)}?welcome=1`;
     // Launch offers (lib/launchOffers.ts): early Lifetime 60% off monthly,
     // old yearly Pro $9.99 off yearly. Stripe takes either a fixed discount or
     // a promotion-code box, not both, so the box goes when an offer applies.

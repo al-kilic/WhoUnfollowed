@@ -218,6 +218,13 @@
       "when": 1796500000003,
       "tag": "0030_display_name",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796500000004,
+      "tag": "0031_onboarding",
+      "breakpoints": true
     }
   ]
 }

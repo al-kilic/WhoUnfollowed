@@ -246,18 +246,22 @@ export function useExportUpload({ isPro, errors }: { isPro: boolean; errors: Err
     },
   };
 
-  const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const list = [...(e.target.files ?? [])];
-    e.target.value = '';
+  const processFiles = (list: File[]) => {
     // Several files, or one follower/following file: an unzipped export.
     if (list.length > 1 || (list[0] && isRelationshipFile(list[0].name))) { void processLoose(looseFromFiles(list)); return; }
     if (list[0]) void processFile(list[0]);
   };
 
+  const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const list = [...(e.target.files ?? [])];
+    e.target.value = '';
+    processFiles(list);
+  };
+
   const oldest = [...snapshots].sort((a, b) => a.savedAt - b.savedAt)[0];
 
   return {
-    phase, progress, errInfo, inputRef, drop, onFileChange, hasHistory: snapshots.length > 0,
+    phase, progress, errInfo, inputRef, drop, onFileChange, processFiles, hasHistory: snapshots.length > 0,
     choose: () => { if (phase !== 'parsing') { preloadParser(); inputRef.current?.click(); } },
     reset: () => { setPhase('idle'); setErrInfo(null); },
     dialogs: {

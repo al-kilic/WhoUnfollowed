@@ -20,6 +20,8 @@ export interface CronEmailReport {
     briefs?: { result: PassResult; cap: number; stillDue: number | null };
     // Posting-day reminders (lib/ai/postingReminder.ts). Optional too.
     posting?: { result: PassResult; cap: number; stillDue: number | null };
+    // "Did Instagram send your export?" emails from Studio setup (lib/onboarding).
+    nudges?: { result: PassResult; cap: number; stillDue: number | null };
   };
   // Emails sent outside the cron (signup codes, receipts, contact form) since
   // the previous report or the last restart.
@@ -30,7 +32,7 @@ export interface CronEmailReport {
   ai?: { lines: string[]; quiet: boolean } | null;
 }
 
-const LABEL = { reminders: 'Check-again reminders', planner: 'Planner nudges', wraps: '3-month wraps', checkins: 'Goal check-ins', briefs: 'Weekly brief emails', posting: 'Posting-day reminders' } as const;
+const LABEL = { reminders: 'Check-again reminders', planner: 'Planner nudges', wraps: '3-month wraps', checkins: 'Goal check-ins', briefs: 'Weekly brief emails', posting: 'Posting-day reminders', nudges: 'Add-your-export reminders' } as const;
 
 const sentOf = (r: PassResult) => ('sent' in r ? r.sent : 0);
 const emails = (n: number) => `${n} ${n === 1 ? 'email' : 'emails'}`;
@@ -43,14 +45,15 @@ export function buildCronEmailReport(r: CronEmailReport): { text: string; alert:
     + sentOf(r.passes.reminders.result) + sentOf(r.passes.planner.result) + sentOf(r.passes.wraps.result)
     + (r.passes.checkins ? sentOf(r.passes.checkins.result) : 0)
     + (r.passes.briefs ? sentOf(r.passes.briefs.result) : 0)
-    + (r.passes.posting ? sentOf(r.passes.posting.result) : 0);
+    + (r.passes.posting ? sentOf(r.passes.posting.result) : 0)
+    + (r.passes.nudges ? sentOf(r.passes.nudges.result) : 0);
 
   lines.push(`Sent by the daily run: <b>${cronSent}</b> of ${r.budget} budget`);
   if (r.expiry.expired + r.expiry.expiringSoon > 0) {
     lines.push(`• Pro expiry notices: ${r.expiry.expired + r.expiry.expiringSoon}`);
   }
 
-  for (const key of ['reminders', 'planner', 'wraps', 'checkins', 'briefs', 'posting'] as const) {
+  for (const key of ['reminders', 'planner', 'wraps', 'checkins', 'briefs', 'posting', 'nudges'] as const) {
     const pass = r.passes[key];
     if (!pass) continue;
     const { result, cap, stillDue } = pass;

@@ -102,7 +102,9 @@ export interface EmailResult {
 export function verificationCodeEmail(code: string, locale: AppLocale = 'en'): EmailResult {
   const c = getVerificationEmailContent(locale);
   const subject = c.subject(code);
-  const text = `${c.body} ${code}. ${c.note}`;
+  // The code sits on its own line in the text version, so copying it never
+  // drags a space or the full stop along.
+  const text = `${c.body}\n\n${code}\n\n${c.note}`;
 
   const content = `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -111,7 +113,7 @@ export function verificationCodeEmail(code: string, locale: AppLocale = 'en'): E
         <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:${C.dim};">${c.body}</p>
       </td></tr>
       <tr><td style="padding:0 30px;">
-        <div style="background:${C.bg};border:1px solid ${C.border};border-radius:12px;padding:18px;text-align:center;font-size:34px;font-weight:700;letter-spacing:10px;color:${C.teal};font-family:'SF Mono',Menlo,Consolas,monospace;">${code}</div>
+        <div style="background:${C.bg};border:1px solid ${C.border};border-radius:12px;padding:18px;text-align:center;font-size:34px;font-weight:700;letter-spacing:6px;color:${C.teal};font-family:'SF Mono',Menlo,Consolas,monospace;"><span style="user-select:all;-webkit-user-select:all;">${code}</span></div>
       </td></tr>
       <tr><td style="padding:20px 30px 30px;">
         <p style="margin:0;font-size:12px;line-height:1.6;color:${C.mute};">${c.note}</p>

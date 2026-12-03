@@ -28,9 +28,9 @@ export function SignupForm({ locale }: { locale: AppLocale }) {
         if ('needsVerification' in res && res.needsVerification) {
           router.replace('/verify-email');
         } else {
-          // Signed up and verified in one go: straight into Studio.
+          // Signed up and verified in one go: straight into Studio setup.
           track('signup');
-          router.replace('/app');
+          router.replace('/app/welcome');
         }
       }
       return res;

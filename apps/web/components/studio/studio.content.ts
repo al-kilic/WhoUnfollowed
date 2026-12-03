@@ -25,6 +25,10 @@ export interface StudioContent {
   groupData: string;
   notSignedIn: string;
   signIn: string;
+  // Menu link while Studio setup (/app/welcome) is not finished.
+  finishSetup: string;
+  // Menu button: a note straight to the founder (/api/site-feedback).
+  feedback: { button: string; title: string; body: string; ph: string; send: string; sending: string; sent: string; failed: string; close: string };
   saveStudio: string;
   backToSite: string;
   // The sidebar logo: hover turns it into a way home to the main site.
@@ -34,7 +38,11 @@ export interface StudioContent {
   soon: string;
   upgradePro: { title: string; body: string; cta: string };
   loading: string;
-  empty: { title: string; body: string; upload: string; howTo: string };
+  empty: {
+    title: string; body: string; upload: string; howTo: string;
+    anonTitle: string; anonBody: string; steps: [string, string, string];
+    privacy: string; haveAccount: string; noAccount: string;
+  };
   lock: {
     pro: string;
     proAi: string;
@@ -86,6 +94,8 @@ const EN: StudioContent = {
   groupData: 'Your data',
   notSignedIn: 'Not signed in',
   signIn: 'Sign in',
+  finishSetup: 'Finish setup',
+  feedback: { button: 'Feedback', title: 'Tell Alan', body: 'An idea, a bug, something missing. I read every message and reply by email.', ph: 'I wish Studio could...', send: 'Send to Alan', sending: 'Sending...', sent: 'Thanks. It’s on its way to Alan.', failed: 'That didn’t send. Try again in a moment.', close: 'Close' },
   saveStudio: 'Save your Studio',
   backToSite: 'Back to the site',
   signOut: 'Sign out',
@@ -98,10 +108,16 @@ const EN: StudioContent = {
   upgradePro: { title: 'You have Pro', body: "Your coach runs on a small trial gift. Pro AI adds generous monthly use.", cta: 'Upgrade to Pro AI' },
   loading: 'Opening your Studio...',
   empty: {
-    title: 'Your Studio is empty',
-    body: 'Upload your export to fill it. The file is read in this browser and never uploaded.',
-    upload: 'Upload your export',
-    howTo: 'How to get your export',
+    title: 'Let\'s fill your Studio',
+    body: 'Add your Instagram export and Studio shows who unfollowed you, who doesn\'t follow back, and how your account changes over time.',
+    upload: 'Add your export',
+    howTo: 'How to get it',
+    anonTitle: 'Welcome to Studio',
+    anonBody: 'See who unfollowed you, who doesn\'t follow back, and how your account changes. No Instagram password, ever.',
+    steps: ['Ask Instagram for your data (often minutes, sometimes up to a day)', 'Add the ZIP file here', 'See your results right away'],
+    privacy: 'Your file stays on this device. We never see it.',
+    haveAccount: 'Already have an account?',
+    noAccount: 'No account needed to look around.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'See what Pro AI adds' },
   sheet: {
@@ -154,6 +170,8 @@ const ES: StudioContent = {
   groupData: 'Tus datos',
   notSignedIn: 'Sin iniciar sesión',
   signIn: 'Iniciar sesión',
+  finishSetup: 'Terminar configuración',
+  feedback: { button: 'Comentarios', title: 'Escríbele a Alan', body: 'Una idea, un error, algo que falta. Leo cada mensaje y respondo por correo.', ph: 'Me gustaría que Studio...', send: 'Enviar a Alan', sending: 'Enviando...', sent: 'Gracias. Ya va de camino a Alan.', failed: 'No se envió. Inténtalo de nuevo en un momento.', close: 'Cerrar' },
   saveStudio: 'Guarda tu Studio',
   backToSite: 'Volver al sitio',
   signOut: 'Cerrar sesión',
@@ -166,10 +184,16 @@ const ES: StudioContent = {
   upgradePro: { title: 'Tienes Pro', body: "Tu coach funciona con un pequeño regalo de prueba. Pro AI suma un uso mensual generoso.", cta: 'Pasar a Pro AI' },
   loading: 'Abriendo tu Studio...',
   empty: {
-    title: 'Tu Studio está vacío',
-    body: 'Sube tu exportación para llenarlo. El archivo se lee en este navegador y nunca se sube.',
-    upload: 'Sube tu exportación',
-    howTo: 'Cómo obtener tu exportación',
+    title: 'Llenemos tu Studio',
+    body: 'Añade tu exportación de Instagram y Studio te muestra quién dejó de seguirte, quién no te sigue y cómo cambia tu cuenta con el tiempo.',
+    upload: 'Añade tu exportación',
+    howTo: 'Cómo obtenerla',
+    anonTitle: 'Bienvenido a Studio',
+    anonBody: 'Mira quién dejó de seguirte, quién no te sigue y cómo cambia tu cuenta. Nunca te pedimos tu contraseña de Instagram.',
+    steps: ['Pide tus datos a Instagram (a menudo minutos, a veces hasta un día)', 'Añade aquí el archivo ZIP', 'Mira tus resultados al momento'],
+    privacy: 'Tu archivo se queda en este dispositivo. Nunca lo vemos.',
+    haveAccount: '¿Ya tienes cuenta?',
+    noAccount: 'No necesitas cuenta para echar un vistazo.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Mira lo que añade Pro AI' },
   sheet: {
@@ -222,6 +246,8 @@ const PT: StudioContent = {
   groupData: 'Seus dados',
   notSignedIn: 'Sem login',
   signIn: 'Entrar',
+  finishSetup: 'Concluir configuração',
+  feedback: { button: 'Feedback', title: 'Fale com o Alan', body: 'Uma ideia, um erro, algo faltando. Leio cada mensagem e respondo por e-mail.', ph: 'Eu queria que o Studio...', send: 'Enviar para o Alan', sending: 'Enviando...', sent: 'Obrigado. Já está a caminho do Alan.', failed: 'Não foi enviado. Tente de novo em instantes.', close: 'Fechar' },
   saveStudio: 'Salve seu Studio',
   backToSite: 'Voltar ao site',
   signOut: 'Sair',
@@ -234,10 +260,16 @@ const PT: StudioContent = {
   upgradePro: { title: 'Você tem o Pro', body: "Seu coach usa um pequeno presente de teste. O Pro AI adiciona uso mensal generoso.", cta: 'Mudar para o Pro AI' },
   loading: 'Abrindo seu Studio...',
   empty: {
-    title: 'Seu Studio está vazio',
-    body: 'Envie sua exportação para preenchê-lo. O arquivo é lido neste navegador e nunca é enviado.',
-    upload: 'Envie sua exportação',
-    howTo: 'Como obter sua exportação',
+    title: 'Vamos preencher seu Studio',
+    body: 'Adicione sua exportação do Instagram e o Studio mostra quem deixou de seguir você, quem não segue de volta e como sua conta muda com o tempo.',
+    upload: 'Adicionar exportação',
+    howTo: 'Como obter',
+    anonTitle: 'Boas-vindas ao Studio',
+    anonBody: 'Veja quem deixou de seguir você, quem não segue de volta e como sua conta muda. Nunca pedimos sua senha do Instagram.',
+    steps: ['Peça seus dados ao Instagram (muitas vezes minutos, às vezes até um dia)', 'Adicione o arquivo ZIP aqui', 'Veja seus resultados na hora'],
+    privacy: 'Seu arquivo fica neste aparelho. Nós nunca o vemos.',
+    haveAccount: 'Já tem conta?',
+    noAccount: 'Não precisa de conta para dar uma olhada.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Veja o que o Pro AI adiciona' },
   sheet: {

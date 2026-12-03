@@ -1,9 +1,9 @@
 'use client';
 
-import type { ReactNode, InputHTMLAttributes } from 'react';
+import { useState, type ReactNode, type InputHTMLAttributes } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { StudioFrame } from '@/components/studio/StudioFrame';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import type { AppLocale } from '@/i18n/routing';
@@ -63,12 +63,32 @@ interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
-export function AuthField({ label, id, hint, ...props }: AuthFieldProps) {
+const TOGGLE: Record<AppLocale, { show: string; hide: string }> = {
+  en: { show: 'Show password', hide: 'Hide password' },
+  es: { show: 'Mostrar contraseña', hide: 'Ocultar contraseña' },
+  pt: { show: 'Mostrar senha', hide: 'Ocultar senha' },
+};
+
+// Password fields get an eye button so people can check what they typed
+// before submitting (hidden by default).
+export function AuthField({ label, id, hint, type, ...props }: AuthFieldProps) {
+  const locale = useLocale() as AppLocale;
+  const [shown, setShown] = useState(false);
   const hintId = hint ? `${id}-hint` : undefined;
+  const isPassword = type === 'password';
+  const input = <input id={id} className="s-input a-input" aria-describedby={hintId} type={isPassword && shown ? 'text' : type} {...props} />;
+  const t = TOGGLE[locale] ?? TOGGLE.en;
   return (
     <div className="a-field">
       <label htmlFor={id} className="a-label">{label}</label>
-      <input id={id} className="s-input a-input" aria-describedby={hintId} {...props} />
+      {isPassword ? (
+        <div className="a-pw">
+          {input}
+          <button type="button" className="a-pw-eye" aria-label={shown ? t.hide : t.show} aria-pressed={shown} aria-controls={id} onClick={() => setShown((v) => !v)}>
+            {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        </div>
+      ) : input}
       {hint && <p id={hintId} className="a-hint">{hint}</p>}
     </div>
   );

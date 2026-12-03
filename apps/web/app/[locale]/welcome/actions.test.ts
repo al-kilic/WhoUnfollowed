@@ -86,7 +86,7 @@ describe('setPasswordAction', () => {
     validateRequest.mockResolvedValue({ user: { id: 'u_me' } });
 
     await setPasswordAction(form());
-    expect(redirect).toHaveBeenCalledWith({ href: '/app/history', locale: 'en' });
+    expect(redirect).toHaveBeenCalledWith({ href: '/app/welcome', locale: 'en' });
     expect(createSession).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('setPasswordAction', () => {
     await setPasswordAction(form());
     expect(update).toHaveBeenCalled();
     expect(createSession).toHaveBeenCalledWith('u_new');
-    expect(redirect).toHaveBeenCalledWith({ href: '/app/history', locale: 'en' });
+    expect(redirect).toHaveBeenCalledWith({ href: '/app/welcome', locale: 'en' });
   });
 
   it('accepts a checkout fully covered by a promo code', async () => {

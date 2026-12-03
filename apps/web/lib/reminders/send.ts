@@ -7,7 +7,7 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { sendEmail } from '@/lib/email/send';
 import { reminderEmail, reminderHeaders } from '@/lib/email/reminderTemplates';
 import { dueReminders, newToken } from './store';
-import { nextReminderAfterSend } from './schedule';
+import { nextCadenceAt, nextReminderAfterSend } from './schedule';
 
 // Resend's free plan allows 100 emails a day, shared with every other email the
 // site sends, so reminders take at most this many per daily run by default.
@@ -46,7 +46,11 @@ export async function sendDueReminders(now: Date = new Date(), cap: number = rem
         token,
         reminderSentCount: sentCount,
         reminderLastSentAt: now,
-        reminderNextAt: nextReminderAfterSend({ sentCount, now, engagedAt: row.reminderEngagedAt }),
+        // A rhythm the member picked keeps going until they stop it; the
+        // default series stops on its own when nobody opens it.
+        reminderNextAt: row.reminderEveryDays && row.reminderWeekday !== null
+          ? nextCadenceAt(now, row.reminderEveryDays, row.reminderWeekday)
+          : nextReminderAfterSend({ sentCount, now, engagedAt: row.reminderEngagedAt }),
       })
       .where(eq(emailSubscribers.id, row.id));
     sent++;

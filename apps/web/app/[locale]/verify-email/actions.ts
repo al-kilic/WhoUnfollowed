@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { revalidatePath } from 'next/cache';
 import { validateRequest } from '@/lib/auth/session';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { verifyEmailCode, generateAndSendVerification } from '@/lib/auth/verification';
@@ -24,6 +25,12 @@ export async function verifyEmailAction(formData: FormData) {
 
   const res = await verifyEmailCode(user.id, code);
   if (!res.ok) return { error: 'invalid_or_expired_code' as const };
+  // While unverified, the browser may have prefetched Studio, whose layout then
+  // redirected to /verify-email. Unlike login and signup, verifying sets no
+  // cookie, so that cached redirect survived: /app -> /verify-email -> /app...
+  // looped (a blank page for up to a minute, until the cache expired; seen in
+  // prod 2026-12-03). Revalidating drops the browser's cached pages.
+  revalidatePath('/', 'layout');
   void trackServerEvent('email-verified', '/verify-email');
   return { ok: true as const };
 }

@@ -19,6 +19,7 @@ import { buildCronEmailReport } from '@/lib/email/cronReport';
 import { runAiHealthPass } from '@/lib/ai/aiHealthLoad';
 import { sendTelegramMessage } from '@/lib/telegram';
 import { sendDueRenewalReminders, type RenewalPassResult } from '@/lib/email/renewalSend';
+import { sendDueExportNudges } from '@/lib/onboarding/store';
 
 // Called daily by a server cron (e.g. `curl -X POST -H "x-cron-secret: $CRON_SECRET"
 // https://yourdomain.com/api/cron/unlock-expiry`). POST-only, unlike a plain
@@ -38,6 +39,8 @@ import { sendDueRenewalReminders, type RenewalPassResult } from '@/lib/email/ren
 //   5. 3-month wrap emails (lib/wrap), same budget rule.
 //   6. Pro AI goal check-ins (lib/ai/checkins), same budget rule.
 //   7. Weekly brief emails for members who turned them on (lib/ai/briefEmail), same budget rule.
+//   7b. The one "did Instagram send your export?" email people asked for in
+//      Studio setup (lib/onboarding), before the optional nudges.
 //   8. A Telegram email report: sent, failed, and what the caps held back.
 //      Skipped on a day with nothing sent and nothing wrong; problems go to alerts.
 //   9. The AI health check (lib/ai/aiHealth.ts): spend, caching and coach
@@ -162,10 +165,22 @@ export async function POST(request: NextRequest) {
     reminders = { error: 'reminders_failed' };
   }
 
+  // Pass 3b: "did Instagram send your export?" (asked for in Studio setup).
+  // Few and wanted, so they go before the optional nudges.
+  const usedBeforeNudges = expiredSent + reminderSent + ('sent' in renewals ? renewals.sent : 0) + ('sent' in reminders ? reminders.sent : 0);
+  const nudgeBudget = Math.max(0, DAILY_EMAIL_BUDGET - usedBeforeNudges);
+  let nudges: { sent: number; failed: number } | { error: string };
+  try {
+    nudges = await sendDueExportNudges(now, nudgeBudget);
+  } catch (err) {
+    console.error('[cron/unlock-expiry] export nudges failed:', err);
+    nudges = { error: 'nudges_failed' };
+  }
+
   // Pass 4: planner nudges. Resend's free plan is 100 a day for everything,
   // so this only uses what the passes above left (keeping a small margin for
   // signup and purchase emails later in the day).
-  const usedToday = expiredSent + reminderSent + ('sent' in renewals ? renewals.sent : 0) + ('sent' in reminders ? reminders.sent : 0);
+  const usedToday = usedBeforeNudges + ('sent' in nudges ? nudges.sent : 0);
   const plannerBudget = Math.max(0, Math.min(plannerDailyCap(), DAILY_EMAIL_BUDGET - usedToday));
   let planner: { sent: number; failed: number; stopped: number } | { error: string };
   try {
@@ -238,6 +253,7 @@ export async function POST(request: NextRequest) {
       checkins: { result: checkins, cap: checkinBudget, stillDue: checkinsDue },
       briefs: { result: briefs, cap: briefBudget, stillDue: briefsDue },
       posting: { result: posting, cap: postingBudget, stillDue: postingDue },
+      nudges: { result: nudges, cap: nudgeBudget, stillDue: null },
     },
     other: { sent: other.sent, failed: other.failed, limited: other.limited, since: new Date(other.since) },
     limitedInRun: ownTally.limited,
@@ -249,5 +265,5 @@ export async function POST(request: NextRequest) {
     if (!notify.ok) console.error('[cron/unlock-expiry] email report not delivered:', notify.error);
   }
 
-  return NextResponse.json({ expiredSent, reminderSent, renewals, reminders, planner, wraps, checkins, briefs, posting, alert: report.alert });
+  return NextResponse.json({ expiredSent, reminderSent, renewals, reminders, nudges, planner, wraps, checkins, briefs, posting, alert: report.alert });
 }

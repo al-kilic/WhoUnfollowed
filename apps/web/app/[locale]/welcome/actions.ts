@@ -65,8 +65,9 @@ export async function setPasswordAction(formData: FormData) {
 
   const type = session.metadata?.type;
   if (type !== 'unlock' && type !== 'lifetime' && type !== 'pro_ai') return { error: 'invalid_link' as const };
-  // Pro AI buyers start at their coach (onboarding); everyone else at history.
-  const home = type === 'pro_ai' ? '/app/today' : '/app/history';
+  // New buyers start with Studio setup (/app/welcome sends anyone who has
+  // finished it on to Today).
+  const home = '/app/welcome';
 
   if (Date.now() / 1000 - session.created > SESSION_MAX_AGE_SECONDS) {
     return { error: 'invalid_or_expired_session' as const };

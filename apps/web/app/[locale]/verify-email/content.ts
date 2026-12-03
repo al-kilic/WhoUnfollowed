@@ -15,6 +15,7 @@ export interface VerifyEmailContent {
   subtitleTemplate: (email: string) => string;
   codeLabel: string;
   codeHint: string;
+  spamHint: string;
   verifying: string;
   verifyEmail: string;
   didntGetIt: string;
@@ -29,6 +30,7 @@ const EN: VerifyEmailContent = {
   subtitleTemplate: (email) => `We sent a 6-digit code to ${email}. Enter it below to finish setting up your account.`,
   codeLabel: 'Verification code',
   codeHint: 'The code expires in 15 minutes.',
+  spamHint: "Can't find it? Check your spam or promotions folder for an email from alan@whounfollowed.co. Marking it as not spam helps the next one arrive.",
   verifying: 'Verifying...',
   verifyEmail: 'Verify email',
   didntGetIt: "Didn't get it?",
@@ -49,6 +51,7 @@ const ES: VerifyEmailContent = {
   subtitleTemplate: (email) => `Enviamos un código de 6 dígitos a ${email}. Ingrésalo abajo para terminar de configurar tu cuenta.`,
   codeLabel: 'Código de verificación',
   codeHint: 'El código caduca en 15 minutos.',
+  spamHint: '¿No lo encuentras? Revisa la carpeta de spam o promociones: llega de alan@whounfollowed.co. Si lo marcas como "no es spam", el próximo llegará bien.',
   verifying: 'Verificando...',
   verifyEmail: 'Verificar correo',
   didntGetIt: '¿No lo recibiste?',
@@ -69,6 +72,7 @@ const PT: VerifyEmailContent = {
   subtitleTemplate: (email) => `Enviamos um código de 6 dígitos para ${email}. Digite-o abaixo para terminar de configurar sua conta.`,
   codeLabel: 'Código de verificação',
   codeHint: 'O código expira em 15 minutos.',
+  spamHint: 'Não encontrou? Veja a pasta de spam ou promoções: chega de alan@whounfollowed.co. Marcar como "não é spam" ajuda o próximo a chegar.',
   verifying: 'Verificando...',
   verifyEmail: 'Verificar email',
   didntGetIt: 'Não recebeu?',

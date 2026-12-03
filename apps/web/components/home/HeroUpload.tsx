@@ -4,6 +4,7 @@ import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEve
 import { Link } from '@/i18n/navigation';
 import { trackFunnel } from '@/lib/analytics';
 import { useExportUpload } from '@/hooks/useExportUpload';
+import { takePendingUpload } from '@/lib/pendingUpload';
 import type { HomeContent } from '@/app/[locale]/homeContent';
 import type { HomeCopy } from './copy';
 import { Ic } from './icons';
@@ -18,6 +19,16 @@ export function HeroUpload({ c, errors, isPro }: { c: HomeCopy['hero']; errors: 
 
   const choose = useRef(u.choose);
   choose.current = u.choose;
+  // A file picked during Studio setup: read it now, as if dropped here.
+  const processFiles = useRef(u.processFiles);
+  processFiles.current = u.processFiles;
+  useEffect(() => {
+    const files = takePendingUpload();
+    if (files) {
+      document.getElementById('drop')?.scrollIntoView({ block: 'center' });
+      processFiles.current(files);
+    }
+  }, []);
   useEffect(() => {
     const open = () => choose.current();
     window.addEventListener('hm:choose', open);

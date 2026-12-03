@@ -14,6 +14,13 @@
 .a-label { font-size: 13px; font-weight: 500; color: var(--ink); }
 .studio .a-input { padding: 10px 12px; font-size: 14.5px; min-height: 42px; }
 .a-hint { font-size: 12px; line-height: 1.45; color: var(--faint); margin: 0; }
+/* Show/hide password: the eye sits inside the box on the right. */
+.a-pw { position: relative; }
+.studio .a-pw .a-input { width: 100%; padding-right: 48px; }
+.a-pw-eye { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--mute); cursor: pointer; }
+.a-pw-eye:hover { color: var(--ink); }
+.a-pw-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.a-spam { font-size: 12.5px; line-height: 1.5; color: var(--mute); margin: 14px 0 0; text-align: center; }
 .a-error { font-size: 13px; line-height: 1.45; color: var(--bad); margin: 0; }
 .studio .a-btn { width: 100%; height: 44px; font-size: 14.5px; font-weight: 600; }
 .studio .a-btn:disabled { opacity: .6; cursor: default; }

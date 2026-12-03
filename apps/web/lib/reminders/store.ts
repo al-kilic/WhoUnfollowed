@@ -5,14 +5,14 @@ import { db } from '@/lib/db/index';
 import { emailSubscribers } from '@/lib/db/schema';
 import { SUBSCRIBER_CONSENT_VERSION } from '@/lib/marketingConsent';
 import type { AppLocale } from '@/i18n/routing';
-import { firstReminderAt } from './schedule';
+import { firstReminderAt, nextCadenceAt } from './schedule';
 import { nextWrapAt } from '@/lib/wrap/schedule';
 
 export function newToken(): string {
   return randomBytes(24).toString('base64url');
 }
 
-export type ReminderSource = 'results' | 'snapshot-limit' | 'reveal' | 'welcome' | 'signup' | 'purchase' | 'account';
+export type ReminderSource = 'results' | 'snapshot-limit' | 'reveal' | 'welcome' | 'signup' | 'purchase' | 'account' | 'onboarding';
 
 // Turns reminders on for an address (creating the row if needed) and returns
 // when the first one is due plus the row's token. Re-subscribing after an
@@ -59,6 +59,27 @@ export async function enableReminders(opts: {
     });
   }
   return { nextAt, token, alreadyOn: false };
+}
+
+// Studio setup: export reminders on the member's own rhythm (every 7, 14 or
+// 30 days on a weekday, 0 = Monday). Turns them on if they were off; the
+// first one goes out on the next matching day.
+export async function setReminderCadence(opts: {
+  userId: string;
+  email: string;
+  locale: AppLocale;
+  everyDays: 7 | 14 | 30;
+  weekday: number;
+  now?: Date;
+}): Promise<Date> {
+  const now = opts.now ?? new Date();
+  await enableReminders({ email: opts.email, source: 'onboarding', locale: opts.locale, userId: opts.userId, now });
+  const nextAt = nextCadenceAt(now, opts.everyDays, opts.weekday);
+  await db
+    .update(emailSubscribers)
+    .set({ reminderEveryDays: opts.everyDays, reminderWeekday: opts.weekday, reminderNextAt: nextAt, locale: opts.locale })
+    .where(accountRow(opts.userId, opts.email));
+  return nextAt;
 }
 
 // Adds an address to the Creator AI waitlist without touching its reminders.
