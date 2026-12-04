@@ -55,6 +55,6 @@ export function deletedAlertText(plan: DeletedPlan, days: number | null, x: Dele
 export async function reportAccountDeleted(plan: DeletedPlan, days: number | null, extra: DeletedExtra | null = null): Promise<void> {
   await Promise.allSettled([
     trackServerEvent('account-deleted', '/app/you', { plan, age: ageBucket(days), reason: extra?.reason ?? 'none' }),
-    sendTelegramMessage(deletedAlertText(plan, days, extra, escapeTelegramHtml), 'alerts'),
+    sendTelegramMessage(deletedAlertText(plan, days, extra, escapeTelegramHtml), 'reports'),
   ]);
 }

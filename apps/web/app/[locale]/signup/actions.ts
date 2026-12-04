@@ -3,6 +3,7 @@
 import { hash } from '@node-rs/argon2';
 import { db } from '@/lib/db/index';
 import { users, profiles } from '@/lib/db/schema';
+import { count } from 'drizzle-orm';
 import { createSession } from '@/lib/auth/session';
 import { ensureSyncSalt } from '@/lib/sync/salt';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
@@ -93,11 +94,16 @@ export async function signupAction(formData: FormData) {
   await createSession(user.id);
   // Server-side, so ad blockers never hide a signup from the funnel.
   void trackServerEvent('account-created', '/signup', { locale });
-  // Signup notice: masked email (by the sender), short id, rough country
-  // from the browser's time zone. Best-effort, never blocks the signup.
+  // Signup notice to the reports chat (replaces the VPS notify-new-users.sh
+  // poller): masked email (by the sender), short id, rough country from the
+  // browser's time zone, total accounts. Best-effort, never blocks the signup.
   const tz = formData.get('tz');
   const country = countryLabel(countryFromTimeZone(typeof tz === 'string' ? tz.slice(0, 64) : null));
-  void sendTelegramMessage(`🆕 New account ${shortId(user.id)}: ${escapeTelegramHtml(email)}, ${country ?? 'country unknown'}, ${locale}`, 'sales').catch(() => null);
+  void (async () => {
+    const [row] = await db.select({ n: count() }).from(users);
+    const total = row ? `\nTotal accounts: ${row.n}` : '';
+    await sendTelegramMessage(`🆕 <b>New signup</b> ${shortId(user.id)}\n${escapeTelegramHtml(email)}\n${country ?? 'Country unknown'} · ${locale}${total}`, 'reports');
+  })().catch(() => null);
 
   // Create the sync salt now and return it so the client can derive the
   // cloud-sync encryption key from the password before navigating.

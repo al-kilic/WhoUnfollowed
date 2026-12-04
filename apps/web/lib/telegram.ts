@@ -9,10 +9,15 @@ export function escapeTelegramHtml(value: string): string {
 
 // Where a message goes. One Telegram chat got too busy to read, so each kind
 // can go somewhere of its own:
-//   alerts  – something is broken or paused (AI spend cap, email limits, uptime)
-//   sales   – money in or out (purchases, subscriptions, top-ups, cancellations)
+//   alerts  – something is broken or needs action (AI failing, spend cap, email
+//             limits, checkout errors, refunds and disputes, uptime)
+//   sales   – money in or out (purchases, subscriptions, refills, cancellations,
+//             failed and recovered payments)
 //   inbox   – people writing to us (contact form, feedback)
-//   reports – scheduled summaries (daily email report, analytics, upload health)
+//   reports – what happened, no action needed (signups, account deletions,
+//             daily report, AI report, upload health)
+// No full email, name or member-written text goes to any of them: the sender
+// masks emails and callers use lib/telegramPrivacy.ts.
 // Set TELEGRAM_CHAT_ALERTS / _SALES / _INBOX / _REPORTS to a chat id, or to
 // "chatId:topicId" for a topic in a forum group. Anything unset falls back to
 // TELEGRAM_CHAT_ID, so nothing changes until the new variables exist.
