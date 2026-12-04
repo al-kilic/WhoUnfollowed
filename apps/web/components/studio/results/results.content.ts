@@ -6,7 +6,7 @@ export interface ResultsContent {
   tabs: { noBack: string; fans: string; mutuals: string; left: string };
   search: string; newest: string; oldest: string; all: string; untriaged: string;
   followingSince: (d: string) => string; followsSince: (d: string) => string; leftSince: (from: string, to: string) => string; az: string; seeThem: string; date: string; name: string; visited: string;
-  statNotes: { followers: (fanPct: number) => string; following: (ratio: string) => string; followingMore: (ratio: string) => string; mutuals: (pct: number) => string }; noDate: string; deactivated: string;
+  statNotes: { followers: (fanPct: number) => string; following: (ratio: string) => string; followingMore: (ratio: string) => string; mutuals: (pct: number) => string }; noDate: string; deactivated: string; usedTo: string; age: (days: number) => string;
   open: (app: string) => string; showMore: (n: number, total: number) => string; noMatch: string; empty: string; needTwo: string; leftLocked: (n: string) => string; leftNote: (back: string | null) => string;
   sorted: string; sortedOf: (n: string, total: string) => string; sortedBody: string; sortedDone: string;
   matters: string; leftLine: (n: string, d: string) => string; leftNone: (d: string) => string; secondExport: string; nudgeNext: string; nudgeNames: string;
@@ -26,7 +26,8 @@ const EN: ResultsContent = {
   tabs: { noBack: "Don't follow back", fans: 'Fans', mutuals: 'Mutuals', left: 'Unfollowed you' },
   search: 'Search usernames', newest: 'Newest first', oldest: 'Oldest first', all: 'All', untriaged: 'Untriaged',
   followingSince: (d) => `Following since ${d}`, followsSince: (d) => `Follows you since ${d}`, leftSince: (a, b) => `Left between ${a} and ${b}`, az: 'A to Z', seeThem: 'Show them', date: 'Date', name: 'Name', visited: 'Visited',
-  statNotes: { followers: (p) => `${p}% are fans`, following: (r) => `1 for every ${r} followers`, followingMore: (r) => `${r} for every follower`, mutuals: (p) => `${p}% of who you follow` }, noDate: 'No date in the export', deactivated: 'looks deactivated',
+  statNotes: { followers: (p) => `${p}% are fans`, following: (r) => `1 for every ${r} followers`, followingMore: (r) => `${r} for every follower`, mutuals: (p) => `${p}% of who you follow` }, noDate: 'No date in the export', deactivated: 'looks deactivated', usedTo: 'used to follow you',
+  age: (n) => `${n <= 0 ? 'Exported today.' : n === 1 ? 'Exported yesterday.' : `Exported ${n} days ago.`}${n >= 7 ? ' Anything you changed on Instagram after that is not in these lists yet.' : ''}`,
   showing: (n, t) => `Showing ${n} of ${t}`,
   exportNote: { title: "Deactivated or missing accounts? Don't get mad at us :)", teaser: (app) => `These lists are ${app}'s own, word for word.`, partialTitle: 'This export looks partial', source: (app) => `These lists come straight from ${app}'s own export, not from our reading of it.`, info: 'If someone is missing, the export usually left them out.', partial: 'It looks like a scheduled export or a short date range, so the lists may be incomplete.', why: 'Why', reasons: [
     { label: 'Deactivated accounts', detail: (app) => `${app} keeps deactivated, deleted and suspended accounts in your export for a while. If a profile won't open, mark it Deactivated and it leaves your list.` },
@@ -51,7 +52,8 @@ const ES: ResultsContent = {
   tabs: { noBack: 'No te siguen', fans: 'Fans', mutuals: 'Mutuos', left: 'Te dejaron de seguir' },
   search: 'Buscar usuarios', newest: 'Más recientes', oldest: 'Más antiguos', all: 'Todos', untriaged: 'Sin marcar',
   followingSince: (d) => `Lo sigues desde ${d}`, followsSince: (d) => `Te sigue desde ${d}`, leftSince: (a, b) => `Se fue entre el ${a} y el ${b}`, az: 'A a Z', seeThem: 'Ver cuáles', date: 'Fecha', name: 'Nombre', visited: 'Visto',
-  statNotes: { followers: (p) => `${p}% son fans`, following: (r) => `1 por cada ${r} seguidores`, followingMore: (r) => `${r} por cada seguidor`, mutuals: (p) => `${p}% de a quién sigues` }, noDate: 'Sin fecha en la exportación', deactivated: 'parece desactivada',
+  statNotes: { followers: (p) => `${p}% son fans`, following: (r) => `1 por cada ${r} seguidores`, followingMore: (r) => `${r} por cada seguidor`, mutuals: (p) => `${p}% de a quién sigues` }, noDate: 'Sin fecha en la exportación', deactivated: 'parece desactivada', usedTo: 'te seguía antes',
+  age: (n) => `${n <= 0 ? 'Exportado hoy.' : n === 1 ? 'Exportado ayer.' : `Exportado hace ${n} días.`}${n >= 7 ? ' Lo que cambiaste en Instagram después aún no aparece en estas listas.' : ''}`,
   showing: (n, t) => `Mostrando ${n} de ${t}`,
   exportNote: { title: '¿Cuentas desactivadas o que faltan? No te enojes con nosotros :)', teaser: (app) => `Estas listas son las de ${app}, tal cual.`, partialTitle: 'Esta exportación parece parcial', source: (app) => `Estas listas vienen directo de la exportación de ${app}, no de nuestra lectura.`, info: 'Si falta alguien, normalmente la exportación lo dejó fuera.', partial: 'Parece una exportación programada o un rango de fechas corto, así que las listas pueden estar incompletas.', why: 'Por qué', reasons: [
     { label: 'Cuentas desactivadas', detail: (app) => `${app} mantiene en tu exportación las cuentas desactivadas, eliminadas o suspendidas durante un tiempo. Si un perfil no abre, márcalo Desactivada y sale de tu lista.` },
@@ -76,7 +78,8 @@ const PT: ResultsContent = {
   tabs: { noBack: 'Não te seguem', fans: 'Fãs', mutuals: 'Mútuos', left: 'Deixaram de seguir' },
   search: 'Buscar usuários', newest: 'Mais recentes', oldest: 'Mais antigos', all: 'Todos', untriaged: 'Sem marca',
   followingSince: (d) => `Você segue desde ${d}`, followsSince: (d) => `Te segue desde ${d}`, leftSince: (a, b) => `Saiu entre ${a} e ${b}`, az: 'A a Z', seeThem: 'Ver quais', date: 'Data', name: 'Nome', visited: 'Visto',
-  statNotes: { followers: (p) => `${p}% são fãs`, following: (r) => `1 a cada ${r} seguidores`, followingMore: (r) => `${r} para cada seguidor`, mutuals: (p) => `${p}% de quem você segue` }, noDate: 'Sem data na exportação', deactivated: 'parece desativada',
+  statNotes: { followers: (p) => `${p}% são fãs`, following: (r) => `1 a cada ${r} seguidores`, followingMore: (r) => `${r} para cada seguidor`, mutuals: (p) => `${p}% de quem você segue` }, noDate: 'Sem data na exportação', deactivated: 'parece desativada', usedTo: 'já te seguiu',
+  age: (n) => `${n <= 0 ? 'Exportado hoje.' : n === 1 ? 'Exportado ontem.' : `Exportado há ${n} dias.`}${n >= 7 ? ' O que você mudou no Instagram depois disso ainda não aparece nestas listas.' : ''}`,
   showing: (n, t) => `Mostrando ${n} de ${t}`,
   exportNote: { title: 'Contas desativadas ou faltando? Não fique bravo com a gente :)', teaser: (app) => `Estas listas são as do ${app}, tal e qual.`, partialTitle: 'Esta exportação parece parcial', source: (app) => `Estas listas vêm direto da exportação do ${app}, não da nossa leitura.`, info: 'Se falta alguém, normalmente a exportação deixou de fora.', partial: 'Parece uma exportação programada ou um intervalo de datas curto, então as listas podem estar incompletas.', why: 'Por quê', reasons: [
     { label: 'Contas desativadas', detail: (app) => `O ${app} mantém na sua exportação as contas desativadas, excluídas ou suspensas por um tempo. Se um perfil não abrir, marque Desativada e ela sai da sua lista.` },

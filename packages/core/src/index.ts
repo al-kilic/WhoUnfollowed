@@ -33,7 +33,7 @@ export { TIKTOK_LIST_CAP, tiktokHref, tiktokListNearCap } from './tiktok.js';
 export type { ExportPlatform } from './errors.js';
 
 // Tools: all run in the browser on the user's own export.
-export { runHealthChecks } from './tools/healthChecks.js';
+export { runHealthChecks, formerFollowerSet } from './tools/healthChecks.js';
 export type { HealthCheckId, HealthFinding, HealthInput } from './tools/healthChecks.js';
 export { growthTimeline } from './tools/growthTimeline.js';
 export { curiosities } from './tools/curiosities.js';

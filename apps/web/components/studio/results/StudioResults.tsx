@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { analyzeSnapshot, compareSnapshots, type Account } from '@ig-tracker/core';
+import { analyzeSnapshot, compareSnapshots, formerFollowerSet, type Account } from '@ig-tracker/core';
 import { ArrowDown, ArrowUp, Download, Search } from 'lucide-react';
 import { useVisited } from '@/hooks/useVisited';
 import { useTriage } from '@/hooks/useTriage';
@@ -12,6 +12,7 @@ import { getResultsContent as getOldResultsContent } from '@/app/[locale]/result
 import { TikTokCapNotice } from '@/app/[locale]/results/TikTokCapNotice';
 import { useStudio } from '../StudioContext';
 import { useRouter } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { PlatformIcon } from '@/components/PlatformIcon';
 import { LockBar } from '../Lock';
 import { RadarGate, type RadarData } from '../radar/RadarGate';
@@ -25,6 +26,8 @@ import { Hint } from '../Hint';
 import { DEFAULT_SORT, nextSort, sortRows, type Sort } from './sortRows';
 
 type Tab = 'noBack' | 'fans' | 'mutuals' | 'left';
+const TABS: readonly Tab[] = ['noBack', 'fans', 'mutuals', 'left'];
+const isTab = (x: string | null): x is Tab => TABS.includes(x as Tab);
 
 // "2 for every follower" when you follow more than follow you, otherwise
 // "1 for every 3 followers". Never "1 for every 0.5 followers".
@@ -42,12 +45,18 @@ function Lists({ d }: { d: RadarData }) {
   const a = useMemo(() => analyzeSnapshot(d.snapshot), [d.snapshot]);
   const cmp = useMemo(() => (d.previousSnapshot ? compareSnapshots(d.previousSnapshot, d.snapshot) : null), [d.previousSnapshot, d.snapshot]);
   const platform = snapshotPlatform(d.snapshot);
+  // One-way now but a follower in an older export: they did follow back once.
+  const former = useMemo(() => formerFollowerSet(d.snapshot, d.earlierSnapshots), [d.snapshot, d.earlierSnapshots]);
+  const [today] = useState(() => Math.floor(Date.now() / 1000));
+  const ageDays = Math.max(0, Math.floor((today - d.snapshot.exportedAt) / 86_400));
   const app = PLATFORM_NAME[platform];
   const { triage, setTriageState } = useTriage(triageKeyOf(d.snapshot));
   // History is one tab away: have it ready so switching feels instant.
   const router = useRouter();
   useEffect(() => { router.prefetch('/app/history'); }, [router]);
-  const [tab, setTab] = useState<Tab>('noBack');
+  // Radar > Fixes links straight to a list with ?tab=.
+  const asked = useSearchParams().get('tab');
+  const [tab, setTab] = useState<Tab>(isTab(asked) ? asked : 'noBack');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
   const { visited, mark } = useVisited(triageKeyOf(d.snapshot));
@@ -90,7 +99,7 @@ function Lists({ d }: { d: RadarData }) {
         <div className="s-col" style={{ gap: 6, minWidth: 0 }}>
           <span className="s-rhero-pf"><PlatformIcon platform={platform} size={13} />{app}</span>
           <h2><span>{n(a.nonFollowers.length)}</span> {old.headlineSuffix(a.nonFollowers.length, app)}</h2>
-          <p className="s-sub-t" style={{ margin: 0 }}>{t.sub(dateOf(d.snapshot.exportedAt), d.previousSnapshot ? dateOf(d.previousSnapshot.exportedAt) : null)}</p>
+          <p className="s-sub-t" style={{ margin: 0 }}>{t.sub(dateOf(d.snapshot.exportedAt), d.previousSnapshot ? dateOf(d.previousSnapshot.exportedAt) : null)} {t.age(ageDays)}</p>
         </div>
         <ResultsStats tiles={tiles} locale={locale} />
       </section>
@@ -144,7 +153,7 @@ function Lists({ d }: { d: RadarData }) {
             <div className="s-rlist">
               {rows.slice(0, shown).map((x) => (
                 <ResultRow key={x.username} account={x} tab={tab} platform={platform} state={triage.get(x.username)} since={d.previousSnapshot ? [dateOf(d.previousSnapshot.exportedAt), dateOf(d.snapshot.exportedAt)] : null}
-                  onMark={(s) => void setTriageState(x.username, s)} visited={visited.has(x.username)} onVisit={() => mark(x.username)} />
+                  onMark={(s) => void setTriageState(x.username, s)} visited={visited.has(x.username)} onVisit={() => mark(x.username)} usedTo={tab === 'noBack' && former.has(x.username)} />
               ))}
               {!rows.length && <p className="s-pad s-sub-t" style={{ margin: 0 }}>{q ? t.noMatch : t.empty}</p>}
             </div>

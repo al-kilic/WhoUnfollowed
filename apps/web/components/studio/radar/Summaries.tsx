@@ -15,11 +15,13 @@ import { getSummaryContent } from './summary.content';
 export function FixesSummary({ d }: { d: RadarData }) {
   const { locale } = useStudio();
   const k = getSummaryContent(locale).fixes;
-  const f = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot }).filter((x) => x.id !== 'second_export'), [d.snapshot, d.previousSnapshot]);
+  const f = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot, earlier: d.earlierSnapshots }).filter((x) => x.id !== 'second_export'), [d.snapshot, d.previousSnapshot, d.earlierSnapshots]);
   const accounts = new Set(f.flatMap((x) => x.accounts.map((a) => a.username))).size;
+  // Red goes on what is urgent (high impact), not on the plain total.
+  const high = f.filter((x) => x.impact >= 60).length;
   return <Tiles tiles={[
-    { label: k.found, value: f.length, icon: Crosshair, tone: f.length ? 'bad' : 'good' },
-    { label: k.high, value: f.filter((x) => x.impact >= 60).length, icon: Flame },
+    { label: k.found, value: f.length, icon: Crosshair },
+    { label: k.high, value: high, icon: Flame, tone: high ? 'bad' : 'good' },
     // The parts too (97 + 212 + 6), so the total says where it comes from.
     { label: k.accounts, value: f.length > 1 ? <>{accounts.toLocaleString(locale)} <small style={{ fontSize: 13, fontWeight: 400, color: 'var(--mute)' }}>({f.map((x) => x.accounts.length.toLocaleString(locale)).join(' + ')})</small></> : accounts.toLocaleString(locale), icon: Users },
   ]} />;

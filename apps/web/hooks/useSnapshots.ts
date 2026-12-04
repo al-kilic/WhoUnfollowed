@@ -8,6 +8,7 @@ import { db, type SnapshotRecord } from '@/lib/db';
 import { getOrCreateAnonSessionId, isOwnedByCurrentViewer } from '@/lib/localOwnership';
 import { PLATFORM_NAME, snapshotPlatform, triageKeyOf } from '@/lib/platform';
 import { createSharedQuery } from '@/lib/sharedQuery';
+import { linkToLocalCopy, mergeDuplicateSnapshots } from '@/lib/snapshotDedupe';
 export type { SnapshotRecord };
 
 // Saved exports without a paid plan: one while signed out, two with a free
@@ -90,7 +91,7 @@ const ownedSnapshots = createSharedQuery<SnapshotRecord[]>((key, emit) => {
   // for every returning user who had pre-ownership snapshots. Run it imperatively
   // instead; its writes still trigger the liveQuery below to re-run and surface
   // the now-tagged records.
-  void migrateLegacyOwnership(currentUserId).catch(() => {});
+  void migrateLegacyOwnership(currentUserId).then(() => mergeDuplicateSnapshots(currentUserId)).catch(() => {});
   void pruneOrphanedAnonymousSnapshots().catch(() => {});
   const sub = liveQuery(async () => {
     // Read-only: never write here (see migrateLegacyOwnership note above).
@@ -194,6 +195,10 @@ export async function restoreSnapshot(
   cloudId: string,
   currentUserId: string,
 ): Promise<number> {
+  // Already here under another record (a local upload of the same export):
+  // link the cloud copy to it instead of adding a second one.
+  const local = await linkToLocalCopy(data, cloudId, currentUserId);
+  if (local != null) return local;
   return db.snapshots.add({
     label,
     exportedAt,

@@ -7,6 +7,7 @@ import type { Locale as DateFnsLocale } from 'date-fns';
 import { Link, useRouter as useLocaleRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { useSnapshotStore } from '@/lib/store';
+import { localCloudIds } from '@/lib/snapshotDedupe';
 import { useSnapshotList, deleteSnapshot, updateSnapshotLabel, redateSnapshot, setSnapshotCloudId, restoreSnapshot, claimAnonymousSnapshots, freeSnapshotLimit, type SnapshotRecord } from '@/hooks/useSnapshots';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import type { CloudSnapshotMeta } from '@/app/api/sync/actions';
@@ -85,8 +86,8 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
   // Snapshots that exist in the cloud but not in this browser's local history
   // yet (a different browser/device uploaded them, or local storage was
   // cleared here). This is what makes "sync" actually sync both ways.
-  const localCloudIds = new Set(snapshots.map(s => s.cloudId).filter(Boolean));
-  const cloudOnly = cloudList.filter(c => !localCloudIds.has(c.id));
+  const localIds = localCloudIds(snapshots);
+  const cloudOnly = cloudList.filter(c => !localIds.has(c.id));
 
   function handleView(record: SnapshotRecord) {
     setSnapshot(record.data);

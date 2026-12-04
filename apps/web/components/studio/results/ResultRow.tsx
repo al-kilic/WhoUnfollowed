@@ -19,8 +19,8 @@ const MARKS: [TriageState, 'keep' | 'unfollow' | 'done' | 'later', typeof Heart]
 
 // One account: the username links to the profile (new tab), since when, and
 // the four marks with words on them.
-export function ResultRow({ account: x, tab, platform, state, since, onMark, visited, onVisit }: {
-  account: Account; tab: 'noBack' | 'fans' | 'mutuals' | 'left'; platform: Platform; state: TriageState | undefined; since: [string, string] | null; onMark: (s: TriageState | null) => void; visited: boolean; onVisit: () => void;
+export function ResultRow({ account: x, tab, platform, state, since, onMark, visited, onVisit, usedTo = false }: {
+  account: Account; tab: 'noBack' | 'fans' | 'mutuals' | 'left'; platform: Platform; state: TriageState | undefined; since: [string, string] | null; onMark: (s: TriageState | null) => void; visited: boolean; onVisit: () => void; usedTo?: boolean;
 }) {
   const { locale } = useStudio();
   const t = getResultsContent(locale);
@@ -38,7 +38,7 @@ export function ResultRow({ account: x, tab, platform, state, since, onMark, vis
           : <a className="s-ulink" href={profileHref(platform, x.username)} target="_blank" rel="noopener noreferrer" title={t.openOn(x.username, app)} onClick={onVisit}>
             <b>@{x.username}</b><ExternalLink size={12} aria-hidden="true" className="s-ulink-ic" />{visited && <span className="s-visb">{t.visited}</span>}
           </a>}
-        <span className="s-sub-t">{sub}{state === 'deactivated' ? ` · ${t.deactivated}` : ''}</span>
+        <span className="s-sub-t">{sub}{usedTo ? ` · ${t.usedTo}` : ''}{state === 'deactivated' ? ` · ${t.deactivated}` : ''}</span>
       </div>
       {tab === 'noBack' && (
         <div className="s-marks" role="group" aria-label={`@${x.username}`}>

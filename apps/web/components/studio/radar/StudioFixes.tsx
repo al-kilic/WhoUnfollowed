@@ -48,19 +48,33 @@ function Sweep({ findings, active, aria }: { findings: HealthFinding[]; active: 
 
 // How many fixes a free account sees in full.
 const FREE_FIXES = 2;
+const CHIPS = 8;
+
+// Where each fix's accounts live in full: a Results tab, or People for pending requests.
+const LEFT = new Set(['sudden_drop', 'mutuals_lost']);
+function listHref(id: string): string {
+  if (id === 'stale_pending') return '/app/radar/people';
+  if (LEFT.has(id)) return '/app/results?tab=left';
+  if (id === 'fans_unanswered') return '/app/results?tab=fans';
+  return '/app/results?tab=noBack';
+}
 
 export function StudioFixes({ d }: { d: RadarData }) {
-  const { locale, hasPro } = useStudio();
+  const { locale, hasPro, openUpgrade } = useStudio();
   const p = getRadarPagesContent(locale).fx;
   const sw = getRadarPageContent(locale).sweep;
   const hc = getHealthCheckContent(locale);
-  const all = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot }), [d.snapshot, d.previousSnapshot]);
+  const all = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot, earlier: d.earlierSnapshots }), [d.snapshot, d.previousSnapshot, d.earlierSnapshots]);
   const findings = all.filter((f) => f.id !== 'second_export');
   const nudge = all.find((f) => f.id === 'second_export');
   const app = PLATFORM_NAME[snapshotPlatform(d.snapshot)];
   const [open, setOpen] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
+  const [full, setFull] = useState<number | null>(null);
+  const [today] = useState(() => Math.floor(Date.now() / 1000));
+  const exported = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d.snapshot.exportedAt * 1000));
+  const ageDays = Math.max(0, Math.floor((today - d.snapshot.exportedAt) / 86_400));
   const locked = !hasPro;
   const label = { high: sw.legendHigh, mid: sw.legendMid, low: sw.legendLow };
   const params = (f: HealthFinding) => {
@@ -83,6 +97,7 @@ export function StudioFixes({ d }: { d: RadarData }) {
         </div>
       </section>
       <section className="s-card">
+        <p className="s-sub-t" style={{ margin: 0, padding: '12px 16px', fontSize: 12.5, borderBottom: '1px solid var(--line)' }}>{p.from(exported, ageDays)}</p>
         {locked && findings.length > FREE_FIXES && <div style={{ padding: 12 }}><LockBar feature="radar" text={getRadarPagesContent(locale).lock.fixes} /></div>}
         {findings.length === 0 ? <p className="s-pad s-sub-t" style={{ margin: 0 }}>{p.allClear}</p> : (
           <ol className="s-fxl">
@@ -109,13 +124,19 @@ export function StudioFixes({ d }: { d: RadarData }) {
                       <p style={{ margin: 0, fontSize: 13.5, color: 'var(--mute)', lineHeight: 1.55 }}>{fill(t.action, pr)}</p>
                       {f.accounts.length > 0 && (
                         <div className="s-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                          {f.accounts.slice(0, 8).map((a) => <a key={a.username} className="s-chip2" href={a.href} target="_blank" rel="noopener noreferrer">@{a.username}</a>)}
-                          {f.accounts.length > 8 && <span className="s-sub-t" style={{ fontSize: 12.5 }}>+{(f.accounts.length - 8).toLocaleString(locale)}</span>}
+                          {f.accounts.slice(0, full === i ? undefined : CHIPS).map((a) => <a key={a.username} className="s-chip2" href={a.href} target="_blank" rel="noopener noreferrer">@{a.username}</a>)}
+                          {f.accounts.length > CHIPS && (
+                            // Who left is Pro AI (as on Results), so free accounts get the offer instead of the rest.
+                            <button type="button" className="s-lnk" style={{ fontSize: 12.5, background: 'none', border: 0, padding: '4px 6px', cursor: 'pointer' }} aria-expanded={full === i}
+                              onClick={() => (locked && LEFT.has(f.id) ? openUpgrade('history') : setFull(full === i ? null : i))}>
+                              {full === i ? p.less : `+${(f.accounts.length - CHIPS).toLocaleString(locale)}`}
+                            </button>
+                          )}
                         </div>
                       )}
                       <div className="s-row" style={{ gap: 8, flexWrap: 'wrap' }}>
                         {f.accounts.length > 0 && <button type="button" className="s-btn xs" onClick={() => void copy(i, f)}><Copy size={13} />{copied === i ? hc.copied : hc.copyList}</button>}
-                        <Link href="/app/radar/people" className="s-btn sec xs"><Users size={13} />{p.people}</Link>
+                        <Link href={listHref(f.id)} className="s-btn sec xs"><Users size={13} />{f.id === 'stale_pending' ? p.people : p.list}</Link>
                         <Link href="/app/ask" className="s-btn sec xs"><MessageCircle size={13} />{p.ask}</Link>
                       </div>
                     </div>

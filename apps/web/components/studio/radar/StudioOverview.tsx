@@ -16,8 +16,8 @@ import { getRadarPagesContent } from './radarPages.content';
 // Studio > Radar > Overview, as in the prototype: the field report, the
 // things you didn't know, then your verdict and the 3-month wrap. Counts only,
 // all worked out in this browser.
-export function StudioOverview({ current, previous, locale, dateLabel, aboutLabel, onAbout, wrapLabel, onWrap, wrapRange }: {
-  current: ParsedSnapshot; previous: ParsedSnapshot | undefined; locale: AppLocale; dateLabel: string;
+export function StudioOverview({ current, previous, earlier, locale, dateLabel, aboutLabel, onAbout, wrapLabel, onWrap, wrapRange }: {
+  current: ParsedSnapshot; previous: ParsedSnapshot | undefined; earlier: ParsedSnapshot[]; locale: AppLocale; dateLabel: string;
   aboutLabel: string; onAbout: () => void; wrapLabel?: string | undefined; onWrap?: (() => void) | undefined; wrapRange?: string | undefined;
 }) {
   const c = getRadarPageContent(locale);
@@ -26,7 +26,7 @@ export function StudioOverview({ current, previous, locale, dateLabel, aboutLabe
   const v = useVerdict(current, previous, locale, 'radar', { photo: photo.ok ? photo.src : undefined });
   const s = v.stats;
   const n = (x: number) => fmt(x, locale);
-  const fixCount = useMemo(() => runHealthChecks({ current, previous }).filter((f) => f.id !== 'second_export').length, [current, previous]);
+  const fixCount = useMemo(() => runHealthChecks({ current, previous, earlier }).filter((f) => f.id !== 'second_export').length, [current, previous, earlier]);
   const list = useMemo(() => curiosities({ current, previous, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }), [current, previous]);
   const net = s.gained !== undefined && s.lost !== undefined ? s.gained - s.lost : null;
   const ribbon = (big: boolean) => <Ribbon mutuals={s.mutuals} oneWay={s.oneWay} fans={s.fans} c={c} locale={locale} big={big} />;

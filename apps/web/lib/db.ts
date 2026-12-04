@@ -10,6 +10,9 @@ export interface SnapshotRecord {
   savedAt: number;
   data: ParsedSnapshot;
   cloudId?: string; // UUID from cloud_snapshots table if synced
+  // Other cloud copies of this same export (uploaded twice in the past).
+  // Treated as already here, so cloud restore never adds them back.
+  cloudAliases?: string[];
   // Ownership scoping so two people sharing a browser never see each other's
   // data. Exactly one of these is set for any record created after this field
   // was added: ownerUserId once someone is logged in, anonSessionId (cleared

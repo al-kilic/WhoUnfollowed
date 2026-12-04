@@ -46,7 +46,7 @@ function Overview({ d }: { d: RadarData }) {
         <QuarterWrap w={wrap} current={d.snapshot} previous={d.previousSnapshot} locale={locale} isPro={hasPro} onClose={wrapState.close} />
       )}
       <StudioOverview
-        current={d.snapshot} previous={d.previousSnapshot} locale={locale}
+        current={d.snapshot} previous={d.previousSnapshot} earlier={d.earlierSnapshots} locale={locale}
         dateLabel={format(new Date(d.snapshot.exportedAt * 1000), 'MMM d, yyyy', dateLocale && { locale: dateLocale })}
         aboutLabel={dc.header.whatIsRadar} onAbout={() => setAbout(true)}
         {...(wrap ? { wrapLabel: getWrapContent(locale).chip, onWrap: wrapState.openManually, wrapRange: new Intl.DateTimeFormat(locale, { month: 'short' }).formatRange(new Date(wrap.start * 1000), new Date(wrap.end * 1000)) } : {})}

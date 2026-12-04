@@ -52,6 +52,17 @@ describe('runHealthChecks', () => {
     expect(found).not.toContainEqual(expect.objectContaining({ id: 'second_export' }));
   });
 
+  it('never calls a former follower "never followed back"', () => {
+    const old = names('o', 9, 900); // under 10, so the follow-year check stays out
+    const earlier = snap(old.slice(0, 4), old, { exportedAt: NOW - 120 * DAY });
+    const f = runHealthChecks({ current: snap([], old), earlier: [earlier], now: NOW }).find(x => x.id === 'old_one_way')!;
+    expect(f.params.count).toBe(5);
+    expect(f.accounts.map(a => a.username)).not.toContain('o0');
+    // Below the 5-account floor once the former followers are out.
+    const most = snap(old.slice(0, 6), old, { exportedAt: NOW - 120 * DAY });
+    expect(runHealthChecks({ current: snap([], old), previous: most, now: NOW }).map(x => x.id)).not.toContain('old_one_way');
+  });
+
   it('ignores a previous export from another platform', () => {
     const prev = snap(names('m', 100), [], { platform: 'threads' });
     expect(ids(snap([], []), prev)).toContain('second_export');

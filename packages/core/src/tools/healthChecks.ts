@@ -35,6 +35,9 @@ export interface HealthInput {
   current: ParsedSnapshot;
   // The previous export of the same platform, if any.
   previous?: ParsedSnapshot | undefined;
+  // Every older export of the same platform (may include `previous`). Used to
+  // tell "never followed back" apart from "followed you, then left".
+  earlier?: ParsedSnapshot[] | undefined;
   now?: number; // epoch seconds
 }
 
@@ -53,6 +56,22 @@ interface Ctx {
   followerSet: Set<string>;
   followingSet: Set<string>;
   oneWay: Account[]; // you follow, they don't follow back
+  // One-way now, but a follower in an earlier export: they did follow back.
+  formerFollowers: Set<string>;
+}
+
+// Accounts that follow you in no export now but did in an earlier one of the
+// same platform. They are unfollowers (or left out by Instagram), never
+// "didn't follow back".
+export function formerFollowerSet(current: ParsedSnapshot, earlier: readonly ParsedSnapshot[]): Set<string> {
+  const now = new Set(current.followers.map(a => a.username));
+  const platform = snapshotPlatform(current);
+  const out = new Set<string>();
+  for (const s of earlier) {
+    if (s.exportedAt >= current.exportedAt || snapshotPlatform(s) !== platform) continue;
+    for (const a of s.followers) if (!now.has(a.username)) out.add(a.username);
+  }
+  return out;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -66,14 +85,14 @@ const stalePending: Rule = ({ current, now }) => {
 };
 
 // The follow year with the worst follow-back rate (at least 10 follows).
-const followBackGapYear: Rule = ({ current, followerSet }) => {
+const followBackGapYear: Rule = ({ current, followerSet, formerFollowers }) => {
   const byYear = new Map<number, { total: number; oneWay: Account[] }>();
   for (const a of current.following) {
     if (a.followedAt === null) continue;
     const y = new Date(a.followedAt * 1000).getUTCFullYear();
     const b = byYear.get(y) ?? { total: 0, oneWay: [] };
     b.total++;
-    if (!followerSet.has(a.username)) b.oneWay.push(a);
+    if (!followerSet.has(a.username) && !formerFollowers.has(a.username)) b.oneWay.push(a);
     byYear.set(y, b);
   }
   let worst: { year: number; total: number; oneWay: Account[] } | null = null;
@@ -88,8 +107,8 @@ const followBackGapYear: Rule = ({ current, followerSet }) => {
   return { id: 'follow_back_gap_year', impact: clamp(30 + pct / 2), params: { year: worst.year, total: worst.total, count: worst.oneWay.length, pct }, accounts: worst.oneWay };
 };
 
-const oldOneWay: Rule = ({ oneWay, now }) => {
-  const old = oneWay.filter(a => a.followedAt !== null && ageDays(a.followedAt, now) >= 730);
+const oldOneWay: Rule = ({ oneWay, formerFollowers, now }) => {
+  const old = oneWay.filter(a => !formerFollowers.has(a.username) && a.followedAt !== null && ageDays(a.followedAt, now) >= 730);
   if (old.length < 5) return null;
   return { id: 'old_one_way', impact: clamp(35 + old.length / 4), params: { count: old.length }, accounts: old };
 };
@@ -117,7 +136,7 @@ const mutualsLost: Rule = ({ current, previous }) => {
 
 // A single day in the last 2 years where you followed 30+ accounts. Bursts
 // like that are what spam filters look for, and they rarely follow back.
-const followBurst: Rule = ({ current, now, followerSet }) => {
+const followBurst: Rule = ({ current, now, followerSet, formerFollowers }) => {
   const byDay = new Map<string, Account[]>();
   for (const a of current.following) {
     if (a.followedAt === null || ageDays(a.followedAt, now) > 730) continue;
@@ -129,8 +148,9 @@ const followBurst: Rule = ({ current, now, followerSet }) => {
   let best: [string, Account[]] | null = null;
   for (const e of byDay) if (!best || e[1].length > best[1].length) best = e;
   if (!best || best[1].length < 30) return null;
-  const back = best[1].filter(a => followerSet.has(a.username)).length;
-  return { id: 'follow_burst', impact: clamp(25 + best[1].length / 3), params: { date: best[0], count: best[1].length, followedBack: back }, accounts: best[1].filter(a => !followerSet.has(a.username)) };
+  const backed = (u: string) => followerSet.has(u) || formerFollowers.has(u);
+  const back = best[1].filter(a => backed(a.username)).length;
+  return { id: 'follow_burst', impact: clamp(25 + best[1].length / 3), params: { date: best[0], count: best[1].length, followedBack: back }, accounts: best[1].filter(a => !backed(a.username)) };
 };
 
 // People who followed you in the last 30 days and you never followed back.
@@ -161,7 +181,7 @@ const RULES: Rule[] = [
   followBurst, fansUnanswered, ratioImbalance, followingLimit, secondExport,
 ];
 
-export function runHealthChecks({ current, previous, now = Math.floor(Date.now() / 1000) }: HealthInput): HealthFinding[] {
+export function runHealthChecks({ current, previous, earlier, now = Math.floor(Date.now() / 1000) }: HealthInput): HealthFinding[] {
   const followerSet = new Set(current.followers.map(a => a.username));
   const followingSet = new Set(current.following.map(a => a.username));
   const ctx: Ctx = {
@@ -172,6 +192,7 @@ export function runHealthChecks({ current, previous, now = Math.floor(Date.now()
     followerSet,
     followingSet,
     oneWay: current.following.filter(a => !followerSet.has(a.username)),
+    formerFollowers: formerFollowerSet(current, [...(earlier ?? []), ...(previous ? [previous] : [])]),
   };
   const ranked = RULES.map(r => r(ctx))
     .filter((f): f is HealthFinding => f !== null)

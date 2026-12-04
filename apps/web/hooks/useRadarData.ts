@@ -54,6 +54,15 @@ export function useRadarData(userId: string | null) {
       .sort((a, b) => b.data.exportedAt - a.data.exportedAt)[0]?.data;
   }, [platformSnapshots, snapshot]);
 
+  // Every older export of this platform, one per date (the same export can be
+  // saved twice), so "followed you before" sees the whole history.
+  const earlierSnapshots = useMemo(() => {
+    if (!snapshot) return [];
+    const byDate = new Map<number, typeof snapshot>();
+    for (const s of platformSnapshots) if (s.data.exportedAt < snapshot.exportedAt) byDate.set(s.data.exportedAt, s.data);
+    return [...byDate.values()];
+  }, [platformSnapshots, snapshot]);
+
   const emptyPlatforms = allPlatforms.filter(p =>
     !snapshots.some(s => snapshotPlatform(s.data) === p) && !(snapshot && snapshotPlatform(snapshot) === p),
   );
@@ -76,7 +85,7 @@ export function useRadarData(userId: string | null) {
   }, [snapshot]);
 
   return {
-    loading: sample ? false : loading, snapshot, snapshots, snapshotsLoaded, platform, platformSnapshots, previousSnapshot,
+    loading: sample ? false : loading, snapshot, snapshots, snapshotsLoaded, platform, platformSnapshots, previousSnapshot, earlierSnapshots,
     emptyPlatforms, switchPlatform, onPlatformWithData: !!snapshot && !emptyPlatforms.includes(platform),
     ...lists,
   };

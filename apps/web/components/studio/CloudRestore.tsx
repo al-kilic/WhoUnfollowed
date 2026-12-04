@@ -6,6 +6,7 @@ import { useCloudSync } from '@/hooks/useCloudSync';
 import { useSnapshotList, useSnapshotsLoaded, restoreSnapshot } from '@/hooks/useSnapshots';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import type { CloudSnapshotMeta } from '@/app/api/sync/actions';
+import { localCloudIds } from '@/lib/snapshotDedupe';
 import { useStudio } from './StudioContext';
 
 // A signed-in Pro member on a device with none of their synced exports (a new
@@ -34,7 +35,7 @@ export function CloudRestore() {
 
   const missing = useMemo(() => {
     if (!cloud || !localLoaded) return [];
-    const have = new Set(local.map((s) => s.cloudId).filter(Boolean));
+    const have = localCloudIds(local);
     return cloud.filter((m) => !have.has(m.id));
   }, [cloud, local, localLoaded]);
 
