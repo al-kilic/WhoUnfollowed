@@ -147,6 +147,31 @@ Full policy: [whounfollowed.co/privacy](https://whounfollowed.co/privacy).
 
 The full web app is open source. Clone the repo, copy the variables from `.env.example`, and run `pnpm dev` (or build the Docker image for production).
 
+### Docker quickstart
+
+`ops/Dockerfile` builds a self-contained production image of the web app (Node 20, pnpm, Next.js standalone output). From the repository root:
+
+```bash
+docker build -f ops/Dockerfile -t whounfollowed .
+```
+
+Run it with the two variables the free tier needs:
+
+```bash
+docker run -p 3000:3000 \
+  -e NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+  -e NEXT_PUBLIC_PAYMENTS_ENABLED=false \
+  whounfollowed
+```
+
+- `NEXT_PUBLIC_SITE_URL` is used for canonical URLs and OG tags.
+- `NEXT_PUBLIC_PAYMENTS_ENABLED=false` keeps every feature free; Stripe stays disabled.
+- `RESEND_API_KEY` is optional — without it, email features are silently skipped.
+- For the full production stack (Postgres, auth, email, Stripe), see `ops/.env.example` for the required `DATABASE_URL`, `POSTGRES_*`, `AUTH_SECRET` and `CRON_SECRET`.
+
+The image listens on port **3000**. The first build takes a while (pnpm install + Next.js build); the final image runs as a non-root user.
+
+
 **Included out of the box:** the entire free tier, plus Radar, snapshot comparison, the triage workflow, and CSV export, all running locally.
 
 **Requires backend infrastructure:** Pro features depend on a server by design. Cross-device snapshot history, email alerts on new unfollowers, and long-term trend charts store data server-side and will not work in a purely local build unless you run the backend yourself.
