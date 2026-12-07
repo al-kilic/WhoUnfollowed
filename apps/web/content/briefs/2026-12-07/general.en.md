@@ -1,0 +1,22 @@
+# AI labels now cost reach, Threads lets you start a community, and social sold more on Cyber Monday
+
+Covers November 30 to December 6, 2026.
+
+## This week
+
+- **Unlabeled realistic AI images now lose recommendations on Instagram.** On December 2, Instagram added photorealistic AI images to the content that must carry an AI label (realistic video and audio already did). Realistic AI content without the label becomes ineligible for recommendations until you add it, and an account that keeps posting it can lose recommendations for its whole profile. Minor AI edits and clearly stylized looks (cartoon, animation) don't need a label. Instagram and Edits will also warn you before posting when a file carries AI signals. Why it matters: recommendations are how people who don't follow you find you, so one unlabeled post can quietly cut your reach. Do this: label anything made with AI that someone could take for a real photo or video, and if you get a notice you think is wrong, request a review instead of deleting the post. [Instagram, Dec 2](https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content)
+- **Anyone can now propose a community on Threads.** Since December 1, you can nominate a topic and ask people to vote for it to become a Threads community. Meta still reviews nominations and hasn't said how many votes it takes. Communities now show up in For You and Search, new users are asked their interests and pointed to communities, and posts can have members-only replies. Why it matters: a community is a room full of people who care about your topic and mostly don't follow you yet. Do this: search Threads for a community in your topic and join it. If there isn't one, nominate it and share the nomination once. [Meta, Dec 1](https://about.fb.com/news/2026/12/new-ways-to-find-start-and-join-communities-on-threads/)
+- **Social media made the biggest gain on Cyber Monday.** Adobe counted a record $15.6 billion in US online spending on Cyber Monday (November 30). Social media had the biggest jump in share of revenue, up 26% on last year to 4.5%, and affiliates and partners (which include creators) drove 25.1%. Why it matters: people now buy from posts more than ever, and they buy from people they trust, not from ads. Do this: when you recommend something this month, say why you use it and who it is not for. That is what makes a recommendation worth acting on. [Adobe, Dec 1](https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record)
+- **TikTok launched a checker for its own AI content and a likeness alert for creators.** On December 4, TikTok released a free tool where anyone can upload an image or video to see whether it was made or edited with TikTok's AI features (it can't detect other AI tools). It also started rolling out Likeness Detection: eligible creators verify their ID and get notified about content or accounts that may be using their face. Why it matters: if someone copies your face or your videos with AI, you now have a way to find it. Do this: open TikTok's Tools & Guides and check whether your account is eligible for Likeness Detection. [TikTok, Dec 4](https://newsroom.tiktok.com/TikTok-more-tools-to-provide-clarity-and-control-around-ai-generated-content?lang=en-150)
+
+## 5 post ideas
+
+- **Reel, the raw file:** show the unedited photo or clip, then the final, with every change named on screen. Hook: "No AI in this one. Here is the file straight out of the camera."
+- **Carousel, the most saved post of my year:** the post, the numbers, and what you think made people save it. Hook: "My most saved post this year almost didn't go up."
+- **Threads post, the community check:** ask whether people in your topic would join a Threads community for it, and nominate it if they say yes. Hook: "If there was a Threads community for this, would you join?"
+- **Story question box, January requests:** ask what people want to see from you next month and answer the best ones as posts. Hook: "Tell me what to make in January."
+- **Reel, things I actually used this year:** three items you used every week, no sponsors, with the honest downside of each. Hook: "Not a gift guide. Just what survived the whole year."
+
+## One thing to try this week
+
+Join (or nominate) one Threads community in your topic and post there three times this week: one question, one useful answer, one thing you made. At the end of the week, upload a new export and check how many new followers came from Threads compared with last week.

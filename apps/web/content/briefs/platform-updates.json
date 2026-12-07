@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-07",
   "items": [
     {
       "id": "ig-edit-story-after-posting",
@@ -21,7 +21,7 @@
       "summary": "Content protection: eligible creators who enroll get alerts when someone reposts their original videos. It only covers uploads made after enrolling.",
       "status": "rolling_out",
       "firstSeen": "2026-11-17",
-      "lastVerified": "2026-11-23",
+      "lastVerified": "2026-12-07",
       "statusChangedAt": null,
       "source": "https://www.socialmediatoday.com/news/meta-expands-content-protection-to-instagram/874965/",
       "note": "eligible creators only, check the Professional Dashboard",
@@ -116,6 +116,97 @@
       "statusChangedAt": null,
       "source": "https://techcrunch.com/2026/11/24/threads-comes-to-ipad-and-takes-a-page-from-xs-playbook-with-cashtags/",
       "note": "rolling out gradually",
+      "supersedes": null
+    },
+    {
+      "id": "ig-ai-label-photorealistic-images",
+      "platform": "instagram",
+      "kind": "policy",
+      "summary": "Photorealistic AI images now need an AI label, like realistic AI video and audio. Unlabeled realistic AI content can't be recommended until labeled; repeat cases can cost the whole profile recommendations.",
+      "status": "live",
+      "firstSeen": "2026-12-02",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content",
+      "note": "minor AI edits and clearly stylized content are exempt; 'minor' is not defined",
+      "supersedes": null
+    },
+    {
+      "id": "ig-captured-by-camera-label",
+      "platform": "instagram",
+      "kind": "feature",
+      "summary": "A 'Captured by Camera' label on posts and Reels Instagram can confirm were shot with the Instagram camera. Other cameras later. No label does not mean AI, and it does not affect reach.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-02",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content",
+      "note": "Instagram camera only for now",
+      "supersedes": null
+    },
+    {
+      "id": "ig-ai-signal-alerts",
+      "platform": "instagram",
+      "kind": "feature",
+      "summary": "Instagram and Edits warn creators before publishing when a file carries AI signals (such as C2PA or IPTC metadata), showing which signals and, when known, which tool added them.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-02",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content",
+      "note": "announced Dec 2, availability not stated",
+      "supersedes": null
+    },
+    {
+      "id": "threads-community-nominations",
+      "platform": "threads",
+      "kind": "feature",
+      "summary": "Anyone can nominate a topic to become a Threads community and others vote on it. Meta still reviews nominations and has not published a vote threshold. Communities now appear in For You and Search.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-01",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://about.fb.com/news/2026/12/new-ways-to-find-start-and-join-communities-on-threads/",
+      "note": null,
+      "supersedes": null
+    },
+    {
+      "id": "threads-members-only-replies",
+      "platform": "threads",
+      "kind": "feature",
+      "summary": "Community posts can limit replies to community members.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-01",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://about.fb.com/news/2026/12/new-ways-to-find-start-and-join-communities-on-threads/",
+      "note": "web support may come later",
+      "supersedes": null
+    },
+    {
+      "id": "tiktok-ai-content-checker",
+      "platform": "tiktok",
+      "kind": "feature",
+      "summary": "A free web checker: anyone can upload an image or video to see if it was made or edited with TikTok's own AI tools (C2PA and TikTok's invisible watermark). It cannot detect other AI tools.",
+      "status": "live",
+      "firstSeen": "2026-12-04",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://newsroom.tiktok.com/TikTok-more-tools-to-provide-clarity-and-control-around-ai-generated-content?lang=en-150",
+      "note": "in TikTok's Tools & Guides",
+      "supersedes": null
+    },
+    {
+      "id": "tiktok-likeness-detection",
+      "platform": "tiktok",
+      "kind": "feature",
+      "summary": "Likeness Detection: eligible creators and public figures verify their ID and get alerts about content or accounts that may use their face, then can report them.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-04",
+      "lastVerified": "2026-12-07",
+      "statusChangedAt": null,
+      "source": "https://newsroom.tiktok.com/TikTok-more-tools-to-provide-clarity-and-control-around-ai-generated-content?lang=en-150",
+      "note": "opt-in, eligible accounts only",
       "supersedes": null
     }
   ]
