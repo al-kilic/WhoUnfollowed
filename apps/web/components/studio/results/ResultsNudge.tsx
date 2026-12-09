@@ -11,14 +11,14 @@ import { useStudio } from '../StudioContext';
 // adds here: who left. Same look as a lock bar; the click opens the one
 // upgrade sheet. Counted when it is on screen, so the hidden desktop copy
 // never counts.
-export function ResultsNudge({ text, cta }: { text: string; cta: string }) {
+export function ResultsNudge({ text, cta, count }: { text: string; cta: string; count?: number | undefined }) {
   const { c, openUpgrade } = useStudio();
   const ref = useSeenOnce<HTMLDivElement>(() => track(Events.offerView, { placement: 'studio-results-top' }));
   return (
     <div ref={ref} className="s-lockbar s-rnudge">
       <Lock size={16} />
       <span style={{ flex: '1 1 200px' }}>{text}</span>
-      <button type="button" className="s-btn xs acc" onClick={() => openUpgrade('history')}>
+      <button type="button" className="s-btn xs acc" onClick={() => openUpgrade('history', count)}>
         <Sparkles size={14} />{cta}<span className="s-sr"> · {c.plan.proAi}</span>
       </button>
     </div>

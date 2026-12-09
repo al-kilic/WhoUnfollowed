@@ -35,6 +35,16 @@ export function platformOfTriageKey(key: number): Platform {
   return key < 0 ? 'threads' : 'instagram';
 }
 
+// The triage keys of the same platform's older exports, as a Dexie range
+// [lower, upper, includeLower, includeUpper]. Older Instagram exports have
+// smaller keys; Threads and TikTok keys are negated, so older ones are larger.
+export function olderTriageKeyRange(key: number): [number, number, boolean, boolean] {
+  const p = platformOfTriageKey(key);
+  if (p === 'instagram') return [0, key, false, false];
+  if (p === 'threads') return [key, 0, false, false];
+  return [key, -TIKTOK_KEY_OFFSET, false, true];
+}
+
 // Which app a profile link points to. Account rows only carry the href, so
 // this lets shared list components label links without extra props.
 export function platformOfHref(href: string): Platform {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Check, Lock, Sparkles, X } from 'lucide-react';
 import { PRO_AI_PRICE_USD, perMonth } from '@/lib/pricing';
@@ -14,7 +14,7 @@ type Billing = 'monthly' | 'yearly';
 
 // The one upgrade surface in Studio. Its title matches what was clicked; the
 // offer is always Pro AI (the old Pro is no longer sold).
-export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFeature | null; onClose: () => void; container: HTMLElement | null }) {
+export function UpgradeSheet({ feature, count, onClose, container }: { feature: SheetFeature | null; count?: number | undefined; onClose: () => void; container: HTMLElement | null }) {
   const { c, locale, tier, coach, earlyPrices } = useStudio();
   const s = c.sheet;
   // Early Lifetime members pay less for Pro AI (coupons applied at checkout,
@@ -25,6 +25,15 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
   // Radar and compare are already theirs: mark those bullets as included.
   const hasProAlready = tier === 'pro';
   const [billing, setBilling] = useState<Billing>('yearly');
+  // Phones start on monthly: since launch, phone visitors opened this sheet
+  // 26 times and never started a checkout with $99 a year preselected.
+  useEffect(() => {
+    if (feature) setBilling(window.matchMedia('(max-width: 640px)').matches ? 'monthly' : 'yearly');
+  }, [feature]);
+  // Opened from who left: lead with their real count and that bullet.
+  const left = feature === 'history' && typeof count === 'number' && count > 0 ? count : null;
+  const order = s.bullets.map((b, i) => ({ b, i }));
+  if (feature === 'history') order.unshift(...order.splice(1, 1));
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -50,11 +59,17 @@ export function UpgradeSheet({ feature, onClose, container }: { feature: SheetFe
               <Dialog.Title style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2, margin: 0 }}>
                 {feature ? s.titles[feature] : ''}
               </Dialog.Title>
+              {left !== null && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{s.leftCount(left.toLocaleString(locale))}</p>}
               {tier === 'pro' && !insider && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{s.legacyNote}</p>}
               {insider && earlyPrices && <p className="s-sub-t" style={{ margin: '6px 0 0' }}>{getYouContent(locale).early.sheet(`$${earlyPrices.monthly}`, `$${earlyPrices.yearly}`)}</p>}
             </div>
+            {left !== null && (
+              <div className="s-upsheet-left" aria-label={s.leftHidden} role="img">
+                {[62, 48, 55].map((w) => <span key={w} className="s-blur" aria-hidden="true">@{'x'.repeat(Math.round(w / 6))}</span>)}
+              </div>
+            )}
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 9 }}>
-              {s.bullets.map((b, i) => (
+              {order.map(({ b, i }) => (
                 <li key={b} className="s-row" style={{ alignItems: 'flex-start', fontSize: 13.5 }}>
                   <Check size={16} style={{ color: 'var(--accent)', marginTop: 1, flexShrink: 0 }} />
                   <span className="s-grow">{b}</span>

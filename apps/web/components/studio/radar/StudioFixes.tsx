@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { runHealthChecks, type HealthFinding } from '@ig-tracker/core';
 import { ChevronDown, ChevronUp, Copy, MessageCircle, Users } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { PLATFORM_NAME, snapshotPlatform } from '@/lib/platform';
+import { PLATFORM_NAME, snapshotPlatform, triageKeyOf } from '@/lib/platform';
+import { useTriage, type TriageMap } from '@/hooks/useTriage';
 import { getRadarPageContent } from '@/components/radar/radar.content';
 import { getHealthCheckContent } from '@/components/tools/healthCheck.content';
 import { fill, fmt } from '@/components/tools/ToolCard';
@@ -59,13 +60,26 @@ function listHref(id: string): string {
   return '/app/results?tab=noBack';
 }
 
+// Accounts already dealt with on Results drop out of the fixes: unfollowed or
+// deactivated everywhere, "keep" only on the unfollow-style fixes.
+function unmarked(f: HealthFinding, triage: TriageMap): HealthFinding {
+  if (!triage.size || !f.accounts.length) return f;
+  const keepOk = LEFT.has(f.id) || f.id === 'fans_unanswered' || f.id === 'stale_pending';
+  return { ...f, accounts: f.accounts.filter((a) => { const m = triage.get(a.username); return !(m === 'done' || m === 'deactivated' || (m === 'let_it_slide' && !keepOk)); }) };
+}
+
 export function StudioFixes({ d }: { d: RadarData }) {
   const { locale, hasPro, openUpgrade } = useStudio();
   const p = getRadarPagesContent(locale).fx;
   const sw = getRadarPageContent(locale).sweep;
   const hc = getHealthCheckContent(locale);
   const all = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot, earlier: d.earlierSnapshots }), [d.snapshot, d.previousSnapshot, d.earlierSnapshots]);
-  const findings = all.filter((f) => f.id !== 'second_export');
+  const { triage } = useTriage(triageKeyOf(d.snapshot));
+  const raw = all.filter((f) => f.id !== 'second_export');
+  const shown = raw.map((f) => unmarked(f, triage));
+  // A fix whose every account is marked is done; drop it.
+  const findings = shown.filter((f, i) => f.accounts.length > 0 || raw[i]!.accounts.length === 0);
+  const hiddenCount = new Set(raw.flatMap((f, i) => f.accounts.filter((a) => !shown[i]!.accounts.includes(a)).map((a) => a.username))).size;
   const nudge = all.find((f) => f.id === 'second_export');
   const app = PLATFORM_NAME[snapshotPlatform(d.snapshot)];
   const [open, setOpen] = useState<number | null>(null);
@@ -97,7 +111,7 @@ export function StudioFixes({ d }: { d: RadarData }) {
         </div>
       </section>
       <section className="s-card">
-        <p className="s-sub-t" style={{ margin: 0, padding: '12px 16px', fontSize: 12.5, borderBottom: '1px solid var(--line)' }}>{p.from(exported, ageDays)}</p>
+        <p className="s-sub-t" style={{ margin: 0, padding: '12px 16px', fontSize: 12.5, borderBottom: '1px solid var(--line)' }}>{p.from(exported, ageDays)}{hiddenCount > 0 && ` ${p.marked(hiddenCount.toLocaleString(locale))}`}</p>
         {locked && findings.length > FREE_FIXES && <div style={{ padding: 12 }}><LockBar feature="radar" text={getRadarPagesContent(locale).lock.fixes} /></div>}
         {findings.length === 0 ? <p className="s-pad s-sub-t" style={{ margin: 0 }}>{p.allClear}</p> : (
           <ol className="s-fxl">
@@ -128,7 +142,7 @@ export function StudioFixes({ d }: { d: RadarData }) {
                           {f.accounts.length > CHIPS && (
                             // Who left is Pro AI (as on Results), so free accounts get the offer instead of the rest.
                             <button type="button" className="s-lnk" style={{ fontSize: 12.5, background: 'none', border: 0, padding: '4px 6px', cursor: 'pointer' }} aria-expanded={full === i}
-                              onClick={() => (locked && LEFT.has(f.id) ? openUpgrade('history') : setFull(full === i ? null : i))}>
+                              onClick={() => (locked && LEFT.has(f.id) ? openUpgrade('history', f.accounts.length) : setFull(full === i ? null : i))}>
                               {full === i ? p.less : `+${(f.accounts.length - CHIPS).toLocaleString(locale)}`}
                             </button>
                           )}

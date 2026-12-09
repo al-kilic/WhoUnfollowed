@@ -258,6 +258,8 @@ html.dark .studio {
   .s-sheet.s-upsheet .s-b { padding-bottom: 0; }
   .s-sheet.s-upsheet .s-upsheet-act { position: sticky; bottom: 0; margin: 0 -22px; padding: 12px 22px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
 }
+.s-upsheet-left { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; }
+.s-upsheet-left .s-blur { filter: blur(5px); user-select: none; color: var(--mute); }
 @keyframes s-upsheet-in { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .s-sheet.s-upsheet { animation: none; } }
 .s-ch { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }

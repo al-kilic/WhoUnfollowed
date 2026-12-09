@@ -77,7 +77,7 @@ function Lists({ d }: { d: RadarData }) {
   const unfollowed = [...triage.values()].filter((s) => s === 'done').length;
   const csv = () => {
     // The names of who left are Pro AI, so they can't leave by CSV either.
-    if (!hasPro && tab === 'left') { openUpgrade('history'); return; }
+    if (!hasPro && tab === 'left') { openUpgrade('history', lists.left.length); return; }
     if (!hasPro && freeCsvExportUsed()) { openUpgrade('radar'); return; }
     downloadCsv(rows, `${tab}-${d.snapshot.exportedAt}.csv`);
     if (!hasPro) markFreeCsvExportUsed();
@@ -106,7 +106,7 @@ function Lists({ d }: { d: RadarData }) {
       <TikTokCapNotice snapshot={d.snapshot} locale={locale} />
       {/* Free: the who-left offer above the list on phones (see ResultsNudge). */}
       {!hasPro && (cmp && counts.left > 0
-        ? <ResultsNudge text={t.leftLocked(n(counts.left))} cta={t.nudgeNames} />
+        ? <ResultsNudge text={t.leftLocked(n(counts.left))} cta={t.nudgeNames} count={counts.left} />
         : <ResultsNudge text={t.secondExport} cta={t.nudgeNext} />)}
 
       <div className="s-grid s-gres">
@@ -148,7 +148,7 @@ function Lists({ d }: { d: RadarData }) {
           {tab === 'left' && cmp && <p className="s-pad s-sub-t" style={{ margin: 0, paddingBottom: 0, fontSize: 12.5 }}>{t.leftNote(cmp.missingBefore.length ? n(cmp.missingBefore.length) : null)}</p>}
           {tab === 'left' && !cmp ? <p className="s-pad s-sub-t" style={{ margin: 0 }}>{t.needTwo}</p>
             // Free: who left is counted, the names come with Pro AI.
-            : tab === 'left' && !hasPro ? <div className="s-pad"><LockBar feature="history" text={t.leftLocked(n(counts.left))} /></div> : (
+            : tab === 'left' && !hasPro ? <div className="s-pad"><LockBar feature="history" text={t.leftLocked(n(counts.left))} count={counts.left} /></div> : (
             <ResultsScroll shown={Math.min(shown, rows.length)} total={rows.length} onMore={() => setShown((k) => k + PAGE)} countLabel={t.showing(n(Math.min(shown, rows.length)), n(rows.length))} resetKey={`${tab}|${q}|${sort.key}|${sort.asc}|${filter}`}>
             <div className="s-rlist">
               {rows.slice(0, shown).map((x) => (
