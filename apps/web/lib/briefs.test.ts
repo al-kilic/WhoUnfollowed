@@ -18,6 +18,7 @@ beforeAll(async () => {
   await writeFile(path.join(week, 'general.en.md'), '# General EN');
   await writeFile(path.join(week, 'general.es.md'), '# General ES');
   await writeFile(path.join(week, 'fitness.en.md'), '# Fitness EN');
+  await writeFile(path.join(week, 'images.json'), JSON.stringify({ general: { hero: ['g-hero', '../etc/passwd'], news: ['g-news', 'Bad Key'] } }));
   await mkdir(path.join(root, '2026-11-09')); // no index.json: ignored
   await mkdir(path.join(root, 'drafts')); // not a date: ignored
 });
@@ -58,5 +59,11 @@ describe('getBrief', () => {
   it('rejects anything that is not a date, so paths cannot escape the folder', async () => {
     expect(await getBrief('../2026-11-16', 'en', true, root)).toBeNull();
     expect(await getBrief('2026-11-09', 'en', true, root)).toBeNull();
+  });
+
+  it('reads this week\'s photos as safe site paths, null when there are none', async () => {
+    const b = await getBrief('2026-11-16', 'en', true, root);
+    expect(b?.editions.find((e) => e.id === 'general')?.images).toEqual({ hero: ['/briefs/2026-11-16/g-hero.jpg'], news: ['/briefs/2026-11-16/g-news.jpg', null] });
+    expect(b?.editions.find((e) => e.id === 'fitness')?.images).toBeNull();
   });
 });

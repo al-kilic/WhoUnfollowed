@@ -73,6 +73,14 @@ export function parseBriefCards(md: string): BriefCards | null {
   return { title, lead: intro[0] ?? null, sections: secs.map((s) => s.name), news, ideas, tryThis };
 }
 
+// This week's photos for an edition (content/briefs/<date>/images.json, files in
+// public/briefs/<date>/), picked per topic by the weekly-brief skill. Paths are
+// site-relative. Missing ones fall back to the bundled photos below.
+export interface BriefImages { hero: string[]; news: (string | null)[] }
+export function briefImage(images: BriefImages | null | undefined, kind: 'hero' | 'news', i: number, seed: string): string {
+  return images?.[kind][i] ?? briefPhoto(`${seed}:${kind}:${i}`);
+}
+
 // A bundled photo for a card, picked the same way every time (no hotlinking).
 export const BRIEF_PHOTOS = ['ph01', 'ph02', 'ph03', 'ph04', 'ph05', 'ph06', 'ph07', 'ph08', 'ph09', 'ph10'].map((n) => `/home/post/${n}.jpg`);
 export function briefPhoto(seed: string): string {

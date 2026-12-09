@@ -4,6 +4,8 @@ import { localizedPathname } from '@/i18n/localizedPathname';
 import { C, emailLayout, escapeHtml, type EmailResult } from './templates';
 import { getBriefEmailContent, getCheckinEmailContent, getPostingEmailContent, type CheckinEmailContent, type PostFormatLabel } from './proAiContent';
 import { PLATFORM_NAME } from '@/lib/platform';
+import { parseBriefCards, type BriefImages } from '@/lib/briefCards';
+import { briefNewsletterHtml, briefNewsletterText } from './briefNewsletter';
 import type { Platform } from '@ig-tracker/core';
 import { subscriptionConfirmationEmail, type SubscriptionConfirmation } from './billingTemplates';
 import type { GoalProgress } from '@/lib/ai/goalMath';
@@ -90,11 +92,21 @@ export function briefHeaders(links: ReturnType<typeof briefLinks>): Record<strin
   return links.oneClick ? { 'List-Unsubscribe': `<${links.oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined;
 }
 
-export function briefEmail(opts: { date: string; locale: AppLocale; token?: string | null }): EmailResult & { headers?: Record<string, string> } {
+// With `edition` (the member's edition markdown and its name) the email is the
+// full newsletter; without it, or when the markdown has an unusual shape, it
+// falls back to the short "the brief is out" notice.
+export function briefEmail(opts: { date: string; locale: AppLocale; token?: string | null; edition?: { id: string; name: string; markdown: string; images?: BriefImages | null } | null }): EmailResult & { headers?: Record<string, string> } {
   const c = getBriefEmailContent(opts.locale);
   const label = new Date(`${opts.date}T12:00:00Z`).toLocaleDateString(opts.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const links = briefLinks(opts);
   const url = links.open;
+  const cards = opts.edition ? parseBriefCards(opts.edition.markdown) : null;
+  if (opts.edition && cards) {
+    const headers = briefHeaders(links);
+    const html = briefNewsletterHtml(cards, { c, seed: `${opts.date}:${opts.edition.id}`, images: opts.edition.images, locale: opts.locale, edition: opts.edition.name, dateLabel: label, openUrl: url, unsubscribeUrl: links.unsubscribePage, preview: cards.news[0]?.title ?? c.preview });
+    const text = [briefNewsletterText(cards, c, url), c.footer, links.unsubscribePage ? `${c.unsubscribe}: ${links.unsubscribePage}` : ''].filter(Boolean).join('\n\n');
+    return { subject: c.subjectTitle(cards.title), html, text, ...(headers ? { headers } : {}) };
+  }
   const unsub = links.unsubscribePage
     ? ` <a href="${links.unsubscribePage}" style="color:${C.mute};text-decoration:underline;">${c.unsubscribe}</a>`
     : '';

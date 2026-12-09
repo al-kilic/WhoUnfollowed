@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, FlaskConical, Lightbulb, Lock, Megaphone, Newsp
 import { Link } from '@/i18n/navigation';
 import { parseBlocks, renderInline } from '@/lib/miniMarkdown';
 import type { Brief } from '@/lib/briefs';
+import type { BriefImages } from '@/lib/briefCards';
 import { useStudio } from '../StudioContext';
 import { PageHead } from '../PageHead';
 import { LockBar } from '../Lock';
@@ -62,9 +63,9 @@ function Edition({ markdown }: { markdown: string }) {
 }
 
 // Cards when the edition has the usual shape, plain sections otherwise.
-function EditionView({ markdown, seed }: { markdown: string; seed: string }) {
+function EditionView({ markdown, seed, images }: { markdown: string; seed: string; images: BriefImages | null }) {
   const cards = parseBriefCards(markdown);
-  return cards ? <BriefCardsView cards={cards} seed={seed} /> : <Edition markdown={markdown} />;
+  return cards ? <BriefCardsView cards={cards} seed={seed} images={images} /> : <Edition markdown={markdown} />;
 }
 
 // The three visuals of the sample brief, drawn with shapes only (no photos).
@@ -143,7 +144,7 @@ export function BriefView({ brief, dates }: { brief: Brief | null; dates: string
               ))}
             </div>
           )}
-          {current.markdown ? <EditionView markdown={current.markdown} seed={`${brief.date}:${current.id}`} /> : <LockBar feature="coach" text={k.locked} />}
+          {current.markdown ? <EditionView markdown={current.markdown} seed={`${brief.date}:${current.id}`} images={current.images} /> : <LockBar feature="coach" text={k.locked} />}
         </>
       )}
       {dates.length > 1 && (

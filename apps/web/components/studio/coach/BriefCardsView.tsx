@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { ArrowUpRight, Camera, FlaskConical, GalleryHorizontal, Hash, Images, MessageSquareText, Music2, PenLine, Sparkles, Target, Zap } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { renderInline } from '@/lib/miniMarkdown';
-import { briefPhoto, type BriefCards, type IdeaFormat } from '@/lib/briefCards';
+import { briefImage, type BriefCards, type BriefImages, type IdeaFormat } from '@/lib/briefCards';
 import { PlatformIcon } from '@/components/PlatformIcon';
 import { useStudio } from '../StudioContext';
 import { getBriefCardsContent } from './briefCards.content';
@@ -14,7 +14,7 @@ const link = { color: 'var(--accent)' };
 
 // One weekly brief edition as cards: a hero, the changes with why and what
 // to do, the post ideas by format with their hook, and one thing to try.
-export function BriefCardsView({ cards, seed }: { cards: BriefCards; seed: string }) {
+export function BriefCardsView({ cards, seed, images }: { cards: BriefCards; seed: string; images?: BriefImages | null }) {
   const { locale } = useStudio();
   const k = getBriefCardsContent(locale);
   return (
@@ -26,7 +26,7 @@ export function BriefCardsView({ cards, seed }: { cards: BriefCards; seed: strin
           {cards.lead && <p>{renderInline(cards.lead, link)}</p>}
         </div>
         <div className="s-bhero-art" aria-hidden="true">
-          {[0, 1, 2].map((i) => <span key={i} className={`p${i}`}><Image src={briefPhoto(`${seed}:hero:${i}`)} alt="" fill sizes="180px" /></span>)}
+          {[0, 1, 2].map((i) => <span key={i} className={`p${i}`}><Image src={briefImage(images, 'hero', i, seed)} alt="" fill sizes="180px" /></span>)}
         </div>
       </section>
 
@@ -36,7 +36,7 @@ export function BriefCardsView({ cards, seed }: { cards: BriefCards; seed: strin
           <div className="s-bnews">
             {cards.news.map((n, i) => (
               <article key={n.title || i} className="s-bnc" style={{ ['--dl' as string]: `${i * 70}ms` }}>
-                <div className="s-bnc-img"><Image src={briefPhoto(`${seed}:news:${i}`)} alt="" fill sizes="(max-width: 700px) 100vw, 360px" /><span className="s-bnc-chips">{n.platforms.map((p) => <span key={p} className="s-bchip">{p !== 'meta' && <PlatformIcon platform={p} size={11} />}{k.platforms[p]}</span>)}</span></div>
+                <div className="s-bnc-img"><Image src={briefImage(images, 'news', i, seed)} alt="" fill sizes="(max-width: 700px) 100vw, 360px" /><span className="s-bnc-chips">{n.platforms.map((p) => <span key={p} className="s-bchip">{p !== 'meta' && <PlatformIcon platform={p} size={11} />}{k.platforms[p]}</span>)}</span></div>
                 <div className="s-bnc-body">
                   <h4>{n.title}</h4>
                   {n.body && <p className="s-bnc-p">{renderInline(n.body, link)}</p>}
