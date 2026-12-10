@@ -892,6 +892,14 @@ html.light .hm .up-ic{color:var(--accent);background:linear-gradient(160deg,#fff
 .hm .wchip svg{animation:hm-tick 4s steps(8) infinite}
 .hm .blip[data-b="1"]{--c:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.hm .wchip svg{animation:none}}
+.hm .chk{padding-block:clamp(40px,5vw,72px)}
+.hm .chk-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.hm .chk h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.035em;margin:8px 0 12px}
+.hm .chk p{color:var(--mute);font-size:15px;line-height:1.65;max-width:52ch}
+.hm .chk ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
+.hm .chk li a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 4px;border-bottom:1px solid var(--line2);font-size:15px}
+.hm .chk li a:hover{color:var(--accent)}
+@media (max-width:760px){.hm .chk-g{grid-template-columns:minmax(0,1fr)}}
 .hm .qa{padding-block:clamp(56px,7vw,96px)}
 .hm .qa-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
 .hm .qa-h{display:grid;gap:8px;margin-bottom:16px}

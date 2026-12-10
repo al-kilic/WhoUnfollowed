@@ -15,6 +15,7 @@ import { HomeFlow } from './HomeFlow';
 import { HomePrivacy } from './HomePrivacy';
 import { HomePricing, type PricingFacts } from './HomePricing';
 import { HomeBeyond } from './HomeBeyond';
+import { HomeChecker } from './HomeChecker';
 import { HomeFaq, type FaqCat } from './HomeFaq';
 import { HomeFinal } from './HomeFinal';
 import { HomeFooter } from './HomeFooter';
@@ -45,6 +46,7 @@ export function HomePage({ locale, isPro, stats, legacy, pricing, faq }: {
         <HomePrivacy c={c.privacy} />
         <HomeBeyond c={c.beyond} price={`$${pricing.price.monthly}`} />
         <HomePricing c={c.pricing} f={pricing} />
+        <HomeChecker c={c.checker} />
         <HomeFaq c={c.faq} items={faq} g={getGuidesSectionContent(locale)} />
         <HomeFinal c={c.final} />
       </main>

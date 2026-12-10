@@ -15,7 +15,7 @@ export const EN = {
   },
   hero: {
     eyebrow: ['No password', 'Open source', 'Free'],
-    h1a: "See who doesn't", h1b: 'follow you back', h1c: 'without sharing your', h1e: 'password', h1p: 'on Instagram, Threads or TikTok',
+    h1a: 'See who', h1b: 'unfollowed you', h1c: 'without sharing your', h1e: 'password', h1p: "and who doesn't follow back on Instagram, Threads or TikTok",
     dropAria: 'Upload your export ZIP', dropT: 'Drop your export ZIP here', dropDrag: 'Let go to read it', dropB: 'The file the app emails you, as it is.',
     noUnzip: "Don't unzip it", allTime: 'Date range: All time', choose: 'Choose file',
     parseTitle: 'Reading {name}', parseLines: ['Opening the ZIP', 'followers_1.json', 'following.json', 'Comparing both lists'], parseNote: 'Stays on your device. Nothing is uploaded.',
@@ -131,6 +131,17 @@ export const EN = {
     credits: '**Generous monthly use:** resets every month', seeAll: 'See everything in Pro AI', start: 'Start Pro AI',
     launchNote: 'Launch price until {date}, then {price} {per}. Join before and keep yours.', topup: 'Use your coach a lot? Refill a full month for half price, {p}, valid {m} months.',
   },
+  // English only (search wording). es.ts and pt.ts set this to null.
+  checker: {
+    lab: 'Unfollower checker', h2: 'An Instagram unfollower tracker with no login.',
+    p: 'Most unfollow trackers and checkers ask you to sign in to Instagram. This one reads the follower files Instagram gives you, inside your browser. You get your non-followers right away, and a newer export later shows who unfollowed you.',
+    links: [
+      ['/blog/how-to-see-who-unfollowed-you-on-instagram', 'How to see who unfollowed you on Instagram'],
+      ['/blog/who-doesnt-follow-you-back-on-instagram', "See who doesn't follow you back on Instagram"],
+      ['/blog/best-app-to-see-who-unfollowed-me-on-instagram-without-password', 'The best app to see who unfollowed you, without your password'],
+      ['/instagram', 'Instagram followers vs following, explained'],
+    ],
+  } as { lab: string; h2: string; p: string; links: string[][] } | null,
   faq: {
     lab: 'Frequently Asked Questions', h2: 'The honest answers.', cats: ['Privacy', 'How It Works', 'Pro AI'], showAll: 'Show all {n} questions', showFewer: 'Show fewer',
     items: {
@@ -144,7 +155,9 @@ export const EN = {
       product: [
         ['Why All time?', 'A shorter date range leaves followers out, so the list would be wrong.'],
         ['Will it remind me to post?', 'Yes. Pro AI reminds you on the days in your plan. A free account also gets a reminder when it is time to export again.'],
-        ['How do I see who unfollowed me?', 'Keep one export and upload a newer one later. Pro AI compares them and names who left.'],
+        ['How do I check my Instagram unfollowers?', 'Upload your export to see who does not follow you back, free and without an account. To see who unfollowed you, upload a newer export later. A free account shows how many left, and Pro AI names them.'],
+        ['Is there an app to see who unfollowed you on Instagram?', 'You do not need one. WhoUnfollowed is a website: request your export from Instagram, then drop the ZIP here on your phone or computer. Nothing to install, and no Instagram login.'],
+        ['How do I compare followers vs following on Instagram?', 'Your export holds both lists. Upload the ZIP and they are compared in your browser: people you follow who do not follow you back, fans you do not follow back, and mutuals.'],
         ['Someone shows as unfollowed but still follows me. Why?', "Instagram's export sometimes leaves out people who still follow you. Tap the name to check. When they show up again with their original follow date, we mark them as left out by Instagram, not as unfollows or new followers."],
         ['What is the weekly brief?', 'A short weekly read on what changed on Instagram, Threads and TikTok, and what is working in your niche.'],
       ],

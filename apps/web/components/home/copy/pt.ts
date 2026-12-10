@@ -130,6 +130,7 @@ export const PT: HomeCopy = {
     credits: '**Uso mensal generoso:** renova todo mês', seeAll: 'Veja tudo o que o Pro AI inclui', start: 'Começar o Pro AI',
     launchNote: 'Preço de lançamento até {date}, depois {price} {per}. Entre antes e mantenha o seu.', topup: 'Usa muito o seu coach? Recarregue um mês inteiro pela metade do preço, {p}, válido por {m} meses.',
   },
+  checker: null,
   faq: {
     lab: 'Perguntas frequentes', h2: 'As respostas honestas.', cats: ['Privacidade', 'Como funciona', 'Pro AI'], showAll: 'Ver as {n} perguntas', showFewer: 'Ver menos',
     items: {
