@@ -6,12 +6,15 @@ import { aiProfiles, profiles, users } from '@/lib/db/schema';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { sendEmail } from '@/lib/email/send';
 import { briefEmail } from '@/lib/email/proAiTemplates';
-import { listBriefDates } from '@/lib/briefs';
+import { getBriefEmailContent } from '@/lib/email/proAiContent';
+import { getBrief, listBriefDates, type Brief } from '@/lib/briefs';
+import { nicheEdition } from './briefContext.digest';
 import { briefUnsubscribeToken } from '@/lib/email/briefUnsubscribe';
 import { planFor } from './access';
 
 // The weekly brief email, run from the daily cron: one email per new brief,
-// only for Pro AI members who turned it on in You > Settings.
+// only for Pro AI members who turned it on in You > Settings. The email holds
+// the member's niche edition (or the general one) in their language.
 
 const DEFAULT_DAILY_CAP = 30;
 export function briefDailyCap(): number {
@@ -26,7 +29,7 @@ async function dueRows(now: Date) {
   const latest = (await listBriefDates())[0];
   if (!latest || now.getTime() - new Date(`${latest}T00:00:00Z`).getTime() > FRESH_DAYS * 86_400_000) return { latest: null, rows: [] };
   const rows = await db
-    .select({ userId: aiProfiles.userId, email: users.email, profile: profiles })
+    .select({ userId: aiProfiles.userId, email: users.email, niche: aiProfiles.niche, profile: profiles })
     .from(aiProfiles)
     .innerJoin(users, eq(users.id, aiProfiles.userId))
     .leftJoin(profiles, eq(profiles.userId, aiProfiles.userId))
@@ -44,9 +47,15 @@ export async function sendDueBriefs(now: Date = new Date(), cap: number): Promis
   if (!latest) return { sent: 0, failed: 0 };
   let sent = 0;
   let failed = 0;
+  const briefs = new Map<AppLocale, Promise<Brief | null>>();
   for (const row of rows.slice(0, cap)) {
     const locale: AppLocale = hasLocale(routing.locales, row.profile?.locale) ? row.profile.locale : routing.defaultLocale;
-    const res = await sendEmail({ to: row.email, ...briefEmail({ date: latest, locale, token: briefUnsubscribeToken(row.userId) }) });
+    if (!briefs.has(locale)) briefs.set(locale, getBrief(latest, locale, true));
+    const brief = await briefs.get(locale)!;
+    const want = nicheEdition(row.niche);
+    const ed = brief?.editions.find((e) => e.id === want && e.markdown) ?? brief?.editions.find((e) => e.id === 'general' && e.markdown);
+    const edition = ed?.markdown ? { id: ed.id, images: ed.images, name: ed.id === 'general' ? getBriefEmailContent(locale).general : ed.name, markdown: ed.markdown } : null;
+    const res = await sendEmail({ to: row.email, ...briefEmail({ date: latest, locale, token: briefUnsubscribeToken(row.userId), edition }) });
     if (!res.ok) { console.error('[briefs] send failed:', res.error); failed++; continue; }
     await db.update(aiProfiles).set({ briefSentFor: latest }).where(eq(aiProfiles.userId, row.userId));
     sent++;

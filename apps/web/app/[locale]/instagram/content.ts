@@ -50,8 +50,8 @@ export interface InstagramPageContent {
 
 const EN: InstagramPageContent = {
   meta: {
-    title: 'Who Unfollowed Me on Instagram? The Full Guide',
-    description: "How to see who unfollowed you and who doesn't follow you back on Instagram, from your official data export. Steps, what each list means, limits. No password.",
+    title: 'Instagram Followers vs Following: Who Unfollowed You',
+    description: "Compare your Instagram followers vs following from your official export. See who doesn't follow you back and who unfollowed you. What each list means. No password.",
   },
   eyebrow: 'Instagram · the full guide',
   h1: 'Who unfollowed you on Instagram?',
@@ -61,7 +61,7 @@ const EN: InstagramPageContent = {
   ctaExport: 'Request your export on Meta',
   chips: ['No password', 'Read in your browser', 'Open source', 'Free'],
   diffLab: 'Two different questions',
-  diffH: 'Unfollowers and non-followers are not the same list.',
+  diffH: 'Followers vs following: unfollowers and non-followers are different lists.',
   diff: [
     { t: "Who doesn't follow you back", b: 'Accounts you follow that are not in your followers. One export is enough, and it is free.' },
     { t: 'Who unfollowed you', b: 'People who followed you before and are gone now. That needs two exports from different dates, compared.' },

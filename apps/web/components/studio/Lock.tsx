@@ -20,14 +20,14 @@ export function LockChip({ feature }: { feature: SheetFeature; needs?: 'pro' | '
   );
 }
 
-export function LockBar({ feature, text, cta }: { feature: SheetFeature; text: string; cta?: string }) {
+export function LockBar({ feature, text, cta, count }: { feature: SheetFeature; text: string; cta?: string; count?: number | undefined }) {
   const { c, openUpgrade } = useStudio();
   useEffect(() => { trackLockedView(`studio-${feature}`); }, [feature]);
   return (
     <div className="s-lockbar">
       <LockIcon size={16} />
       <span style={{ flex: '1 1 220px' }}>{text}</span>
-      <button type="button" className="s-btn xs acc" onClick={() => openUpgrade(feature)}><Sparkles size={14} />{cta ?? c.lock.cta}</button>
+      <button type="button" className="s-btn xs acc" onClick={() => openUpgrade(feature, count)}><Sparkles size={14} />{cta ?? c.lock.cta}</button>
     </div>
   );
 }

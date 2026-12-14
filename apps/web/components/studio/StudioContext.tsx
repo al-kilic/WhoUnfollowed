@@ -29,7 +29,8 @@ interface StudioValue {
   // Pro AI state (credits, onboarding, latest read). Null until loaded, and
   // never requested without Pro AI.
   coach: ReturnType<typeof useCoachState>;
-  openUpgrade: (feature: SheetFeature) => void;
+  // count: how many accounts the click was about (who left), shown on the sheet.
+  openUpgrade: (feature: SheetFeature, count?: number) => void;
   // Where Studio dialogs render, so they keep Studio's styles.
   portal: HTMLElement | null;
   // Early Lifetime Pro AI prices, only when both coupons are set on the server
@@ -41,7 +42,7 @@ const Ctx = createContext<StudioValue | null>(null);
 
 export function StudioProvider({ locale, earlyCoupons = null, children }: { locale: AppLocale; earlyCoupons?: { monthly: boolean; yearly: boolean } | null; children: ReactNode }) {
   const auth = useAuth();
-  const [sheet, setSheet] = useState<SheetFeature | null>(null);
+  const [sheet, setSheet] = useState<{ feature: SheetFeature; count?: number | undefined } | null>(null);
   // The sheet's portal lands inside the .studio wrapper so it gets Studio's styles.
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   // Right after checkout (?welcome=1) the webhook may not have landed when the
@@ -57,9 +58,9 @@ export function StudioProvider({ locale, earlyCoupons = null, children }: { loca
   const hasProAi = realProAi || sample;
 
   // The sheet only ever opens from a click, never on page load.
-  const openUpgrade = useCallback((feature: SheetFeature) => {
+  const openUpgrade = useCallback((feature: SheetFeature, count?: number) => {
     trackUpgradeClick(`studio-${feature}`);
-    setSheet(feature);
+    setSheet({ feature, count });
   }, []);
 
   const value = useMemo<StudioValue>(() => ({
@@ -82,7 +83,7 @@ export function StudioProvider({ locale, earlyCoupons = null, children }: { loca
     <Ctx.Provider value={value}>
       {children}
       <div ref={setPortal} />
-      <UpgradeSheet feature={sheet} onClose={() => setSheet(null)} container={portal} />
+      <UpgradeSheet feature={sheet?.feature ?? null} count={sheet?.count} onClose={() => setSheet(null)} container={portal} />
     </Ctx.Provider>
   );
 }

@@ -60,6 +60,9 @@ export interface StudioContent {
     // Pro (early Lifetime, old Pro) see them marked as included.
     bullets: string[];
     included: string;
+    // Opened from a who-left lock: the real count, above blurred rows.
+    leftCount: (n: string) => string;
+    leftHidden: string;
     monthly: string;
     yearly: string;
     perMonth: (price: string) => string;
@@ -146,6 +149,8 @@ const EN: StudioContent = {
       insights: 'See which of your photos work, and why',
     },
     included: 'In your plan',
+    leftCount: (n) => `${n} people left between your two exports. See every name, and who leaves next time.`,
+    leftHidden: 'Names hidden until you upgrade',
     bullets: [
       'Every Radar chart, fix and list unlocked',
       'Compare any two exports and see who left',
@@ -230,6 +235,8 @@ const ES: StudioContent = {
       insights: 'Descubre qué fotos funcionan y por qué',
     },
     included: 'En tu plan',
+    leftCount: (n) => `${n} personas se fueron entre tus dos exportaciones. Mira cada nombre, y quién se va la próxima vez.`,
+    leftHidden: 'Nombres ocultos hasta que mejores tu plan',
     bullets: [
       'Todos los gráficos, arreglos y listas del Radar',
       'Compara dos exportaciones y mira quién se fue',
@@ -314,6 +321,8 @@ const PT: StudioContent = {
       insights: 'Veja quais fotos funcionam e por quê',
     },
     included: 'No seu plano',
+    leftCount: (n) => `${n} pessoas saíram entre as suas duas exportações. Veja cada nome, e quem sai da próxima vez.`,
+    leftHidden: 'Nomes ocultos até você fazer o upgrade',
     bullets: [
       'Todos os gráficos, ajustes e listas do Radar',
       'Compare duas exportações e veja quem saiu',

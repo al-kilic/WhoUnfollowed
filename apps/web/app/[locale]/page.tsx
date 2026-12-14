@@ -26,9 +26,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 // template) doubles up once this page defines its own generateMetadata.
 const SEO_META: Record<AppLocale, { title: string; description: string; appDescription: string }> = {
   en: {
-    title: 'Who Unfollowed You on Instagram? Check Free',
+    title: 'Who Unfollowed You on Instagram? Free Unfollower Tracker',
     description:
-      'See who doesn\'t follow you back on Instagram, Threads or TikTok from your official data export. Open source, read in your browser. No password, no login.',
+      'Free Instagram unfollower checker. See who unfollowed you and who doesn\'t follow you back, from your official data export. No password, no login.',
     appDescription:
       'Privacy-first, open-source follower analysis for Instagram, Threads and TikTok. Upload your official data export to see who doesn\'t follow you back, free and without an account. Save snapshots over time to see who unfollowed. Pro AI adds a coach that remembers your account, drafts posts in your voice, checks a post before you share it and plans your week. No password required.',
   },
