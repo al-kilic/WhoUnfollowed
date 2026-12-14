@@ -151,6 +151,25 @@ The full web app is open source. Clone the repo, copy the variables from `.env.e
 
 **Requires backend infrastructure:** Pro features depend on a server by design. Cross-device snapshot history, email alerts on new unfollowers, and long-term trend charts store data server-side and will not work in a purely local build unless you run the backend yourself.
 
+### Docker quickstart
+
+`ops/Dockerfile` builds a production image of the web app (Node 20, pnpm, Next.js standalone output). From the repository root:
+
+```bash
+docker build -f ops/Dockerfile --build-arg UMAMI_OFF=1 -t whounfollowed .
+docker run -p 3000:3000 whounfollowed
+```
+
+Then open http://localhost:3000. The free tier needs no environment variables.
+
+- `UMAMI_OFF=1` turns off the analytics tag, which otherwise reports to whounfollowed.co's own Umami.
+- Payments stay off unless `NEXT_PUBLIC_PAYMENTS_ENABLED=true`, so every feature is free.
+- `NEXT_PUBLIC_*` values are fixed when the image is built. Passing them to `docker run -e` doesn't change what the browser gets. Without `NEXT_PUBLIC_SITE_URL`, canonical URLs and share tags point to whounfollowed.co.
+- Email is optional. Without `RESEND_API_KEY`, email features are skipped.
+- For accounts and sync you need Postgres and the rest of the stack: see `ops/.env.example` for `DATABASE_URL`, `POSTGRES_*`, `AUTH_SECRET` and `CRON_SECRET`.
+
+The first build takes a few minutes. The image listens on port 3000 and runs as a non-root user.
+
 ## Roadmap
 
 - [x] Single-snapshot non-follower analysis
