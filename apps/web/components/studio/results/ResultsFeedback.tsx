@@ -133,7 +133,7 @@ export function ResultsFeedback({ exportKey }: { exportKey: string }) {
             <>
               <div className="s-fb-h">
                 <b>{c.howsItGoing}</b>
-                <button type="button" className="s-fb-x" onClick={close} aria-label={c.ariaToggleClose}><X size={14} /></button>
+                <button type="button" className="s-fb-x" onClick={() => { close(); pill.current?.focus(); }} aria-label={c.ariaToggleClose}><X size={14} /></button>
               </div>
               <div className="s-fb-body">
                 <div className="s-fb-moods" role="radiogroup" aria-label={c.radioGroupAriaLabel}>

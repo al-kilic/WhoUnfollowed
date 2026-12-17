@@ -26,3 +26,31 @@ describe('analysesOffset', () => {
     expect(shifted.avgNonFollowers).toBe(base.avgNonFollowers);
   });
 });
+
+describe('getStats', () => {
+  it('returns the seed and backs off after a DB failure', async () => {
+    vi.resetModules();
+    const execute = vi.fn(async () => { throw new Error('no db'); });
+    vi.doMock('@/lib/db/index', () => ({ db: { execute } }));
+    const { getStats, seedStats } = await import('./stats');
+    expect(await getStats()).toEqual(seedStats());
+    const calls = execute.mock.calls.length;
+    expect(await getStats()).toEqual(seedStats());
+    expect(execute.mock.calls.length).toBe(calls); // cooldown: no second DB attempt
+  });
+
+  it('serves a cached value until it is bumped', async () => {
+    vi.resetModules();
+    const execute = vi.fn(async () => [{ snapshots: 10, non_follower_sum: 100 }]);
+    vi.doMock('@/lib/db/index', () => ({ db: { execute } }));
+    const { getStats, bumpStats } = await import('./stats');
+    const a = await getStats();
+    const n = execute.mock.calls.length;
+    expect(await getStats()).toEqual(a);
+    expect(execute.mock.calls.length).toBe(n); // second read came from cache
+    await bumpStats(5);
+    const before = execute.mock.calls.length;
+    await getStats();
+    expect(execute.mock.calls.length).toBeGreaterThan(before); // cache dropped by the bump
+  });
+});

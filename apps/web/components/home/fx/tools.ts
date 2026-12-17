@@ -58,6 +58,7 @@ export function initTools(x: FxCtx, ppl: People) {
   scenes.forEach((s) => buildScene(x, s));
   let k = 20;
   x.$$('.rr2 .av, .left-row .av, .ad, .ic .av', stage).forEach((a) => {
+    if (a.querySelector('img')) return; // already in the server HTML
     a.textContent = ''; a.classList.add('ph');
     const im = document.createElement('img'); im.src = ppl.photos[k++ % ppl.photos.length]!; im.alt = x.t.anyPhotoAlt; im.decoding = 'async'; a.appendChild(im);
   });

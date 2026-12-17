@@ -63,7 +63,17 @@ export function seedStats(): PublicStats {
   };
 }
 
+// The homepage reads this on every request, so keep a short in-memory copy and
+// back off after a failure instead of making every visitor wait on the DB.
+const CACHE_MS = 30_000;
+const FAIL_COOLDOWN_MS = 15_000;
+let cached: { at: number; value: PublicStats } | null = null;
+let failedAt = 0;
+
 export async function getStats(): Promise<PublicStats> {
+  const now = Date.now();
+  if (cached && now - cached.at < CACHE_MS) return cached.value;
+  if (failedAt && now - failedAt < FAIL_COOLDOWN_MS) return seedStats();
   try {
     await ensureStats();
     const rows = (await db.execute(
@@ -71,11 +81,15 @@ export async function getStats(): Promise<PublicStats> {
     )) as unknown as { snapshots: unknown; non_follower_sum: unknown }[];
     const snapshots = toNum(rows[0]?.snapshots);
     const sum       = toNum(rows[0]?.non_follower_sum);
-    return {
+    const value = {
       snapshots: snapshots + analysesOffset(),
       avgNonFollowers: snapshots > 0 ? Math.round(sum / snapshots) : 0,
     };
+    cached = { at: now, value };
+    failedAt = 0;
+    return value;
   } catch {
+    failedAt = now;
     return seedStats(); // never break the page if the DB is unreachable
   }
 }
@@ -93,5 +107,6 @@ export async function bumpStats(nonFollowerCount: number): Promise<number> {
     WHERE id = 1
     RETURNING snapshots
   `)) as unknown as { snapshots: unknown }[];
+  cached = null; // next read shows the new count
   return toNum(rows[0]?.snapshots);
 }

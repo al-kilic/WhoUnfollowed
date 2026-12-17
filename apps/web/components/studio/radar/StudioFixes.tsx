@@ -62,7 +62,7 @@ function listHref(id: string): string {
 
 // Accounts already dealt with on Results drop out of the fixes: unfollowed or
 // deactivated everywhere, "keep" only on the unfollow-style fixes.
-function unmarked(f: HealthFinding, triage: TriageMap): HealthFinding {
+export function unmarked(f: HealthFinding, triage: TriageMap): HealthFinding {
   if (!triage.size || !f.accounts.length) return f;
   const keepOk = LEFT.has(f.id) || f.id === 'fans_unanswered' || f.id === 'stale_pending';
   return { ...f, accounts: f.accounts.filter((a) => { const m = triage.get(a.username); return !(m === 'done' || m === 'deactivated' || (m === 'let_it_slide' && !keepOk)); }) };
@@ -149,7 +149,7 @@ export function StudioFixes({ d }: { d: RadarData }) {
                         </div>
                       )}
                       <div className="s-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                        {f.accounts.length > 0 && <button type="button" className="s-btn xs" onClick={() => void copy(i, f)}><Copy size={13} />{copied === i ? hc.copied : hc.copyList}</button>}
+                        {f.accounts.length > 0 && <button type="button" className="s-btn xs" onClick={() => (locked && LEFT.has(f.id) ? openUpgrade('history', f.accounts.length) : void copy(i, f))}><Copy size={13} />{copied === i ? hc.copied : hc.copyList}</button>}
                         <Link href={listHref(f.id)} className="s-btn sec xs"><Users size={13} />{f.id === 'stale_pending' ? p.people : p.list}</Link>
                         <Link href="/app/ask" className="s-btn sec xs"><MessageCircle size={13} />{p.ask}</Link>
                       </div>

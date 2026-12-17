@@ -38,7 +38,7 @@ export function HomePage({ locale, isPro, stats, legacy, pricing, faq }: {
     <div className={`hm hm-page ${HM_FONTS}`} id="hm">
       <SiteHeader />
       <main id="top">
-        <HomeHero c={c.hero} errors={legacy.hero} isPro={isPro} stats={stats} locale={locale} />
+        <HomeHero c={c.hero} fx={c.fx} errors={legacy.hero} isPro={isPro} stats={stats} locale={locale} />
         <HomeMarquee words={c.marquee} />
         <HomeTools c={c.tools} locale={locale} />
         <HomeCoach c={c.coach} fx={c.fx} locale={locale} />

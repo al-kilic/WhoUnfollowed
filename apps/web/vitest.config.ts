@@ -6,7 +6,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     // Playwright end-to-end specs run with `pnpm e2e`, not Vitest.
-    exclude: [...configDefaults.exclude, 'e2e/**', '.next-e2e/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**', '.next/**', '.next-e2e/**'],
   },
   resolve: {
     alias: {

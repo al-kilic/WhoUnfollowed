@@ -2,6 +2,14 @@ import type { HomeCopy } from './copy';
 import { Rich } from './rich';
 import { Ic } from './icons';
 import { cv } from './cssVars';
+import { AVATARS } from './fx/data';
+
+// Sample photos sit in the server HTML (not swapped in by the script after the
+// page loads), so a row never shows a letter first and a photo a second later.
+function Photo({ i }: { i: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={AVATARS[i]!} alt="" width={40} height={40} loading="lazy" decoding="async" />;
+}
 
 type T = HomeCopy['tools'];
 // The Results list's sample rows: handle, avatar colour, filter tags, stamp colour.
@@ -29,7 +37,7 @@ export function SceneResults({ c }: { c: T['r'] }) {
           const [sub, gb, stamp] = c.rows[i]!;
           return (
             <div key={h} className="rr2" data-t={tags}>
-              <span className="av" style={{ background: bg }}>{h.charAt(0).toUpperCase()}</span>
+              <span className="av ph" style={{ background: bg }}><Photo i={20 + i} /></span>
               <span className="rn"><b>@{h}</b><small>{sub}</small></span>
               <span className={`gb${tags === 'brand' ? ' br' : ''}`}>{gb}</span>
               <span className={`pill ${tone} stamp`}>{stamp}</span>
@@ -61,7 +69,7 @@ export function SceneUnfollowers({ c, locale }: { c: T['u']; locale: string }) {
       <div className="lrows">
         {LEFT.map(([h, bg], i) => (
           <div key={h} className="left-row" style={cv({ '--d': 1500 + i * 200 })}>
-            <span className="av" style={{ background: bg }}>{h.charAt(0).toUpperCase()}</span>
+            <span className="av ph" style={{ background: bg }}><Photo i={30 + i} /></span>
             <span><b>@{h}</b><small>{c.left[i]}</small></span>
             <span className="pill bad">{c.leftPill}</span>
           </div>

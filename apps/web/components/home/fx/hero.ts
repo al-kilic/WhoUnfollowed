@@ -48,7 +48,10 @@ export function initDeck(x: FxCtx, ppl: People) {
     top.classList.add('out'); head(curN - 1, curM - 1, 450); layout();
     x.timeout(() => { top.remove(); if (!x.$('.dcard', deck)) { si = (si + 1) % SETS.length; showSet(si); fill(); } }, 650);
   };
-  fill();
+  // The first five cards come in the server HTML (see HomeHero): adopt them
+  // instead of rebuilding, so the deck never blinks empty before the script runs.
+  const ssr = x.$$('.dcard', deck);
+  if (ssr.length) { ssr.forEach((c) => x.on(c.querySelector('button'), 'click', () => peel())); pi = ssr.length; layout(); } else fill();
   curN = 0; curM = 0;
   x.later(() => showSet(0), 600);
   let vis = true;

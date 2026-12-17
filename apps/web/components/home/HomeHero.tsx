@@ -4,12 +4,12 @@ import type { HomeCopy } from './copy';
 import { fill } from './copy';
 import { Ic } from './icons';
 import { HeroUpload } from './HeroUpload';
-import { SETS, shortDay } from './fx/data';
+import { AVATARS, HANDLES, SETS, monthYear, shortDay } from './fx/data';
 
 // The hero: headline, the drop box, the live counters, and the sample deck
 // on the right (filled and animated by HomeFx).
-export function HomeHero({ c, errors, isPro, stats, locale }: {
-  c: HomeCopy['hero']; errors: HomeContent['hero']; isPro: boolean;
+export function HomeHero({ c, fx, errors, isPro, stats, locale }: {
+  c: HomeCopy['hero']; fx: HomeCopy['fx']; errors: HomeContent['hero']; isPro: boolean;
   stats: { snapshots: number; avgNonFollowers: number }; locale: AppLocale;
 }) {
   const n = (x: number) => x.toLocaleString(locale);
@@ -43,7 +43,26 @@ export function HomeHero({ c, errors, isPro, stats, locale }: {
               <span className="dk-delta"><b id="dlt">+{SETS[0]![2]}</b> {c.since} <span id="dld">{shortDay(locale, SETS[0]![3])}</span></span>
               <div className="split" aria-hidden="true"><i className="a" id="splA" /><i className="b" id="splB" /></div>
             </div>
-            <div className="deck" id="deck" />
+            <div className="deck" id="deck">
+              {/* The first five cards are in the server HTML so the deck is there at first paint; HomeFx adopts them. */}
+              {[4, 3, 2, 1, 0].map((i) => {
+                const h = HANDLES[i]!;
+                const k = i;
+                return (
+                  <div key={h} className="dcard" style={{ zIndex: 10 - k, transform: `translateY(${k * 11}px) scale(${1 - k * 0.045})`, opacity: k > 2 ? 0 : 1 - k * 0.2 }} inert={k > 0}>
+                    <div className="dc-h">
+                      <span className="av ring ph">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={AVATARS[i]!} alt={fx.photoAlt.replace('{h}', h)} width={50} height={50} decoding="async" fetchPriority={k === 0 ? 'high' : 'auto'} />
+                      </span>
+                      <span><b>@{h}</b><small>{fx.platform}</small></span>
+                    </div>
+                    <div className="dc-f"><div><span>{fx.follow}</span><b>{fx.since.replace('{d}', monthYear(locale, `${2020 + (i * 5) % 6}-${String(((i * 7) % 12) + 1).padStart(2, '0')}-15`))}</b></div><div><span>{fx.follows}</span><b className="no">{fx.no}</b></div></div>
+                    <button className="ufb" type="button"><Ic n="minus" s={13} />{fx.unfollow}</button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

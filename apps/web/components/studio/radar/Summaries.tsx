@@ -3,11 +3,13 @@
 import { useMemo } from 'react';
 import { growthTimeline, runHealthChecks } from '@ig-tracker/core';
 import { Award, Clock, Crosshair, Flame, Heart, TrendingUp, UserMinus, Users } from 'lucide-react';
-import { hasPendingRequests } from '@/lib/platform';
+import { hasPendingRequests, triageKeyOf } from '@/lib/platform';
+import { useTriage } from '@/hooks/useTriage';
 import { useStudio } from '../StudioContext';
 import { Tiles, type Tile } from '../Tiles';
 import type { RadarData } from './RadarGate';
 import { getSummaryContent } from './summary.content';
+import { unmarked } from './StudioFixes';
 
 // Counts only, worked out in the browser. Locked tabs still show these: they
 // are the same numbers the free Overview already shows in other words.
@@ -15,7 +17,13 @@ import { getSummaryContent } from './summary.content';
 export function FixesSummary({ d }: { d: RadarData }) {
   const { locale } = useStudio();
   const k = getSummaryContent(locale).fixes;
-  const f = useMemo(() => runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot, earlier: d.earlierSnapshots }).filter((x) => x.id !== 'second_export'), [d.snapshot, d.previousSnapshot, d.earlierSnapshots]);
+  const { triage } = useTriage(triageKeyOf(d.snapshot));
+  // Same rule as the list below: accounts already marked drop out, and a fix with none left is done.
+  const f = useMemo(() => {
+    const raw = runHealthChecks({ current: d.snapshot, previous: d.previousSnapshot, earlier: d.earlierSnapshots }).filter((x) => x.id !== 'second_export');
+    const shown = raw.map((x) => unmarked(x, triage));
+    return shown.filter((x, i) => x.accounts.length > 0 || raw[i]!.accounts.length === 0);
+  }, [d.snapshot, d.previousSnapshot, d.earlierSnapshots, triage]);
   const accounts = new Set(f.flatMap((x) => x.accounts.map((a) => a.username))).size;
   // Red goes on what is urgent (high impact), not on the plain total.
   const high = f.filter((x) => x.impact >= 60).length;

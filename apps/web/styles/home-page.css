@@ -409,6 +409,11 @@
   .hm .steps .st::before{display:none}
   .hm .stage-wrap{display:none}
   .hm .mobile-scene{display:block!important}
+  /* Reserve each scene's height up front: the script fills these boxes after the page loads, and an empty box made everything below jump down. */
+  .hm .mobile-scene[data-ms="0"]{min-height:512px}
+  .hm .mobile-scene[data-ms="1"]{min-height:475px}
+  .hm .mobile-scene[data-ms="2"]{min-height:621px}
+  .hm .mobile-scene[data-ms="3"]{min-height:526px}
   .hm .cstage{justify-items:center}
   .hm .phone{max-width:280px;width:100%}
   .hm .cpanel{min-height:0;width:100%}
@@ -898,6 +903,7 @@ html.light .hm .up-ic{color:var(--accent);background:linear-gradient(160deg,#fff
 .hm .chk p{color:var(--mute);font-size:15px;line-height:1.65;max-width:52ch}
 .hm .chk ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
 .hm .chk li a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 4px;border-bottom:1px solid var(--line2);font-size:15px}
+.hm .chk li a svg{flex:none}
 .hm .chk li a:hover{color:var(--accent)}
 @media (max-width:760px){.hm .chk-g{grid-template-columns:minmax(0,1fr)}}
 .hm .qa{padding-block:clamp(56px,7vw,96px)}
