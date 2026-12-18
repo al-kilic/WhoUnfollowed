@@ -19,7 +19,7 @@ function buildScene(x: FxCtx, sc: HTMLElement) {
       for (let j = 0; j < count; j++) { dots += `<span class="ad" style="background:${AVC[n % AVC.length]};--d:${350 + n * 90}"></span>`; n++; }
       html += `<div class="wk${count >= 5 ? ' hot' : ''}">${dots}<span class="wl">${shortDay(x.locale, iso)}</span></div>`;
     });
-    const tl = x.$('[data-tl]', sc); if (tl) tl.innerHTML = html;
+    const tl = x.$('[data-tl]', sc); if (tl && !tl.children.length) tl.innerHTML = html; // normally already in the server HTML
   }
   if (k === 2) x.$$('.seg', sc).forEach((s) => { s.setAttribute('stroke-dashoffset', s.getAttribute('data-off') ?? '0'); s.setAttribute('stroke-dasharray', '0 553'); });
   if (k === 3) {

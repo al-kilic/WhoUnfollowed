@@ -22,8 +22,8 @@ export function initPricing(x: FxCtx, ppl: People) {
     r.append(av, u, b);
     return r;
   };
-  list.textContent = '';
-  for (let i = 0; i < 3; i++) list.appendChild(row());
+  // The first three rows are already in the server HTML (HomePricing); only fill in if they are not.
+  if (list.children.length) k = 33; else for (let i = 0; i < 3; i++) list.appendChild(row());
   const step = () => {
     const first = list.firstElementChild; if (!first) return;
     first.classList.add('done');

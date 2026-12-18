@@ -2,14 +2,11 @@ import type { HomeCopy } from './copy';
 import { Rich } from './rich';
 import { Ic } from './icons';
 import { cv } from './cssVars';
-import { AVATARS } from './fx/data';
+import { SamplePhoto } from './SamplePhoto';
+import { WEEKS, shortDay } from './fx/data';
 
-// Sample photos sit in the server HTML (not swapped in by the script after the
-// page loads), so a row never shows a letter first and a photo a second later.
-function Photo({ i }: { i: number }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={AVATARS[i]!} alt="" width={40} height={40} loading="lazy" decoding="async" />;
-}
+const Photo = ({ i }: { i: number }) => <SamplePhoto i={i} />;
+const DOT_COLORS = ['#7a3b3b', '#3b5a7a', '#5a7a3b', '#6b4060', '#7a5c3b', '#3b6e6c', '#4b5a7a', '#5a4a7a'];
 
 type T = HomeCopy['tools'];
 // The Results list's sample rows: handle, avatar colour, filter tags, stamp colour.
@@ -63,7 +60,17 @@ export function SceneUnfollowers({ c, locale }: { c: T['u']; locale: string }) {
       </div>
       <div className="tl gl sg" style={cv({ '--d': 260 })}>
         <div className="tl-h"><span>{c.tlH}</span><span className="mono">{c.tlN}</span></div>
-        <div className="tl-g" data-tl="" />
+        <div className="tl-g" data-tl="">
+          {(() => {
+            let n = 0;
+            return WEEKS.map(([iso, count]) => (
+              <div key={iso} className={`wk${count >= 5 ? ' hot' : ''}`}>
+                {Array.from({ length: count }, () => { const k = n++; return <span key={k} className="ad ph" style={{ ...cv({ '--d': 350 + k * 90 }), background: DOT_COLORS[k % DOT_COLORS.length]! }}><Photo i={14 + k} /></span>; })}
+                <span className="wl">{shortDay(locale, iso)}</span>
+              </div>
+            ));
+          })()}
+        </div>
         <div className="tl-call"><Rich t={c.call} /></div>
       </div>
       <div className="lrows">

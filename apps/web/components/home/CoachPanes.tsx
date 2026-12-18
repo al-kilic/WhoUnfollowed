@@ -1,7 +1,7 @@
 import type { HomeCopy } from './copy';
 import { Rich } from './rich';
 import { Ic } from './icons';
-import { postingDays, weekLetters } from './fx/data';
+import { POST_PHOTOS, postingDays, weekLetters } from './fx/data';
 
 // The three coach panes. Their animations (hooks, typing, the score ring,
 // posts dropping into the calendar) are played by HomeFx.
@@ -48,7 +48,7 @@ export function CoachPanes({ c, fx, locale }: { c: HomeCopy['coach']; fx: HomeCo
                 <div key={k} className={`d${k === TARGET ? ' target' : ''}${[1, 3, 5].includes(k % 7) ? ' post' : ''}`}>
                   <span className="dn">{dn}</span>
                   {p && <span className={`p ${p}`}><span>{name[p]}</span></span>}
-                  {k === TARGET && <span className="p mine"><span>{fx.yours}</span></span>}
+                  {k === TARGET && <span className="p mine" style={{ backgroundImage: `linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(${POST_PHOTOS[0]})`, backgroundSize: 'cover', backgroundPosition: 'center' }}><span>{fx.yours}</span></span>}
                 </div>
               );
             })}

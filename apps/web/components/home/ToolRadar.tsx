@@ -1,6 +1,7 @@
 import type { HomeCopy } from './copy';
 import { Ic } from './icons';
 import { cv } from './cssVars';
+import { SamplePhoto } from './SamplePhoto';
 
 // Radar: the follow-back ring with a sweep, and four facts the app hides.
 // Blips and cards are paired by data-b / data-i (HomeFx pings them in turn).
@@ -26,11 +27,11 @@ export function SceneRadar({ c }: { c: HomeCopy['tools']['rd'] }) {
         </div>
         <div className="icards">
           <div className="ic gl" data-i="3"><span className="ic-l"><i style={{ background: 'var(--vio)' }} />{pend![0]}</span><b className="num" data-cnt="23">0</b><small>{pend![1]}</small>
-            <div className="ic-v"><span className="stk pend"><span className="av ic-av" /><span className="av ic-av" /><span className="av ic-av" /></span><span className="wchip"><Ic n="clock" s={11} />{pend![2]}</span></div></div>
+            <div className="ic-v"><span className="stk pend"><span className="av ic-av ph"><SamplePhoto i={34} /></span><span className="av ic-av ph"><SamplePhoto i={35} /></span><span className="av ic-av ph"><SamplePhoto i={36} /></span></span><span className="wchip"><Ic n="clock" s={11} />{pend![2]}</span></div></div>
           <div className="ic gl" data-i="0"><span className="ic-l"><i style={{ background: 'var(--accent)' }} />{oldest![0]}</span><b className="num" data-cnt="9" data-suf={c.yrs}>0</b><small>{oldest![1]}</small>
-            <div className="ic-v"><span className="av ic-av" /><span className="ic-tl"><i /></span><span className="ic-m">{oldest![2]}</span></div></div>
+            <div className="ic-v"><span className="av ic-av ph"><SamplePhoto i={37} /></span><span className="ic-tl"><i /></span><span className="ic-m">{oldest![2]}</span></div></div>
           <div className="ic gl" data-i="1"><span className="ic-l"><i style={{ background: 'var(--ink2)' }} />{gone![0]}</span><b className="num" data-cnt="12">0</b><small>{gone![1]}</small>
-            <div className="ic-v"><span className="stk gone"><span className="av ic-av" /><span className="av ic-av" /><span className="av ic-av" /><span className="av ic-av" /></span><span className="ic-m">{gone![2]}</span></div></div>
+            <div className="ic-v"><span className="stk gone"><span className="av ic-av ph"><SamplePhoto i={38} /></span><span className="av ic-av ph"><SamplePhoto i={39} /></span><span className="av ic-av ph"><SamplePhoto i={40} /></span><span className="av ic-av ph"><SamplePhoto i={41} /></span></span><span className="ic-m">{gone![2]}</span></div></div>
           <div className="ic gl" data-i="2"><span className="ic-l"><i style={{ background: 'var(--warn)' }} />{spree![0]}</span><b className="num" data-cnt="41">0</b><small>{spree![1]}</small>
             <div className="ic-v"><svg className="spark" viewBox="0 0 120 26" aria-hidden="true"><polyline points="0,22 12,21 24,20 36,22 48,19 60,21 72,3 84,20 96,21 108,19 120,21" /><circle cx="72" cy="3" r="3" /></svg><span className="ic-m">{spree![2]}</span></div></div>
         </div>

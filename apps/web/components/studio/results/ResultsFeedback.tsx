@@ -136,9 +136,18 @@ export function ResultsFeedback({ exportKey }: { exportKey: string }) {
                 <button type="button" className="s-fb-x" onClick={() => { close(); pill.current?.focus(); }} aria-label={c.ariaToggleClose}><X size={14} /></button>
               </div>
               <div className="s-fb-body">
-                <div className="s-fb-moods" role="radiogroup" aria-label={c.radioGroupAriaLabel}>
-                  {c.sentiments.map((s) => (
-                    <button key={s.value} type="button" role="radio" aria-checked={mood === s.value} title={s.label}
+                <div className="s-fb-moods" role="radiogroup" aria-label={c.radioGroupAriaLabel} onKeyDown={(e) => {
+                  // Radio-group keys: arrows move and select, Home/End jump to the ends.
+                  const n = c.sentiments.length;
+                  const cur = c.sentiments.findIndex((x) => x.value === (document.activeElement?.getAttribute('data-v') ?? mood));
+                  const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (cur + 1) % n : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (cur - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+                  if (next < 0) return;
+                  e.preventDefault();
+                  setMood(c.sentiments[next]!.value); setReason(null);
+                  e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+                }}>
+                  {c.sentiments.map((s, i) => (
+                    <button key={s.value} type="button" role="radio" aria-checked={mood === s.value} data-v={s.value} tabIndex={mood === s.value || (mood === null && i === 0) ? 0 : -1} title={s.label}
                       className={mood === s.value ? 'on' : undefined} onClick={() => { setMood(s.value); setReason(null); }}>
                       <span aria-hidden="true">{s.emoji}</span><small>{s.label}</small>
                     </button>

@@ -4,8 +4,11 @@ import { shuffle, type FxCtx } from './ctx';
 // The coach post's three slides: bundled photos, a different set each visit.
 // Returns the calendar's "Yours" chip, which shows the first slide's photo.
 export function coachPhotos(x: FxCtx): HTMLElement | null {
-  const bundled = shuffle([...POST_PHOTOS]);
   const slides = x.$$('#slides .slide'), mine = x.$('.cal .p.mine');
+  // HomeCoach already renders the first three photos (and the calendar chip) in
+  // the server HTML, so they show at first paint; nothing to swap in.
+  if (slides.every((s) => s.querySelector('img'))) return mine;
+  const bundled = shuffle([...POST_PHOTOS]);
   slides.forEach((s, k) => {
     const im = document.createElement('img'); im.alt = x.t.postAlt; im.decoding = 'async';
     im.src = bundled[k % bundled.length]!;

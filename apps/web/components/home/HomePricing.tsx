@@ -6,6 +6,8 @@ import { Rich } from './rich';
 import { Ic } from './icons';
 import { PlanMark, PriceNum } from './PlanMark';
 import { ProReel } from './ProReel';
+import { SamplePhoto } from './SamplePhoto';
+import { HANDLES } from './fx/data';
 
 // Everything priced comes from lib/pricing.ts (page.tsx).
 export interface PricingFacts {
@@ -20,7 +22,7 @@ const usd = (n: number) => `$${n}`;
 
 // Free and Pro AI. The Monthly / Yearly switch (HomeFx) toggles .yearly on
 // .plans; both texts are in the page, so nothing is typed in by script.
-export function HomePricing({ c, f }: { c: HomeCopy['pricing']; f: PricingFacts }) {
+export function HomePricing({ c, f, fx }: { c: HomeCopy['pricing']; f: PricingFacts; fx: HomeCopy['fx'] }) {
   const note = (k: 'monthly' | 'yearly') => (f.standard ? fill(c.launchNote, { date: f.increaseOn, price: usd(f.standard[k]), per: k === 'monthly' ? c.perMonth : c.perYear }) : '');
   // Both texts share one grid cell, so the card keeps its size when the switch flips.
   const both = (m: ReactNode, y: ReactNode) => <span className="bsw"><i className="bm-m">{m}</i><i className="bm-y" aria-hidden="true">{y}</i></span>;
@@ -37,7 +39,12 @@ export function HomePricing({ c, f }: { c: HomeCopy['pricing']; f: PricingFacts 
             <div className="pt"><span className="pt-n"><PlanMark kind="free" /><b>{c.free}</b></span><span className="pt-tag">{c.noSignUp}</span></div>
             <div className="price"><span className="p num"><PriceNum n={0} /></span><span className="pu">{c.forever}</span></div>
             <ul>{c.freeList.map((t) => <li key={t}><Ic n="check" s={14} />{t}</li>)}</ul>
-            <div className="fprev gl" id="fprev" aria-hidden="true"><div className="fp-h"><b className="num" id="fpN">84</b><span>{c.fprev}</span></div><div className="fp-l" id="fpL" /></div>
+            <div className="fprev gl" id="fprev" aria-hidden="true"><div className="fp-h"><b className="num" id="fpN">84</b><span>{c.fprev}</span></div><div className="fp-l" id="fpL">
+              {[0, 1, 2].map((i) => {
+                const h = HANDLES[30 + i] ?? HANDLES[i]!;
+                return <div key={h} className="fp-r"><span className="av ph"><SamplePhoto i={30 + i} alt={fx.photoAlt.replace('{h}', h)} size={22} /></span><span className="fp-u">@{h}</span><span className="fp-b">{fx.unfollow}</span></div>;
+              })}
+            </div></div>
             <a className="btn pbtn" href="#upload">{c.useFree}</a><p className="note">{c.freeNote}</p>
           </div>
           <div className="plan hl">

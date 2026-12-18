@@ -2,6 +2,7 @@ import type { HomeCopy } from './copy';
 import { Ic } from './icons';
 import { CoachPanes } from './CoachPanes';
 import { CoachStay } from './CoachStay';
+import { POST_PHOTOS } from './fx/data';
 
 // The coach: Create, then Check, then Plan, on one Instagram post. On desktop
 // the section pins and scrolling moves through the three (HomeFx); each step
@@ -23,7 +24,10 @@ export function HomeCoach({ c, fx, locale }: { c: HomeCopy['coach']; fx: HomeCop
           <div className="phone" id="phone">
             <div className="ig-h"><i />{fx.handle}<small>···</small></div>
             <div className="ig-img">
-              <div className="slides" id="slides"><div className="slide s1" /><div className="slide s2" /><div className="slide s3" /></div>
+              <div className="slides" id="slides">{POST_PHOTOS.slice(0, 3).map((src, k) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <div key={src} className={`slide s${k + 1} ph`}><img src={src} alt={fx.postAlt} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" /></div>
+              ))}</div>
               <span className="ig-count" id="igc">1/3</span>
             </div>
             <div className="ig-dots" id="igd"><i className="on" /><i /><i /></div>
