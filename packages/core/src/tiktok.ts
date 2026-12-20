@@ -118,7 +118,7 @@ function dedupe(accounts: Account[]): Account[] {
 // list is present (the user left "Activity" out of the request).
 export function parseTikTokJson(data: unknown, fileName = 'user_data_tiktok.json'): { followers: Account[]; following: Account[] } {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    throw new SchemaValidationError(fileName, 'Expected a JSON object');
+    throw new SchemaValidationError(fileName, 'Expected a JSON object', 'tiktok');
   }
   const followerList = findList(data, FOLLOWER_LIST_KEYS);
   const followingList = findList(data, FOLLOWING_LIST_KEYS);
@@ -168,7 +168,7 @@ export async function parseTikTokZip(zip: ZipReader, fileNames: string[], filena
     try {
       parsed = JSON.parse(raw);
     } catch {
-      throw new SchemaValidationError(jsonName, 'File is not valid JSON');
+      throw new SchemaValidationError(jsonName, 'File is not valid JSON', 'tiktok');
     }
     lists = parseTikTokJson(parsed, jsonName);
   } else {

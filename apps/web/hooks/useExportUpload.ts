@@ -43,9 +43,20 @@ function classifyError(err: unknown, e: Errors): UploadError & { props?: FailPro
   }
   if (err instanceof MixedFormatError) return { message: e.mixedFormat, kind: 'unsupported_format', showGuideCta: true };
   if (err instanceof InvalidZipError) return { message: e.invalidZip, kind: 'invalid_zip', showGuideCta: false };
-  if (err instanceof SchemaValidationError) return { message: e.schemaChanged, kind: 'schema_changed', showGuideCta: false, props: { schema_reason: err.reason } };
+  if (err instanceof SchemaValidationError) return { message: e.schemaChanged, kind: 'schema_changed', showGuideCta: false, props: { schema_reason: err.reason, platform: err.platform, schema_file: err.file, schema_issue: err.issue } };
   if (err instanceof FileReadError) return { message: e.fileRead, kind: 'file_read', showGuideCta: false };
   return { message: e.unknown, kind: 'unknown', showGuideCta: false, props: { error_name: errorName(err) } };
+}
+
+// Coarse age of the oldest dated follower at export time. A young account
+// trips the limited-date-range warning without any trimmed export, so this
+// separates the false alarms from the real ones. Buckets only, no dates.
+function oldestFollowerAge(snap: ParsedSnapshot): 'lt1y' | '1-2y' | 'gt2y' | 'unknown' {
+  let oldest = Infinity;
+  for (const f of snap.followers) if (f.followedAt !== null && f.followedAt < oldest) oldest = f.followedAt;
+  if (!Number.isFinite(oldest)) return 'unknown';
+  const years = (snap.exportedAt - oldest) / (365 * 86400);
+  return years < 1 ? 'lt1y' : years < 2 ? '1-2y' : 'gt2y';
 }
 
 // The parser chunk starts loading as soon as a file is dragged over the box or
@@ -147,7 +158,7 @@ export function useExportUpload({ isPro, errors }: { isPro: boolean; errors: Err
     if (detection.isDelta) {
       setPhase('idle');
       setDeltaWarning({ snapshot: snap, reasons: detection.reasons });
-      trackFunnel('Export Warning Shown', { reason: detection.reasons.length === 1 ? detection.reasons[0]! : 'multiple' });
+      trackFunnel('Export Warning Shown', { reason: detection.reasons.length === 1 ? detection.reasons[0]! : 'multiple', age: oldestFollowerAge(snap), device: isLikelyMobile() ? 'mobile' : 'desktop' });
       return;
     }
     if (!isPro && snapshots.length >= freeSnapshotLimit(!!userId)) {

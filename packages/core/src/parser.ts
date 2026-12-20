@@ -89,7 +89,7 @@ async function parseFollowersJson(zip: ZipReader, fileNames: string[]): Promise<
     }
     const result = followersFileSchema.safeParse(parsed);
     if (!result.success) {
-      throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown');
+      throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown', 'instagram', result.error.issues[0]?.code);
     }
     accounts.push(...result.data.map(e => entryToAccount(e)).filter((a): a is Account => a !== null));
   }
@@ -106,7 +106,7 @@ async function parseFollowingJson(zip: ZipReader, fileName: string): Promise<Acc
   }
   const result = followingFileSchema.safeParse(parsed);
   if (!result.success) {
-    throw new SchemaValidationError(fileName, result.error.issues[0]?.message ?? 'unknown');
+    throw new SchemaValidationError(fileName, result.error.issues[0]?.message ?? 'unknown', 'instagram', result.error.issues[0]?.code);
   }
   return result.data.relationships_following.map(e => entryToAccount(e)).filter((a): a is Account => a !== null);
 }
@@ -118,7 +118,7 @@ async function readJson(zip: ZipReader, fileName: string): Promise<unknown> {
   try {
     return JSON.parse(raw);
   } catch {
-    throw new SchemaValidationError(fileName, 'File is not valid JSON');
+    throw new SchemaValidationError(fileName, 'File is not valid JSON', 'threads');
   }
 }
 
@@ -127,7 +127,7 @@ async function parseThreadsFollowers(zip: ZipReader, fileNames: string[]): Promi
   for (const fname of fileNames) {
     const result = threadsFollowersFileSchema.safeParse(await readJson(zip, fname));
     if (!result.success) {
-      throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown');
+      throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown', 'threads', result.error.issues[0]?.code);
     }
     accounts.push(
       ...result.data.text_post_app_text_post_app_followers
@@ -141,7 +141,7 @@ async function parseThreadsFollowers(zip: ZipReader, fileNames: string[]): Promi
 async function parseThreadsFollowing(zip: ZipReader, fileName: string): Promise<Account[]> {
   const result = threadsFollowingFileSchema.safeParse(await readJson(zip, fileName));
   if (!result.success) {
-    throw new SchemaValidationError(fileName, result.error.issues[0]?.message ?? 'unknown');
+    throw new SchemaValidationError(fileName, result.error.issues[0]?.message ?? 'unknown', 'threads', result.error.issues[0]?.code);
   }
   return result.data.text_post_app_text_post_app_following
     .map(e => entryToAccount(e, 'threads'))
@@ -588,7 +588,7 @@ function parseBareTikTokJson(buf: ArrayBuffer, filenameDate: number | null): Par
   try {
     data = JSON.parse(new TextDecoder('utf-8').decode(buf));
   } catch {
-    throw new SchemaValidationError('user_data_tiktok.json', 'File is not valid JSON');
+    throw new SchemaValidationError('user_data_tiktok.json', 'File is not valid JSON', 'tiktok');
   }
   const { followers, following } = parseTikTokJson(data);
   return {

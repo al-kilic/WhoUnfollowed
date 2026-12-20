@@ -35,6 +35,7 @@ export const Events = {
   teaserSeen: 'teaser-seen',          // { placement } fired once when an upgrade teaser is actually on screen (locked-view fires on render)
   upgradeClick: 'upgrade-click',      // { source }
   checkoutStart: 'checkout-start',    // { billing: 'pro-ai-monthly' | 'pro-ai-yearly' | 'topup' | 'lifetime' }
+  checkoutFailed: 'checkout-failed',  // { billing, placement, why: 'http_4xx' | 'http_5xx' | 'no_url' | 'network' } checkout-start fires first; this says it never reached Stripe
   subscribeComplete: 'subscribe-complete',
   csvExport: 'csv-export',            // { mode: pro | free | capture | limit }
   emailCaptured: 'email-captured',    // { context }
@@ -102,6 +103,9 @@ type FunnelEventMap = {
     file_ext?: FileExt;
     error_name?: ErrorName;
     schema_reason?: 'not_json' | 'shape_mismatch';
+    // Which of the files failed and the validator's issue code (closed sets).
+    schema_file?: 'followers' | 'following' | 'tiktok' | 'other';
+    schema_issue?: 'invalid_type' | 'invalid_value' | 'invalid_format' | 'too_small' | 'too_big' | 'unrecognized_keys' | 'custom' | 'other' | 'none';
     zip_files?: CountBucket;
     has_connections?: YesNo;
     has_media?: YesNo;
@@ -114,7 +118,9 @@ type FunnelEventMap = {
   };
   'Large File Warning': { size: SizeBucket; device: 'mobile' | 'desktop' };
   'Large File Choice': { choice: 'continue' | 'smaller_export' | 'cancel' };
-  'Export Warning Shown': { reason: DeltaReason | 'multiple' };
+  // age: how old the oldest dated follower is at export time; tells a young
+  // account (a false alarm for limited_date_range) from a trimmed export.
+  'Export Warning Shown': { reason: DeltaReason | 'multiple'; age: 'lt1y' | '1-2y' | 'gt2y' | 'unknown'; device: 'mobile' | 'desktop' };
   'Export Warning Choice': { choice: 're_export' | 'new_account' | 'proceed_anyway' | 'sample' };
   'Snapshot Saved': { storage: 'local' | 'cloud' };
   'Upgrade CTA Clicked': { placement: 'results' | 'pricing' | 'reveal' | 'diff' | 'home' | 'studio' };

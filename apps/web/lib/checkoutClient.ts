@@ -48,10 +48,14 @@ export async function startCheckout(opts: {
       window.location.href = opts.locale === 'en' ? '/login' : `/${opts.locale}/login`;
       return true;
     }
-    if (!data.url) return false;
+    if (!data.url) {
+      track(Events.checkoutFailed, { billing, placement: opts.placement, why: res.status >= 500 ? 'http_5xx' : res.status >= 400 ? 'http_4xx' : 'no_url' });
+      return false;
+    }
     window.location.href = data.url;
     return true;
   } catch {
+    track(Events.checkoutFailed, { billing, placement: opts.placement, why: 'network' });
     return false;
   }
 }

@@ -77,12 +77,27 @@ export class SchemaValidationError extends Error {
   readonly code = 'SCHEMA_VALIDATION' as const;
   // Closed-set reason for analytics (never the file name or raw detail).
   readonly reason: 'not_json' | 'shape_mismatch';
-  constructor(filename: string, detail: string) {
+  // Which app's file failed, which of its files, and the validator's issue
+  // code. All closed sets, so the cause of a "format changed" report can be
+  // told apart without the file name or any of its content.
+  readonly platform: ExportPlatform;
+  readonly file: 'followers' | 'following' | 'tiktok' | 'other';
+  readonly issue: 'invalid_type' | 'invalid_value' | 'invalid_format' | 'too_small' | 'too_big' | 'unrecognized_keys' | 'custom' | 'other' | 'none';
+  constructor(filename: string, detail: string, platform: ExportPlatform = 'instagram', issueCode?: string) {
     super(
       `The file "${filename}" in your export has an unexpected format. ` +
         `Instagram may have changed their export structure. Detail: ${detail}`,
     );
     this.name = 'SchemaValidationError';
     this.reason = detail === 'File is not valid JSON' ? 'not_json' : 'shape_mismatch';
+    this.platform = platform;
+    // Judged on the base name: the folder is called followers_and_following.
+    const base = filename.slice(filename.lastIndexOf('/') + 1);
+    this.file = /user_data_tiktok/i.test(base) ? 'tiktok'
+      : /^following/i.test(base) ? 'following'
+      : /^followers/i.test(base) ? 'followers'
+      : 'other';
+    this.issue = issueCode === undefined ? 'none'
+      : (['invalid_type', 'invalid_value', 'invalid_format', 'too_small', 'too_big', 'unrecognized_keys', 'custom'] as const).find((c) => c === issueCode) ?? 'other';
   }
 }

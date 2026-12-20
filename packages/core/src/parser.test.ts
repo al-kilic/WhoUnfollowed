@@ -88,6 +88,21 @@ describe('parseInstagramZip', () => {
     });
   });
 
+  it('tags a schema error with closed-set diagnostics and never the file name', async () => {
+    const err = await parseInstagramZip(fixture('invalid-schema.zip')).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SchemaValidationError);
+    const e = err as SchemaValidationError;
+    expect(e.platform).toBe('instagram');
+    expect(['followers', 'following', 'other']).toContain(e.file);
+    expect(['invalid_type', 'invalid_value', 'invalid_format', 'too_small', 'too_big', 'unrecognized_keys', 'custom', 'other', 'none']).toContain(e.issue);
+  });
+
+  it('maps file names to a role and unknown issue codes to other', () => {
+    expect(new SchemaValidationError('connections/followers_and_following/followers_1.json', 'x', 'instagram', 'invalid_type')).toMatchObject({ file: 'followers', issue: 'invalid_type' });
+    expect(new SchemaValidationError('connections/followers_and_following/following.json', 'x', 'instagram', 'weird_code')).toMatchObject({ file: 'following', issue: 'other' });
+    expect(new SchemaValidationError('user_data_tiktok.json', 'File is not valid JSON', 'tiktok')).toMatchObject({ file: 'tiktok', reason: 'not_json', issue: 'none', platform: 'tiktok' });
+  });
+
   it('sets followedAt to null when timestamp is 0', async () => {
     // The makeFixtures script uses timestamp 1700000000 (non-zero) for all entries,
     // so here we test the sentinel-zero path via a hand-crafted buffer using JSZip.
