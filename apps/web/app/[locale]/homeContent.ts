@@ -179,7 +179,7 @@ const EN: HomeContent = {
     headlineOnInstagram: 'on Instagram, Threads & TikTok.',
     headlineWithoutSharing: 'Without sharing',
     headlinePassword: 'your password.',
-    subhead: 'The free tool reads your official Instagram, Threads or TikTok data export entirely in your browser, so your password and account data never leave your device.',
+    subhead: 'The free, open-source follower tracker reads your official Instagram, Threads or TikTok data export entirely in your browser, so your password and account data never leave your device.',
     dropIdleTitle: 'Have your Instagram, Threads or TikTok export? Upload it here.',
     dropDraggingTitle: 'Drop it here.',
     dropIdleBody: 'The file Instagram, Threads or TikTok gives you, as it is. Do not unzip it.',

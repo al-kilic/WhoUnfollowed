@@ -3288,11 +3288,12 @@ The honest answer is that no export-based method, including this one, can promis
   {
     slug: 'how-to-see-who-unfollowed-you-on-threads',
     cluster: 'threads',
-    title: 'Who Unfollowed You on Threads? How to See (Without Your Password)',
-    metaTitle: 'Who Unfollowed You on Threads? How to Check for Free',
+    title: 'How to See Who Unfollowed You on Threads (No Password)',
+    metaTitle: 'How to See Who Unfollowed You on Threads (2026)',
     metaDescription: 'Threads won\'t tell you who unfollowed you, but two of your own data exports will. Here is the exact process to follow, no password or login required.',
     excerpt: 'Threads has no built-in "who unfollowed me" screen, the same gap Instagram has always had. Here is exactly how to request your Threads data from Meta and turn two exports into the list of people who left.',
     date: 'September 28, 2026',
+    updated: 'December 22, 2026',
     readTime: '5 min',
     tag: 'Guide',
     primaryKeyword: 'who unfollowed me on Threads',
@@ -3342,6 +3343,10 @@ Go to [WhoUnfollowed's Threads page](/threads) or drop the ZIP into the homepage
 Partly, and the split is simple. One export is free with no account: it shows every account you follow that doesn't follow you back, with the date you followed them. That's the [non-follower list](/blog/how-to-see-who-doesnt-follow-you-back-on-threads) most people want first.
 
 An unfollower is a change over time, so one export can't show one. Seeing who left between two checks means comparing an older export with a newer one, and keeping those snapshots so each upload shows what changed is what Pro adds. If you'd rather not pay, keep your first ZIP, request a new one later, and compare the two lists yourself. The files are plain JSON with usernames in them, so it works, just slowly once you follow more than a few hundred accounts. The [manual comparison method](/blog/how-to-compare-two-instagram-follower-lists-manually) written for Instagram applies the same way.
+
+## What a Missing Name Can Mean
+
+When a name is in your older export and missing from the newer one, that person most likely unfollowed you. They may also have deactivated their account or changed their username, so open the profile before you assume anything. A quick unfollow and refollow between the two exports won't show up at all, because the person is in both lists.
 
 ## Why No Password Is Needed
 

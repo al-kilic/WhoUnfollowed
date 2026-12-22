@@ -2,7 +2,7 @@
 
 # WhoUnfollowed
 
-**See who doesn't follow you back on Instagram, Threads and TikTok, without giving anyone your password.**
+**Open-source follower and unfollower tracker for Instagram, Threads and TikTok. See who doesn't follow you back without giving anyone your password.**
 
 Drop the data export the app already gives you. Your browser reads it and shows the full picture in seconds. Nothing is uploaded, and the code that reads your file is right here, so you don't have to take our word for it.
 
