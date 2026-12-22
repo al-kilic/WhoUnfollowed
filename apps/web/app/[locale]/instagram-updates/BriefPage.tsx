@@ -2,6 +2,7 @@ import '@/styles/home-base.css';
 import '@/styles/home-page.css';
 import '@/styles/pillar.css';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { Link, getPathname } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { localizedSeo } from '@/i18n/seoPolicy';
@@ -11,6 +12,7 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { Ic } from '@/components/home/icons';
 import { parseBlocks, renderInline, type Block } from '@/lib/miniMarkdown';
 import { getBrief, listBriefDates } from '@/lib/briefs';
+import type { BriefImages } from '@/lib/briefCards';
 import { formatBriefDate, getUpdatesPageContent } from './content';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
@@ -28,7 +30,7 @@ async function load(locale: AppLocale, date: string | null) {
   const first = blocks[0];
   const title = first?.kind === 'h1' ? first.text : null;
   const niches = brief?.editions.filter((e) => e.id !== 'general').map((e) => e.name) ?? [];
-  return { dates, date: d, blocks: title ? blocks.slice(1) : blocks, title, niches };
+  return { dates, date: d, blocks: title ? blocks.slice(1) : blocks, title, niches, images: general?.images ?? null };
 }
 
 // A description for one dated brief, built from its own news: the bold lead
@@ -101,7 +103,8 @@ export async function BriefPage({ locale, date }: { locale: AppLocale; date: str
         <section className="wrap pl-sec pl-brief">
           {!b.title && <p className="pl-p">{c.empty}</p>}
           {!date && b.title && <div className="pl-head"><h2>{b.title}</h2></div>}
-          {b.blocks.map((block, i) => <BlockView key={i} block={block} />)}
+          {b.title && <HeroPhotos images={b.images} />}
+          {b.blocks.map((block, i) => <BlockView key={i} block={block} photos={i === newsIndex(b.blocks) ? b.images?.news : undefined} />)}
         </section>
 
         {b.niches.length > 0 && (
@@ -129,9 +132,37 @@ export async function BriefPage({ locale, date }: { locale: AppLocale; date: str
   );
 }
 
-function BlockView({ block }: { block: Block }) {
+// The week's photos (images.json), the same ones Studio and the email show.
+// Briefs from before the photos started have none and stay text only.
+function HeroPhotos({ images }: { images: BriefImages | null }) {
+  const hero = images?.hero.slice(0, 3) ?? [];
+  if (hero.length === 0) return null;
+  return (
+    <div className="pl-bphotos" aria-hidden="true">
+      {hero.map((src, i) => <Image key={src} src={src} alt="" width={480} height={600} sizes="(max-width: 760px) 33vw, 250px" priority={i === 0} />)}
+    </div>
+  );
+}
+
+// The first list is "This week": its items line up with images.json news.
+function newsIndex(blocks: Block[]): number {
+  return blocks.findIndex((x) => x.kind === 'ul' || x.kind === 'ol');
+}
+
+function BlockView({ block, photos }: { block: Block; photos?: (string | null)[] | undefined }) {
   switch (block.kind) {
-    case 'ul': return <ul>{block.items.map((item, i) => <li key={i}>{renderInline(item)}</li>)}</ul>;
+    case 'ul':
+      if (photos?.some(Boolean)) {
+        return (
+          <ul className="pl-bnews">
+            {block.items.map((item, i) => {
+              const src = photos[i];
+              return <li key={i}>{src ? <Image src={src} alt="" width={480} height={600} sizes="120px" aria-hidden="true" /> : <span />}<div>{renderInline(item)}</div></li>;
+            })}
+          </ul>
+        );
+      }
+      return <ul>{block.items.map((item, i) => <li key={i}>{renderInline(item)}</li>)}</ul>;
     case 'ol': return <ol>{block.items.map((item, i) => <li key={i}>{renderInline(item)}</li>)}</ol>;
     case 'p': return <p>{renderInline(block.text)}</p>;
     case 'h3': return <h3>{renderInline(block.text)}</h3>;
