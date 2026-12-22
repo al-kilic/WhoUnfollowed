@@ -18,9 +18,13 @@ const LINK_END = /\s*\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*$/;
 
 export function platformsIn(text: string): BriefPlatform[] {
   const out: BriefPlatform[] = [];
-  if (/instagram|\breels?\b|\bstor(?:y|ies)\b/i.test(text)) out.push('instagram');
-  if (/threads/i.test(text)) out.push('threads');
-  if (/tiktok/i.test(text)) out.push('tiktok');
+  const threads = /threads/i.test(text);
+  const tiktok = /tiktok/i.test(text);
+  // Reels and Stories alone mean Instagram, but TikTok and Threads have
+  // Stories too: when another platform is named, only "Instagram" counts.
+  if (/instagram/i.test(text) || (!threads && !tiktok && /\breels?\b|\bstor(?:y|ies)\b/i.test(text))) out.push('instagram');
+  if (threads) out.push('threads');
+  if (tiktok) out.push('tiktok');
   if (/\bmeta\b|facebook/i.test(text) && !out.includes('instagram')) out.push('meta');
   return out;
 }

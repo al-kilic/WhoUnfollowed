@@ -62,6 +62,13 @@ function Edition({ markdown }: { markdown: string }) {
   );
 }
 
+// The same count the edition's banner shows: its news items, or its
+// sections when it doesn't have the usual card shape.
+function newsCount(markdown: string | null | undefined): number {
+  if (!markdown) return 1;
+  return parseBriefCards(markdown)?.news.length || markdown.match(/^## /gm)?.length || 1;
+}
+
 // Cards when the edition has the usual shape, plain sections otherwise.
 function EditionView({ markdown, seed, images }: { markdown: string; seed: string; images: BriefImages | null }) {
   const cards = parseBriefCards(markdown);
@@ -126,7 +133,7 @@ export function BriefView({ brief, dates }: { brief: Brief | null; dates: string
           <span className="s-bic big tone-blue"><Newspaper size={18} /></span>
           <div>
             <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>{k.weekOf(fmt(brief?.date ?? monday))}</h2>
-            <span className="s-sub-t">{k.editionLine(brief ? (brief.editions.find((e) => e.id === 'general')?.markdown?.match(/^## /gm)?.length ?? 1) : k.cards.length)}</span>
+            <span className="s-sub-t">{k.editionLine(brief ? newsCount(brief.editions.find((e) => e.id === 'general')?.markdown) : k.cards.length)}</span>
           </div>
           {!brief && <span className="s-badge dashed">{k.sample}</span>}
         </div>
