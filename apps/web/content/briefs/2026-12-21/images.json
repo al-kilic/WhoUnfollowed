@@ -1,0 +1,7 @@
+{
+  "general": { "hero": ["general-hero-0", "general-hero-1", "general-hero-2"], "news": ["general-threads-friends", "general-highlights", "general-recap", "general-teen-limits"] },
+  "photo-video": { "hero": ["photo-hero-0", "photo-hero-1", "photo-hero-2"], "news": ["photo-quiet", "photo-highlights", "photo-recap", "photo-threads"] },
+  "fitness": { "hero": ["fitness-hero-0", "fitness-hero-1", "fitness-hero-2"], "news": ["fitness-quiet", "fitness-highlights", "fitness-recap", "fitness-teen"] },
+  "beauty-fashion": { "hero": ["beauty-hero-0", "beauty-hero-1", "beauty-hero-2"], "news": ["beauty-quiet", "beauty-highlights", "beauty-recap", "beauty-teen"] },
+  "small-business": { "hero": ["small-hero-0", "small-hero-1", "small-hero-2"], "news": ["small-quiet", "small-highlights", "small-recap", "small-threads"] }
+}

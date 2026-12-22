@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-22",
   "items": [
     {
       "id": "ig-edit-story-after-posting",
@@ -207,6 +207,71 @@
       "statusChangedAt": null,
       "source": "https://newsroom.tiktok.com/TikTok-more-tools-to-provide-clarity-and-control-around-ai-generated-content?lang=en-150",
       "note": "opt-in, eligible accounts only",
+      "supersedes": null
+    },
+    {
+      "id": "threads-friends-list",
+      "platform": "threads",
+      "kind": "feature",
+      "summary": "Threads Friends: post to a list of up to 50 people who follow you. Posts carry a green star label and only the list sees them and their replies. Nobody is notified when added or removed; posts are not encrypted.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-10",
+      "lastVerified": "2026-12-22",
+      "statusChangedAt": null,
+      "source": "https://techcrunch.com/2026/12/11/threads-gets-its-own-version-of-instagrams-close-friends/",
+      "note": "tested earlier as \"Thriends\" in a few countries; eligible accounts",
+      "supersedes": null
+    },
+    {
+      "id": "tiktok-story-highlights",
+      "platform": "tiktok",
+      "kind": "feature",
+      "summary": "Story Highlights: TikTok Stories can be saved to the profile in Highlights, so they stay after 24 hours.",
+      "status": "live",
+      "firstSeen": "2026-12-17",
+      "lastVerified": "2026-12-22",
+      "statusChangedAt": null,
+      "source": "https://ppc.land/tiktok-gives-stories-a-close-friends-list-eight-years-after-instagram/",
+      "note": "available globally",
+      "supersedes": null
+    },
+    {
+      "id": "tiktok-close-friends-stories",
+      "platform": "tiktok",
+      "kind": "feature",
+      "summary": "Close Friends for TikTok Stories: share a Story with a chosen list only; those Stories show a purple ring instead of the blue one.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-17",
+      "lastVerified": "2026-12-22",
+      "statusChangedAt": null,
+      "source": "https://ppc.land/tiktok-gives-stories-a-close-friends-list-eight-years-after-instagram/",
+      "note": "global rollout over about a week from Dec 17",
+      "supersedes": null
+    },
+    {
+      "id": "tiktok-2026-recap",
+      "platform": "tiktok",
+      "kind": "feature",
+      "summary": "TikTok 2026 Recap: an editable highlight video built from your public 2026 posts, open from December 22, 2026 to January 6, 2027. TikTok also announced AutoCut, automatic edits from your clips.",
+      "status": "live",
+      "firstSeen": "2026-12-17",
+      "lastVerified": "2026-12-22",
+      "statusChangedAt": null,
+      "source": "https://www.socialmediatoday.com/news/tiktok-adds-holiday-personalization-features/886268/",
+      "note": "seasonal: mark ended after January 6, 2027",
+      "supersedes": null
+    },
+    {
+      "id": "meta-us-teen-time-limits",
+      "platform": "meta",
+      "kind": "policy",
+      "summary": "US teens on Instagram and Facebook: break reminder after 15 minutes of scrolling (more at 60 and 90) by end of December; a default two-hour daily limit, overnight limits and school-hours notification limits from February.",
+      "status": "rolling_out",
+      "firstSeen": "2026-12-16",
+      "lastVerified": "2026-12-22",
+      "statusChangedAt": null,
+      "source": "https://www.axios.com/2026/12/16/meta-teen-safety-tools-rivals",
+      "note": "first phase of the $18B US settlement; US only for now",
       "supersedes": null
     }
   ]

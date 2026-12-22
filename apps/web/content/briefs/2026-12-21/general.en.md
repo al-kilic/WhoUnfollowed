@@ -1,0 +1,22 @@
+# Threads gets a Friends list, TikTok Stories get Highlights, and US teens get time limits
+
+Covers December 7 to December 20, 2026.
+
+## This week
+
+- **Threads now lets you post to a list of up to 50 people.** Threads Friends launched around December 10. You build a list of up to 50 people who follow you, and posts you share to it carry a green star label. Only you and the people on the list see those posts and their replies, and nobody is told when you add or remove them. It is not encrypted, so anyone on the list can still screenshot or share. Why it matters: Friends posts reach nobody new, but they give you a quiet room to test an idea on your most engaged followers before you post it for everyone. Do this: add the 20 to 50 people who reply to you most, share one draft idea there, and post the version they react to publicly. [TechCrunch, Dec 11](https://techcrunch.com/2026/12/11/threads-gets-its-own-version-of-instagrams-close-friends/)
+- **TikTok Stories got Highlights and a Close Friends list.** On December 17, TikTok added Story Highlights (save Stories to your profile, available globally now) and Close Friends for Stories (a purple ring instead of the blue one, rolling out globally over about a week). Why it matters: Highlights turn 24-hour Stories into a shelf that stays on your profile, and a new visitor decides whether to follow in a few seconds there. Do this: make three Highlights on TikTok: who you are, your best work or results, and answers to the question you get most. [PPC Land, Dec 17](https://ppc.land/tiktok-gives-stories-a-close-friends-list-eight-years-after-instagram/)
+- **TikTok's 2026 Recap is open until January 6.** TikTok builds a highlight video from your public 2026 posts that you can edit and post, from December 22 to January 6. It also announced AutoCut (automatic edits from your clips) and new DM wallpapers. Why it matters: year-end recaps get shared, and a shared recap shows your work to people who never saw it. Do this: edit the Recap down to your five strongest moments and add a first line that says what you post about, so a stranger knows why to follow. [Social Media Today, Dec 17](https://www.socialmediatoday.com/news/tiktok-adds-holiday-personalization-features/886268/)
+- **Meta started time limits for US teens on Instagram and Facebook.** This is the first phase of Meta's $18 billion settlement with US states. By the end of December, teens get a break reminder after 15 minutes of scrolling, with more check-ins at 60 and 90 minutes. In February a default two-hour daily limit arrives, plus overnight restrictions and limits on notifications during school hours. It applies in the US only for now. Why it matters: if part of your audience is a US teen, their sessions get shorter, and they will see less of what doesn't grab them in the first second. Do this: check the age split in your Instagram insights. If 13 to 17 is a real share, put your hook in the first line and the first second. [Axios, Dec 16](https://www.axios.com/2026/12/16/meta-teen-safety-tools-rivals)
+
+## 5 post ideas
+
+- **Carousel, my year in five posts:** your five best posts of 2026, one per slide, with one line on what each taught you. Hook: "Five posts that taught me more than the other 200."
+- **TikTok Recap, edited:** cut TikTok's Recap down to the moments that show what you do, and end on what's coming in January. Hook: "2026 in 20 seconds. Here is what changes next year."
+- **Threads Friends post, the draft test:** share two possible first lines for your next post with your list and ask which one they would stop for. Hook: "Two openings, one post. Which one would make you stop scrolling?"
+- **Reel, what I stopped doing:** three habits you dropped this year that wasted time on social media, and what you do instead. Hook: "I stopped doing three things this year and my account got better."
+- **Story question box, start here:** ask new followers what they want to know about you, then save the answers as a "Start here" Highlight. Hook: "New here? Ask me anything and I'll pin the answers."
+
+## One thing to try this week
+
+Set up your profile for the people who find you over the holidays. Make three Highlights (who you are, best work, top question) on Instagram or TikTok, rewrite your bio so it says what you post and who it's for, and pin your best post of the year. Then upload a new export in two weeks and compare how many new followers you got with the two weeks before.
