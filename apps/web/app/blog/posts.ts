@@ -60,6 +60,92 @@ export interface BlogPost {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'whounfollowed-launch-studio-pro-ai-founder-note',
+    cta: {
+      heading: "See who doesn't follow you back.",
+      body: 'The free check still runs in your browser with no account and no upload. Drop your Instagram, Threads or TikTok export and get your list in about two minutes.',
+      buttonLabel: 'Run the free check',
+      proNudge: 'Want the coach and exact unfollowers by name? Pro AI keeps your launch price for as long as you stay if you join before January 1.',
+    },
+    cluster: 'privacy-safety',
+    title: 'What Changed When WhoUnfollowed Launched Studio, and What I Am Building Next',
+    metaTitle: 'WhoUnfollowed Launch: Studio, Pro AI and What Comes Next',
+    metaDescription: 'A note from the founder: what changed on November 28, 2026, what stayed free, how your data moves, and what WhoUnfollowed builds next.',
+    excerpt: 'On November 28, 2026 WhoUnfollowed became Studio and Pro AI went into beta. Here is what changed, what stayed free and private, what I got wrong, and what I am building next.',
+    date: 'December 22, 2026',
+    readTime: '6 min',
+    tag: 'Founder',
+    primaryKeyword: 'WhoUnfollowed launch',
+    art: 'split',
+    // Pexels 8797912 (Wallace Chuck): camera and laptop on a desk at night
+    image: '/blog/launch-founder-hero.jpg',
+    imageAlt: 'A camera next to an open laptop on a desk lit by a warm lamp at night',
+    faq: [
+      { q: 'Is WhoUnfollowed still free?', a: "Yes. The free check shows who doesn't follow you back on Instagram, Threads or TikTok. It runs in your browser with no account and nothing uploaded." },
+      { q: 'What is Studio on WhoUnfollowed?', a: 'Studio is the WhoUnfollowed dashboard at whounfollowed.co/app, launched on November 28, 2026. It has seven pages: Today, Results, Radar, Ask coach, Create, Plan and You.' },
+      { q: 'Does Pro AI upload my follower list?', a: 'No. Pro AI sends the coach counts, dates and the captions you choose. Your follower lists stay on your device on both the free plan and Pro AI.' },
+    ],
+    body: `I'm Alan, and I build WhoUnfollowed on my own. I'm a photographer and videographer, so my Instagram account is part portfolio and part the place where new clients find me. A while back I wanted to see who had unfollowed me, and every app I tried asked for my Instagram password. I wasn't going to type my login into a stranger's server, so I wrote a tool that reads the data file Instagram already gives you, inside your own browser.
+
+That tool has now run 15,081 checks. On November 28, 2026 I shipped the biggest change since the first version: the site became Studio, and a paid plan called Pro AI went into beta. This post covers what changed, what stayed the same and what I'm working on next.
+
+## What stayed the same
+
+The free check works the way it always has. You download your data from Instagram's Accounts Center, drop the ZIP on the page, and the parser reads it in your browser. You don't need an account and nothing is uploaded. You get the list of people who don't follow you back, and you can mark each name as keep, unfollow or decide later. It works with Instagram, Threads and TikTok exports.
+
+The code is public too. The web app is AGPL-3.0 and the parser is MPL-2.0, both on [GitHub](https://github.com/al-kilic/WhoUnfollowed). If you want to confirm that your file stays on your device, you can read the parser line by line.
+
+![Diagram: the Instagram export goes to the open-source parser in your browser and then to your lists, all inside your device. Only Pro AI sends counts, dates and chosen captions to the coach, whose memory is kept on EU servers.](/blog/launch-founder-data-flow.svg)
+
+That diagram is the privacy model for both plans. On the free plan, everything stays inside the dashed box. On Pro AI, the coach gets counts, dates and the captions you choose, and its memory of your account is kept on EU-based servers. Your follower lists never leave your device on either plan.
+
+## What changed: one place called Studio
+
+Before the launch, the site was a results page. You dropped a file, read a list and closed the tab. Now the dashboard is Studio, at [whounfollowed.co/app](/app), and it has seven pages. **Today** opens with one thing worth knowing about your account, like follow requests that have waited for years. **Results** holds your lists, and the marks you set carry over to your next export. **Radar** tracks your numbers over time, from your best month to your longest-standing follower. **Ask coach**, **Create** and **Plan** are the Pro AI pages. **You** has settings, billing and what the coach remembers about you.
+
+![The Studio Results page with sample data: 87 people don't follow back, and each name has Keep, To unfollow, Unfollowed and Later buttons.](/blog/launch-founder-results.jpg)
+
+You can open every page with a made-up account before you upload anything. The sample is Inês, a film photographer in Lisbon, and [the sample data](/app/results?sample=1) opens with every screen available.
+
+About 70% of checks happen on a phone, so a lot of the launch work went into the phone layout. Studio has a bottom tab bar on phones now, and the menus lead with the pages people use most.
+
+![A person sitting on a cobblestone street, looking at a phone](/blog/launch-founder-phone.jpg)
+
+## What changed: a paid plan with a coach
+
+Pro AI is the one plan I sell now. It adds a coach that remembers your account, writes drafts in your voice from your own past captions, checks a post before you share it and builds a 30-day post plan. It also keeps every export you add, so each new one shows exactly who unfollowed you since the last.
+
+![The Studio Today page with sample data: a note about 20 follow requests that have waited five years, the coach's read of the account and today's planned post.](/blog/launch-founder-today.jpg)
+
+It costs $9.99 a month or $69 a year until December 31. From January 1 it's $14.99 a month or $99 a year, and if you subscribe before then you keep the launch price for as long as you stay. The $499 Lifetime option closes for good when December ends. Current prices are on [the pricing page](/pricing).
+
+The coach is in beta. Some things will break, and when one does, I fix it and tell you. If you bought the old one-time Pro unlock, you keep those features until it runs out.
+
+I added a coach to an unfollower tool because the question after "who left?" is usually "what should I post so fewer people leave?" I've spent years growing Instagram accounts as a photographer, and the coach follows the rules I use on my own account. Free accounts never use the coach, which is why the free check can stay free.
+
+## What I got wrong, and fixed
+
+Two problems came up in the first weeks, and both made people think friends had dropped them.
+
+- **Deactivated accounts looked like unfollows.** When someone deactivates or gets banned, they disappear from your followers file. Results now has a Deactivated mark, so you can set those names aside.
+- **Instagram's export leaves some followers out.** Some people who still follow you don't appear in the file at all. Since December 2 the comparison also uses follow dates, so a missing row no longer turns into a false unfollow.
+
+## What I'm building next
+
+- **Why they left** and **Benchmarks** in Radar. Both show as Soon today, and there's nothing behind them yet.
+- Syncing exports and marks between your phone and your laptop, so you don't redo your sorting on a second device.
+- A phone app, once enough people pay for Pro AI to cover building it.
+- More languages. The site is in English, Spanish and Portuguese, and after January the next ones are French, Italian, Turkish and German.
+
+My goal for 2027 is for WhoUnfollowed to be the tool people find when they search "who unfollowed me on Instagram", and for Pro AI to pay for all of it without ever asking for a password or selling anyone's data.
+
+## How you can help
+
+If something breaks, the Feedback button in the Studio menu sends it straight to me. If you like that the code is open, a star on [GitHub](https://github.com/al-kilic/WhoUnfollowed) helps other people find it. And if you've never run a check, [drop your export](/) and see who doesn't follow you back. Once Instagram emails you the file, it takes about two minutes.
+
+Alan`,
+  },
+  {
     slug: 'why-did-i-lose-followers-overnight-on-instagram',
     cta: {
       heading: 'Find out exactly who dropped off.',
