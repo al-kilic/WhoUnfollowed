@@ -4,6 +4,7 @@ import { useEffect, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
 import { T } from '@/components/landing/tokens';
 import { trackLockedView, trackUpgradeClick } from '@/lib/analytics';
+import { AutoSyncSwitch } from '@/components/studio/sync/AutoSyncSwitch';
 import type { AccountContent } from './content';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
   // cannot cross the server/client boundary, so the page resolves it.
   enabledOnText: string;
   c: Omit<AccountContent['syncSetup'], 'enabledOn'>;
+  auto: boolean;
 }
 
 const card: CSSProperties = {
@@ -38,7 +40,7 @@ function LockIcon() {
 // derived from the account password at login and cached for the session, so for
 // Pro users this is an informational status panel. Free users get a locked
 // upgrade card instead.
-export function SyncSetup({ hasSyncSetup, passphraseSetAt, isPro, enabledOnText, c }: Props) {
+export function SyncSetup({ hasSyncSetup, passphraseSetAt, isPro, enabledOnText, c, auto }: Props) {
   useEffect(() => { if (!isPro) trackLockedView('cloud-sync'); }, [isPro]);
 
   if (!isPro) {
@@ -72,13 +74,14 @@ export function SyncSetup({ hasSyncSetup, passphraseSetAt, isPro, enabledOnText,
   return (
     <div style={card}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', flexShrink: 0, boxShadow: '0 0 8px rgba(34,197,94,0.6)' }} />
-        <span style={{ fontFamily: T.serif, fontSize: 18, color: T.ink }}>{c.onTitle}</span>
+        {auto && <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', flexShrink: 0 }} />}
+        <span style={{ fontFamily: T.serif, fontSize: 18, color: T.ink }}>{auto ? c.onTitle : c.title}</span>
       </div>
       <p style={{ fontSize: 13.5, color: T.inkDim, lineHeight: 1.5 }}>
         {c.onDesc}
         {hasSyncSetup && passphraseSetAt ? enabledOnText : ''}
       </p>
+      <AutoSyncSwitch initial={auto} label={c.autoLabel} body={c.autoBody} failed={c.autoFailed} />
     </div>
   );
 }

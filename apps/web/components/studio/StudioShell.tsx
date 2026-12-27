@@ -16,6 +16,7 @@ import { SignOutButton } from './you/SignOutButton';
 import { PhoneCoachSwitch, PhoneTabBar } from './PhoneNav';
 import { ProAiNavCard } from './ProAiNavCard';
 import { StudioFeedback } from './StudioFeedback';
+import { AutoSync } from './sync/AutoSync';
 
 type Nav = { onNavigate?: (() => void) | undefined };
 const SIDE_KEY = 'wu:studio-side';
@@ -140,7 +141,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
       )}
       <div className={`s-app${mini ? ' mini' : ''}`}>
         <Sidebar mini={mini} onToggle={toggle} />
-        <main className="s-main"><div className="s-wrap"><SampleGate><PhoneCoachSwitch /><UsageNote />{children}</SampleGate></div></main>
+        <main className="s-main"><div className="s-wrap"><SampleGate><PhoneCoachSwitch /><UsageNote /><AutoSync />{children}</SampleGate></div></main>
       </div>
       <PhoneTabBar onMore={() => setOpen(true)} moreOpen={open} />
     </>

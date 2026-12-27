@@ -78,7 +78,7 @@ function Lists({ d }: { d: RadarData }) {
   const csv = () => {
     // The names of who left are Pro AI, so they can't leave by CSV either.
     if (!hasPro && tab === 'left') { openUpgrade('history', lists.left.length); return; }
-    if (!hasPro && freeCsvExportUsed()) { openUpgrade('radar'); return; }
+    if (!hasPro && freeCsvExportUsed()) { openUpgrade('csv'); return; }
     downloadCsv(rows, `${tab}-${d.snapshot.exportedAt}.csv`);
     if (!hasPro) markFreeCsvExportUsed();
   };
@@ -119,9 +119,9 @@ function Lists({ d }: { d: RadarData }) {
             ))}
           </div>
           <div className="s-pad s-col" style={{ gap: 10, borderBottom: '1px solid var(--line)' }}>
-            <div className="s-row" style={{ gap: 8 }}>
+            <div className="s-row s-rtools">
               <label className="s-cbox s-grow"><Search size={15} /><input value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder={t.search} aria-label={t.search} /></label>
-              <div className="s-seg" role="group" aria-label={t.oldest}>
+              <div className="s-seg" role="group" aria-label={t.sortBy}>
                 {(['date', 'name'] as const).map((k) => {
                   const on = sort.key === k;
                   const Ic = on && !sort.asc ? ArrowUp : ArrowDown;

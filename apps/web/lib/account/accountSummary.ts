@@ -27,7 +27,7 @@ export interface AccountSummary {
   proUntil: string | null;
   status: string;
   graceEndsAt: string | null;
-  sync: { on: boolean; since: string | null };
+  sync: { on: boolean; since: string | null; auto: boolean };
   reminderNextAt: string | null;
   marketingOptIn: boolean;
   coach: { accountType: string | null; niche: string | null; goal: string | null } | null;
@@ -67,7 +67,7 @@ export async function getAccountSummary(user: { id: string; email: string }): Pr
     proUntil: iso(profile?.subscriptionExpiresAt),
     status: profile?.subscriptionStatus ?? 'none',
     graceEndsAt: iso(profile?.gracePeriodEndsAt),
-    sync: { on: !!syncRow, since: iso(syncRow?.passphraseSetAt) },
+    sync: { on: !!syncRow, since: iso(syncRow?.passphraseSetAt), auto: !!syncRow?.autoSync },
     reminderNextAt: reminder?.reminderNextAt && !reminder.reminderOptedOutAt ? reminder.reminderNextAt.toISOString() : null,
     marketingOptIn: profile?.marketingOptIn ?? false,
     coach: ai ? { accountType: ai.accountType, niche: ai.niche, goal: ai.goal } : null,

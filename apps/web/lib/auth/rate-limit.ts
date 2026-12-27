@@ -15,7 +15,7 @@ export function clientIpFromXff(xff: string | null | undefined): string {
   return first && first.length > 0 ? first : 'unknown';
 }
 
-export function checkRateLimit(key: string): { allowed: boolean; remaining: number } {
+export function checkRateLimit(key: string, max: number = MAX_ATTEMPTS): { allowed: boolean; remaining: number } {
   const now = Date.now();
 
   // Opportunistically evict expired entries so the map can't grow unbounded
@@ -30,13 +30,13 @@ export function checkRateLimit(key: string): { allowed: boolean; remaining: numb
 
   if (!entry || now > entry.resetAt) {
     attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return { allowed: true, remaining: MAX_ATTEMPTS - 1 };
+    return { allowed: true, remaining: max - 1 };
   }
 
-  if (entry.count >= MAX_ATTEMPTS) {
+  if (entry.count >= max) {
     return { allowed: false, remaining: 0 };
   }
 
   entry.count++;
-  return { allowed: true, remaining: MAX_ATTEMPTS - entry.count };
+  return { allowed: true, remaining: max - entry.count };
 }

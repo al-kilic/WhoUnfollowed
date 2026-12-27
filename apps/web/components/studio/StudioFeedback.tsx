@@ -29,10 +29,11 @@ export function StudioFeedback({ onOpen }: { onOpen?: (() => void) | undefined }
 
   return (
     <>
-      <button type="button" className="s-btn sec wide" onClick={() => { onOpen?.(); setState('idle'); setOpen(true); }}>
+      <button type="button" className="s-btn sec wide" onClick={() => { setState('idle'); setOpen(true); }}>
         <MessageSquareHeart size={15} /><span className="s-nl">{f.button}</span>
       </button>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
+      {/* The phone menu holds this button, so it closes after the dialog does. */}
+      <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) onOpen?.(); }}>
         <Dialog.Portal container={portal}>
           <Dialog.Backdrop className="s-scrim" />
           <Dialog.Popup className="s-sheet">

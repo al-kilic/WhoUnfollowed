@@ -61,9 +61,9 @@ const en: Pack = {
       good: 'Instagram limits fast unfollowing. The planner keeps you under a safe daily number.',
     },
     '/app/radar/why': {
-      lead: 'Why people left: patterns behind unfollows, matched with what you posted at the time.',
-      steps: ['This page is coming later.', 'Keep exporting every few weeks so there is history to read when it arrives.'],
-      good: 'Nothing is behind this page yet. It says so plainly until it is ready.',
+      lead: 'Why people left: clues from your follow dates and your two latest exports. Exports carry no reason, so each one says only what the lists can show.',
+      steps: ['Read the totals to see which kind of leaver you lost most.', 'Tap a total to see only those people.', 'Mark deactivated accounts so they stop cluttering your lists.'],
+      good: 'Starred people are listed first.',
     },
     '/app/radar/benchmarks': {
       lead: 'How your numbers compare with accounts of a similar size.',
@@ -187,9 +187,9 @@ const es: Pack = {
       good: 'Instagram limita dejar de seguir rápido. El planificador te mantiene por debajo de un número diario seguro.',
     },
     '/app/radar/why': {
-      lead: 'Por qué se fue la gente: patrones detrás de los dejar de seguir, cruzados con lo que publicaste en ese momento.',
-      steps: ['Esta página llega más adelante.', 'Sigue exportando cada pocas semanas para que haya historial cuando llegue.'],
-      good: 'Todavía no hay nada detrás de esta página. Lo dice claramente hasta que esté lista.',
+      lead: 'Por qué se fue la gente: pistas de tus fechas de seguimiento y tus dos últimas exportaciones. Las exportaciones no traen el motivo, así que cada pista dice solo lo que muestran las listas.',
+      steps: ['Mira los totales para ver qué tipo de salida pesa más.', 'Toca un total para ver solo esas personas.', 'Marca las cuentas desactivadas para que no ensucien tus listas.'],
+      good: 'Las personas con estrella salen primero.',
     },
     '/app/radar/benchmarks': {
       lead: 'Cómo se comparan tus números con cuentas de tamaño parecido.',
@@ -313,9 +313,9 @@ const pt: Pack = {
       good: 'O Instagram limita deixar de seguir rápido. O planejador mantém você abaixo de um número diário seguro.',
     },
     '/app/radar/why': {
-      lead: 'Por que as pessoas saíram: padrões por trás dos deixar de seguir, cruzados com o que você postou na época.',
-      steps: ['Esta página chega mais tarde.', 'Continue exportando a cada poucas semanas para ter histórico quando ela chegar.'],
-      good: 'Ainda não há nada por trás desta página. Ela diz isso claramente até ficar pronta.',
+      lead: 'Por que as pessoas saíram: pistas das datas de follow e das suas duas últimas exportações. As exportações não trazem o motivo, então cada pista diz só o que as listas mostram.',
+      steps: ['Veja os totais para saber que tipo de saída pesa mais.', 'Toque em um total para ver só essas pessoas.', 'Marque contas desativadas para não poluírem suas listas.'],
+      good: 'Pessoas com estrela aparecem primeiro.',
     },
     '/app/radar/benchmarks': {
       lead: 'Como seus números se comparam com contas de tamanho parecido.',

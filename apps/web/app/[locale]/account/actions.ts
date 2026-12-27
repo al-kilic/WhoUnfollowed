@@ -2,10 +2,10 @@
 
 import { hash, verify } from '@node-rs/argon2';
 import Stripe from 'stripe';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db/index';
-import { users, cloudSnapshots, profiles } from '@/lib/db/schema';
+import { users, cloudSnapshots, cloudMarks, syncSettings, profiles } from '@/lib/db/schema';
 import { validateRequest, invalidateSession } from '@/lib/auth/session';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
@@ -20,16 +20,16 @@ export type ChangePasswordErrorCode =
   | 'too_short'
   | 'account_not_found'
   | 'incorrect_password'
-  | 'too_many_attempts';
+  | 'too_many_attempts'
+  | 'sync_incomplete';
 
 // Change the password for the logged-in user. The cloud-sync key is derived from
-// the password, so the client re-encrypts every cloud snapshot under the new key
-// (same salt) and passes the new blobs here; we swap them in the same transaction
-// as the password change so the two never drift apart.
+// the password, so the client first stages every synced export re-encrypted
+// under the new key (stageReencrypted, same salt); they are swapped in here, in
+// the same transaction as the password change, so the two never drift apart.
 export async function changePassword(input: {
   currentPassword: string;
   newPassword: string;
-  reEncrypted: { id: string; ciphertextB64: string; ivB64: string }[];
 }): Promise<{ ok: boolean; error?: ChangePasswordErrorCode }> {
   const { user } = await validateRequest();
   if (!user) return { ok: false, error: 'not_authenticated' as const };
@@ -54,18 +54,23 @@ export async function changePassword(input: {
 
   const newHash = await hash(input.newPassword, ARGON2_OPTIONS);
 
+  const mine = and(eq(cloudSnapshots.userId, user.id), isNull(cloudSnapshots.deletedAt));
+  const unstaged = await db.query.cloudSnapshots.findFirst({
+    where: and(mine, isNull(cloudSnapshots.pendingBlob)),
+    columns: { id: true },
+  });
+  if (unstaged) return { ok: false, error: 'sync_incomplete' as const };
+
   await db.transaction(async (tx) => {
     await tx.update(users).set({ passwordHash: newHash }).where(eq(users.id, user.id));
-
-    for (const s of input.reEncrypted) {
-      await tx
-        .update(cloudSnapshots)
-        .set({
-          encryptedBlob: Buffer.from(s.ciphertextB64, 'base64'),
-          iv: Buffer.from(s.ivB64, 'base64'),
-        })
-        .where(and(eq(cloudSnapshots.id, s.id), eq(cloudSnapshots.userId, user.id)));
-    }
+    await tx
+      .update(cloudSnapshots)
+      .set({ encryptedBlob: sql`pending_blob`, iv: sql`pending_iv`, pendingBlob: null, pendingIv: null })
+      .where(mine);
+    // Marks are on every device already and are uploaded again under the new key.
+    await tx.delete(cloudMarks).where(eq(cloudMarks.userId, user.id));
+    // Devices holding the old key have to ask for the new password.
+    await tx.update(syncSettings).set({ keyVersion: sql`${syncSettings.keyVersion} + 1` }).where(eq(syncSettings.userId, user.id));
   });
 
   return { ok: true };

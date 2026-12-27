@@ -7,6 +7,7 @@ import type { GoalType } from '@/lib/ai/goalMath';
 import { useStudio } from '../StudioContext';
 import { Seg } from './formats';
 import { getGoalsContent } from './goals.content';
+import { Failed } from '../Failed';
 
 const TYPES: GoalType[] = ['followers', 'posts_week', 'per_post'];
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -28,6 +29,7 @@ export function GoalForm({ view, onSaved }: { view: GoalView; onSaved: (v: GoalV
   const [by, setBy] = useState(view.goal?.by ?? '');
   const [note, setNote] = useState(view.goal?.note ?? '');
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const cur = view.current;
   const quick = type === 'followers' ? (cur !== null ? [100, 250, 500].map((x) => cur + x) : [500, 1000, 2500]) : type === 'posts_week' ? [2, 3, 5, 7] : [10, 25, 50];
   const n = (x: number) => x.toLocaleString(locale);
@@ -42,10 +44,12 @@ export function GoalForm({ view, onSaved }: { view: GoalView; onSaved: (v: GoalV
     const body = goalPayload(view, { type, target: Number(target), by: type === 'followers' ? by || null : by || null, note: note.trim() });
     const r = await fetch('/api/ai/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     setBusy(false);
+    setFailed(!r?.ok);
     if (r?.ok) onSaved((await r.json()) as GoalView);
   }
   return (
     <form onSubmit={submit} className="s-col" style={{ gap: 16 }}>
+      {failed && <Failed />}
       <div className="s-field">
         <span className="s-lab">{o.goalType}</span>
         <Seg value={type} onChange={(v) => { setType(v); setTarget(''); }} label={o.goalType} options={TYPES.map((v) => ({ value: v, label: o.types[v] }))} />

@@ -6,6 +6,7 @@ import { getCoachContent } from '@/components/studio/coach/core/content';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { useMemoryNotes } from '@/hooks/useMemoryNotes';
 import { useStudio } from '../StudioContext';
+import { Failed } from '../Failed';
 import { PageHead } from '../PageHead';
 import { LockBar } from '../Lock';
 import { getStudioCoachContent } from '../coach/studioCoach.content';
@@ -17,6 +18,21 @@ import { TeachCoach } from './memory/TeachCoach';
 import { grouped } from './memory/memoryTypes';
 import { getYouContent } from './you.content';
 
+// What the page holds once it is unlocked: three made-up notes, labelled.
+function MemoryExample() {
+  const { locale } = useStudio();
+  const t = {
+    en: { tag: 'Example', notes: ['Posts about morning routines. Reels do better than carousels.', 'Wants 1,000 followers by summer.', 'Prefers short, plain captions.'] },
+    es: { tag: 'Ejemplo', notes: ['Publica sobre rutinas de mañana. Los reels rinden más que los carruseles.', 'Quiere 1.000 seguidores antes del verano.', 'Prefiere textos cortos y sencillos.'] },
+    pt: { tag: 'Exemplo', notes: ['Posta sobre rotinas da manhã. Reels rendem mais que carrosséis.', 'Quer 1.000 seguidores até o verão.', 'Prefere legendas curtas e simples.'] },
+  }[locale];
+  return (
+    <div className="s-col" style={{ gap: 10, marginTop: 16 }}>
+      {t.notes.map((n) => <section key={n} className="s-card s-pad s-row" style={{ gap: 10, justifyContent: 'space-between' }}><span>{n}</span><span className="s-badge" style={{ flex: 'none' }}>{t.tag}</span></section>)}
+    </div>
+  );
+}
+
 const TABS: MemoryTab[] = ['notes', 'timeline', 'learned', 'archive'];
 
 // Studio > You > Memory: everything the coach remembers, in notes the member
@@ -27,7 +43,7 @@ export function MemoryPage() {
   const { locale, hasProAi } = useStudio();
   const t = getMemoryContent(locale);
   if (!hasProAi) {
-    return <><PageHead title={t.title} sub={t.intro} /><LockBar feature="coach" text={getStudioCoachContent(locale).you.memoryBody} /></>;
+    return <><PageHead title={t.title} sub={t.intro} /><LockBar feature="coach" text={getStudioCoachContent(locale).you.memoryBody} /><MemoryExample /></>;
   }
   return <><PageHead title={t.title} sub={t.intro} /><MemoryBody /></>;
 }
@@ -78,14 +94,17 @@ function WipeAll() {
   const never = getYouContent(locale).mem.never;
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
   const wipe = async () => {
     const r = await fetch('/api/ai/memory', { method: 'DELETE' }).catch(() => null);
     setConfirm(false);
+    setFailed(!r?.ok);
     if (r?.ok) { setDone(true); setTimeout(() => window.location.reload(), 600); }
   };
   return (
     <div className="s-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, paddingTop: 4 }}>
       <span className="s-sub-t s-row" style={{ gap: 6, fontSize: 12.5 }}><Lock size={12} />{never}</span>
+      {failed && <Failed />}
       {done ? <span role="status" style={{ fontSize: 13, color: 'var(--good)' }}>{m.wiped}</span> : confirm
         ? <span className="s-row" style={{ gap: 8 }}><span className="s-sub-t" style={{ fontSize: 13 }}>{m.wipeConfirm}</span><button type="button" className="s-btn xs" style={{ background: 'var(--bad)', color: '#fff' }} onClick={() => void wipe()}>{m.wipeYes}</button><button type="button" className="s-btn sec xs" onClick={() => setConfirm(false)}>{m.wipeNo}</button></span>
         : <button type="button" className="s-btn sec xs" style={{ color: 'var(--bad)' }} onClick={() => setConfirm(true)}><Trash2 size={13} />{m.wipe}</button>}

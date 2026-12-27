@@ -18,6 +18,7 @@ import { GoalForm } from './GoalForm';
 import { GoalCheckins } from './GoalCheckins';
 import { GoalsPlatformBar } from './GoalsPlatformBar';
 import { GoalRemove } from './GoalRemove';
+import { Failed } from '../Failed';
 
 function Goals() {
   const { locale } = useStudio();
@@ -25,13 +26,17 @@ function Goals() {
   const g = G.g, o = G.o;
   const [view, setView] = useState<GoalView | null>(null);
   const [editing, setEditing] = useState(false);
+  const [failed, setFailed] = useState(false);
   // Goals are per platform; without a pick, the server shows the latest export's.
   const load = useCallback(async (platform?: Platform) => {
+    setFailed(false);
     const r = await fetch(`/api/ai/goal${platform ? `?platform=${platform}` : ''}`, { cache: 'no-store' }).catch(() => null);
     if (r?.ok) setView((await r.json()) as GoalView);
+    else setFailed(true);
   }, []);
   useEffect(() => { void load(); }, [load]);
-  if (!view) return null;
+  if (failed) return <Failed kind="load" onRetry={() => void load(view?.platform)} />;
+  if (!view) return <section className="s-card s-pad"><span className="s-shim" style={{ width: '40%' }} /></section>;
   const app = PLATFORM_NAME[view.platform];
   const bar = <GoalsPlatformBar view={view} onPick={(p) => void load(p)} />;
   const multi = view.platforms.length > 1;

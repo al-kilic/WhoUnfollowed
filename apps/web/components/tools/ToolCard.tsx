@@ -52,7 +52,7 @@ export const toolButton: CSSProperties = {
 };
 
 export const toolButtonPrimary: CSSProperties = {
-  ...toolButton, background: 'var(--t-teal)', color: '#f4f0e8', border: '1px solid rgba(2,136,143,0.5)',
+  ...toolButton, background: 'var(--t-teal)', color: 'var(--t-onTeal)', border: '1px solid rgba(2,136,143,0.5)',
 };
 
 export function fmt(n: number, locale: AppLocale): string {

@@ -12,14 +12,19 @@ import { AI_USED_EVENT, type CoachState } from './api';
 export function useCoachState(enabled = true, variant = '') {
   const [state, setState] = useState<CoachState | null>(null);
   const [activating, setActivating] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async (attempt = 0) => {
+    setFailed(false);
     const res = await fetch('/api/ai/state', { cache: 'no-store' }).catch(() => null);
     if (res?.ok) { setActivating(false); setState((await res.json()) as CoachState); return; }
     if (res?.status === 403 && attempt < 30) {
       setActivating(true);
       setTimeout(() => void load(attempt + 1), 2000);
+      return;
     }
+    setActivating(false);
+    setFailed(true);
   }, []);
   useEffect(() => {
     setState(null);
@@ -35,5 +40,5 @@ export function useCoachState(enabled = true, variant = '') {
     window.addEventListener(AI_USED_EVENT, refresh);
     return () => window.removeEventListener(AI_USED_EVENT, refresh);
   }, [enabled, refresh]);
-  return useMemo(() => ({ state, activating, reload: load, refresh }), [state, activating, load, refresh]);
+  return useMemo(() => ({ state, activating, failed, reload: load, refresh }), [state, activating, failed, load, refresh]);
 }

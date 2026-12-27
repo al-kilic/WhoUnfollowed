@@ -57,7 +57,7 @@ export function UsageNote({ compact = false }: { compact?: boolean }) {
       <div className="s-lockbar" role="status">
         <Sparkles size={16} />
         <span style={{ flex: '1 1 220px' }}>
-          {u.empty(date)}{a.refills.canBuy && <> <Link href="/app/you" style={{ color: 'inherit', fontWeight: 600 }}>{u.refill(`$${TOPUP_PRICE_USD}`)}</Link></>}
+          {u.empty(date)}{a.refills.canBuy && <> <Link href="/app/you/credits" style={{ color: 'inherit', fontWeight: 600 }}>{u.refill(`$${TOPUP_PRICE_USD}`)}</Link></>}
         </span>
       </div>
     );

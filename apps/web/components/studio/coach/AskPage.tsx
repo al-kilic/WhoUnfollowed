@@ -11,13 +11,17 @@ import { PageHead } from '../PageHead';
 import { getStudioCoachContent } from './studioCoach.content';
 import { AskChat } from './AskChat';
 import { AskSample } from './AskSample';
+import { CoachWait } from './CoachWait';
+import { getCoachContent } from './core/content';
+import { Onboarding } from './core/Onboarding';
 
 // Studio > Ask coach. Pro AI members chat with the coach (part of the
 // monthly coach use; no counts shown). Chats are kept in this browser
 // only. Visitors without Pro AI see that asking is part of Pro AI and can play
 // labelled sample answers.
 export function AskPage() {
-  const { c, locale, hasProAi, openUpgrade, userId } = useStudio();
+  const { c, locale, hasProAi, openUpgrade, userId, coach } = useStudio();
+  const [sampleRun, setSampleRun] = useState(0);
   const a = getStudioCoachContent(locale).ask;
   // Sample mode: three example chats about the made-up account, in memory only.
   const [seed] = useState<ChatRecord[] | null>(() => (isSampleOn() ? sampleChats(locale) : null));
@@ -33,11 +37,21 @@ export function AskPage() {
     ? <span className="s-badge"><MessageCircle size={12} />{a.included}</span>
     : <button type="button" className="s-badge acc" onClick={() => openUpgrade('ask')}><Lock size={11} />{c.lock.proAi}</button>;
 
+  // Asking needs the coach set up, like every other coach page.
+  if (hasProAi && !coach.state?.onboarded) {
+    return (
+      <>
+        <PageHead title={c.nav.ask} sub={a.body} />
+        {coach.state ? <Onboarding c={getCoachContent(locale)} locale={locale} onDone={() => void coach.reload()} /> : <CoachWait />}
+      </>
+    );
+  }
+
   return (
     <>
       <PageHead title={c.nav.ask} sub={a.body} actions={<>
         {status}
-        <button type="button" className="s-btn sec" onClick={() => (hasProAi ? chats.startNew() : setPicked(null))}><SquarePen size={14} />{a.newChat}</button>
+        <button type="button" className="s-btn sec" onClick={() => { if (hasProAi) { chats.startNew(); return; } setPicked(null); setInitial(''); setSampleRun((n) => n + 1); }}><SquarePen size={14} />{a.newChat}</button>
       </>} />
       <div className={hasProAi ? 's-nextci' : 's-lockbar'}>
         <Sparkles size={16} />
@@ -65,7 +79,7 @@ export function AskPage() {
         </aside>
         {hasProAi
           ? (initial !== null && <AskChat key={chats.current?.id ?? 'new'} chat={chats.current} append={chats.append} initial={chats.current ? '' : initial} />)
-          : <AskSample picked={picked} />}
+          : <AskSample key={sampleRun} picked={picked} initial={initial} />}
       </div>
     </>
   );

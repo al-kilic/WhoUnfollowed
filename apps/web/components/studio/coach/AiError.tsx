@@ -20,7 +20,7 @@ export function AiError({ text, style }: { text: string | null; style?: React.CS
   return (
     <p role="alert" className="s-row" style={{ margin: 0, color: 'var(--bad)', fontSize: 13, gap: 10, flexWrap: 'wrap', ...style }}>
       <span style={{ flex: '1 1 200px' }}>{text}</span>
-      {refill && <Link href="/app/you" className="s-btn xs">{u.refill(`$${TOPUP_PRICE_USD}`)}</Link>}
+      {refill && <Link href="/app/you/credits" className="s-btn xs">{u.refill(`$${TOPUP_PRICE_USD}`)}</Link>}
       {beta && <span style={{ flexBasis: '100%', color: 'var(--mute)' }}>{getStudioContent(locale).betaHint}</span>}
     </p>
   );

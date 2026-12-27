@@ -57,7 +57,7 @@ function Read({ stats }: { stats: Stats }) {
   }
   if (state.kind === 'setup') return <SetupCoach />;
   if (state.kind === 'loading') return <p className="s-sub-t" style={{ margin: 0 }}>{k.reading}</p>;
-  return null;
+  return <p className="s-sub-t" style={{ margin: 0, fontSize: 13.5, borderTop: '1px solid var(--line)', paddingTop: 12 }}>{t.readFailed}</p>;
 }
 
 // The setup questions and their strings load only when the dialog opens.

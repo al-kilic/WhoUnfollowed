@@ -33,6 +33,8 @@ test('goals per platform', async ({ page, context, request }) => {
 
   // Remove the Instagram goal; Threads stays.
   await switcher.getByRole('button', { name: 'Instagram' }).click();
+  // Until Instagram has loaded, the button on screen still belongs to Threads.
+  await expect(switcher.getByRole('button', { name: 'Instagram' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Remove goal' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove goal' }).click();
   await expect(page.getByText('No Instagram goal yet')).toBeVisible();

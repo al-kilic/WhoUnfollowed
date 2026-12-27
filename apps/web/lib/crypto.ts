@@ -29,27 +29,9 @@ export async function deriveKey(
     },
     keyMaterial,
     { name: 'AES-GCM', length: KEY_LENGTH },
-    // extractable: the derived key is exported to raw bytes and cached in
-    // sessionStorage so cloud sync stays unlocked across page refreshes
-    // without re-prompting. Cleared on logout / tab close.
-    true,
-    ['encrypt', 'decrypt'],
-  );
-}
-
-// Export an AES-GCM key to a base64 string for short-lived sessionStorage caching.
-export async function exportKeyRaw(key: CryptoKey): Promise<string> {
-  const raw = await crypto.subtle.exportKey('raw', key);
-  return bufferToBase64(raw);
-}
-
-// Re-import a base64 raw key produced by exportKeyRaw.
-export async function importKeyRaw(b64: string): Promise<CryptoKey> {
-  return crypto.subtle.importKey(
-    'raw',
-    base64ToBuffer(b64).buffer as ArrayBuffer,
-    { name: 'AES-GCM', length: KEY_LENGTH },
-    true,
+    // Not extractable: the browser can use the key (and keep it in IndexedDB,
+    // lib/syncKey.ts) but nothing can read its bytes back out.
+    false,
     ['encrypt', 'decrypt'],
   );
 }
@@ -59,7 +41,9 @@ export async function encrypt(
   key: CryptoKey,
 ): Promise<{ ciphertext: ArrayBuffer; iv: Uint8Array }> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const encoded = new TextEncoder().encode(JSON.stringify(data));
+  // Follower lists shrink about five times, which keeps big accounts under
+  // the upload limit.
+  const encoded = await gzip(new TextEncoder().encode(JSON.stringify(data)));
 
   const ciphertext = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
@@ -87,7 +71,20 @@ export async function decrypt(
     throw new Error('Decryption failed. Check your sync passphrase and try again.');
   }
 
-  return JSON.parse(new TextDecoder().decode(plaintext));
+  let bytes = new Uint8Array(plaintext);
+  // Blobs saved before compression are plain JSON.
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await pipe(bytes, new DecompressionStream('gzip'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+async function pipe(bytes: Uint8Array, through: CompressionStream | DecompressionStream): Promise<Uint8Array<ArrayBuffer>> {
+  const stream = new Response(bytes as Uint8Array<ArrayBuffer>).body!.pipeThrough(through);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function gzip(bytes: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
+  if (typeof CompressionStream === 'undefined') return new Uint8Array(bytes);
+  return pipe(bytes, new CompressionStream('gzip'));
 }
 
 export function bufferToBase64(buffer: ArrayBuffer | Uint8Array): string {

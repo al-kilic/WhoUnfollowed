@@ -8,22 +8,24 @@ import { RefillOffer } from '../coach/TopUp';
 import { getYouContent } from './you.content';
 import { MonthlyUseDetails, UseRing, useBreakdown } from './MonthlyUseDetails';
 import { getMonthlyUseContent } from './monthlyUse.content';
+import { Failed } from '../Failed';
 
 // Studio > You > coach use. A plain bar of how much of this month is used,
 // never numbers: no credits, no percent, no dollar amounts (founder,
 // 2026-11-24). Refills held and the thank-you gift are listed under it.
 const RULE_ICONS = [RefreshCw, Package, Undo2, Eye];
 
-export function useAllowance(): AllowanceView | null {
+export function useAllowance(): AllowanceView | null | 'failed' {
   const { coach } = useStudio();
-  const [data, setData] = useState<AllowanceView | null>(null);
+  const [data, setData] = useState<AllowanceView | null | 'failed'>(null);
   const fromState = coach.state?.allowance;
   useEffect(() => {
     if (fromState) { setData(fromState); return; }
     let alive = true;
     void fetch('/api/ai/credits', { cache: 'no-store' }).then(async (r) => {
-      if (r.ok && alive) setData(((await r.json()) as { usage?: AllowanceView }).usage ?? null);
-    }).catch(() => undefined);
+      if (!alive) return;
+      setData(r.ok ? (((await r.json()) as { usage?: AllowanceView }).usage ?? null) : 'failed');
+    }).catch(() => { if (alive) setData('failed'); });
     return () => { alive = false; };
   }, [fromState]);
   return data;
@@ -56,6 +58,7 @@ export function CreditsView() {
   const v = useAllowance();
   const b = useBreakdown();
   const mu = getMonthlyUseContent(locale);
+  if (v === 'failed') return <Failed kind="load" onRetry={() => window.location.reload()} />;
   if (!v) return <section className="s-card s-pad"><span className="s-shim" style={{ width: '40%' }} /></section>;
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 

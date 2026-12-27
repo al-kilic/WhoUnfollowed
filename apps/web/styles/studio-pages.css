@@ -726,11 +726,16 @@ a.s-fbr:hover .tr i { filter: brightness(1.15); }
   .s-rr .s-marks button { flex: 1; justify-content: center; }
   .s-rr .s-marks .k-dead { flex: none; }
 }
-@container (max-width: 460px) {
-  .s-rr .s-marks { flex-wrap: wrap; }
-  .s-rr .s-marks button:not(.k-dead) { padding: 0 6px; }
-  .s-rr .s-marks button:not(.k-dead) svg { display: none; }
+/* Narrow lists on a desktop only: phones keep the icon over the label (studio.css). */
+@media (min-width: 761px) {
+  @container (max-width: 460px) {
+    .s-rr .s-marks { flex-wrap: wrap; }
+    .s-rr .s-marks button:not(.k-dead) { padding: 0 6px; }
+    .s-rr .s-marks button:not(.k-dead) svg { display: none; }
+  }
 }
+.studio .s-rtools { gap: 8px; flex-wrap: wrap; }
+.studio .s-rtools .s-cbox.s-grow { flex: 1 1 200px; }
 .s-gres .s-cbox { height: 34px; padding: 0 12px; border-radius: 8px; align-items: center; }
 .s-gres .s-cbox input { padding: 0; height: 100%; font-size: 13.5px; }
 .s-gres .s-cbox svg { color: var(--faint); flex: none; }
@@ -1144,6 +1149,7 @@ html.dark .studio .s-xnote { --wo: #f0895f; --wo-soft: color-mix(in srgb, #f0895
 .s-teach-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .s-teach-h{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
 .s-teach-drop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1.5px dashed color-mix(in oklab,var(--accent) 40%,var(--line));border-radius:14px;background:var(--surface);transition:border-color .2s,background .2s}
+.s-teach-drop > .s-grow{flex:1 1 220px}
 .s-teach-drop.over{border-color:var(--accent);background:color-mix(in oklab,var(--accent) 8%,var(--surface))}
 .s-teach-drop.has{border-style:solid;border-color:color-mix(in oklab,var(--accent) 55%,var(--line))}
 .s-teach-drop b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1242,7 +1248,7 @@ html.dark .studio .s-xnote { --wo: #f0895f; --wo-soft: color-mix(in srgb, #f0895
    the glass panel it opens. Portaled to the .studio root so no ancestor clips
    it; sits above the bottom nav on phones. */
 .s-fbl, .s-fbp { --fb-glass: color-mix(in srgb, var(--surface) 78%, transparent); --fb-edge: rgb(255 255 255 / .55); --fb-bottom: calc(var(--s-bnav, 0px) + 18px);
-  position: fixed; right: max(18px, env(safe-area-inset-right)); z-index: 70; color: var(--ink);
+  position: fixed; right: max(18px, env(safe-area-inset-right)); z-index: 50; color: var(--ink);
   background: linear-gradient(160deg, rgb(255 255 255 / .28), rgb(255 255 255 / 0) 45%), var(--fb-glass);
   backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--fb-edge);
@@ -1351,3 +1357,19 @@ html.dark .studio .s-xnote-side::after { background: linear-gradient(105deg, tra
 .studio .s-sync-chip.on{border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:var(--acc-soft);color:var(--accent);cursor:default}
 .studio .s-sync-stack{gap:8px;align-items:flex-end}
 @media (max-width:900px){.studio .s-sync-stack{align-items:flex-start}}
+
+/* Radar > Why they left */
+.studio .s-why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.studio .s-why-tile { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; padding: 14px; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.studio .s-why-tile b { font-size: 22px; letter-spacing: -.02em; }
+.studio .s-why-tile span { font-size: 13px; color: var(--mute); line-height: 1.35; }
+.studio .s-why-tile[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.studio .s-why-list { display: flex; flex-direction: column; padding: 4px 0; }
+.studio .s-why-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.studio .s-why-row:last-child { border-bottom: 0; }
+.studio .s-why-row .s-sub-t { font-size: 13px; }
+.studio .s-why-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--mute); cursor: pointer; }
+.studio .s-why-mark.on { background: var(--sunk); color: var(--bad); }
+.studio .s-why-blur { width: 120px; height: 12px; border-radius: 6px; background: var(--sunk); }
+.studio .s-why-acts { gap: 8px; flex-wrap: wrap; }
+.studio .s-why-acts .s-btn { min-height: 44px; }

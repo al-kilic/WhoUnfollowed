@@ -3,7 +3,6 @@ import type { AppLocale } from '@/i18n/routing';
 export interface RadarPagesContent {
   sub: { overview: string; fixes: string; growth: string; people: string };
   lock: { fixes: string; growth: string; people: string };
-  why: { title: string; body: string; points: string[] };
   bench: { title: string; body: string; points: string[] };
   fx: { hint: string; impact: (l: string) => string; accounts: (n: number) => string; ask: string; people: string; list: string; less: string; from: (date: string, days: number) => string; allClear: string; marked: (n: string) => string };
   pp: { who: string; followers: (n: string) => string; mutuals: string; oneWay: string; fans: string; waiting: string; never: (n: string) => string; buckets: string[]; tap: string; pendingTitle: string; pendingSub: string };
@@ -24,11 +23,6 @@ const EN: RadarPagesContent = {
     fixes: 'The first two fixes are free. The rest, and the accounts behind them, come with Pro AI.',
     growth: 'These charts are drawn from your own exports. The numbers unlock with Pro AI.',
     people: 'The counts are real. Usernames stay hidden until you unlock them.',
-  },
-  why: {
-    title: 'Why they left',
-    body: 'For each person who unfollowed you, a likely reason, worked out in your browser from your full export.',
-    points: ['Left after a specific post', 'Follow-for-follow accounts that dropped you', 'Accounts that went inactive'],
   },
   bench: {
     title: 'Benchmarks',
@@ -53,11 +47,6 @@ const ES: RadarPagesContent = {
     growth: 'Estos gráficos salen de tus propias exportaciones. Las cifras se desbloquean con Pro AI.',
     people: 'Las cifras son reales. Los nombres de usuario siguen ocultos hasta que los desbloquees.',
   },
-  why: {
-    title: 'Por qué se fueron',
-    body: 'Para cada persona que dejó de seguirte, una razón probable, calculada en tu navegador a partir de tu exportación completa.',
-    points: ['Se fue después de una publicación concreta', 'Cuentas de follow-for-follow que te dejaron', 'Cuentas que quedaron inactivas'],
-  },
   bench: {
     title: 'Comparativas',
     body: 'Cómo se comparan tus cifras con cuentas como la tuya, a partir de totales anónimos que la gente decide compartir.',
@@ -80,11 +69,6 @@ const PT: RadarPagesContent = {
     fixes: 'Os dois primeiros ajustes são grátis. O resto, e as contas por trás, vêm com o Pro AI.',
     growth: 'Estes gráficos vêm das suas próprias exportações. Os números são liberados com o Pro AI.',
     people: 'Os números são reais. Os nomes de usuário ficam ocultos até você liberar.',
-  },
-  why: {
-    title: 'Por que saíram',
-    body: 'Para cada pessoa que deixou de seguir você, um motivo provável, calculado no seu navegador a partir da exportação completa.',
-    points: ['Saiu depois de um post específico', 'Contas de follow-for-follow que deixaram você', 'Contas que ficaram inativas'],
   },
   bench: {
     title: 'Comparativos',

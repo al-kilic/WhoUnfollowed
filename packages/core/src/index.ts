@@ -37,6 +37,8 @@ export { runHealthChecks, formerFollowerSet } from './tools/healthChecks.js';
 export type { HealthCheckId, HealthFinding, HealthInput } from './tools/healthChecks.js';
 export { growthTimeline } from './tools/growthTimeline.js';
 export { curiosities } from './tools/curiosities.js';
+export { LEFT_CLUES, whyTheyLeft } from './tools/whyLeft.js';
+export type { LeftAccount, LeftClue, WhyLeft } from './tools/whyLeft.js';
 export { WRAP_MIN_ACTIVITY, WRAP_MONTHS, WRAP_REPLAY_DAYS, monthsBefore, quarterWrap, shouldAutoPlayWrap } from './tools/quarterWrap.js';
 export type { QuarterWrap, QuarterWrapInput, WrapSeen } from './tools/quarterWrap.js';
 export type { Curiosity, CuriosityId, CuriosityInput } from './tools/curiosities.js';

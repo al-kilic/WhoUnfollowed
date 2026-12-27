@@ -1,5 +1,5 @@
-import { RadarLaterPage } from '@/components/studio/radar/RadarPages';
+import { RadarWhyPage } from '@/components/studio/radar/RadarPages';
 
 export default function Page() {
-  return <RadarLaterPage which="why" />;
+  return <RadarWhyPage />;
 }

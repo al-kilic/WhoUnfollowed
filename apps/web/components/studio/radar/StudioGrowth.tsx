@@ -8,8 +8,9 @@ import { useStudio } from '../StudioContext';
 import { LockBar } from '../Lock';
 import type { RadarData } from './RadarGate';
 import { getRadarPagesContent } from './radarPages.content';
+import { useNarrow } from '@/hooks/useNarrow';
 
-const W = 1000, H = 220;
+const H = 220;
 
 // Followers at each saved export, plus gains and losses between them. Counts
 // only; locked shows the shape with the numbers blurred.
@@ -45,6 +46,8 @@ export function StudioGrowth({ d }: { d: RadarData }) {
   const lo = Math.min(...series.map((p) => p.v)), hi = Math.max(...series.map((p) => p.v));
   const pad = Math.max(1, (hi - lo) * 0.15);
   const t0 = series[0]?.t ?? 0, t1 = series.at(-1)?.t ?? 1;
+  const narrow = useNarrow();
+  const W = narrow ? 420 : 1000;
   const X = (t: number) => 56 + ((t - t0) / Math.max(1, t1 - t0)) * (W - 76);
   const Y = (v: number) => H - 30 - ((v - (lo - pad)) / Math.max(1, hi - lo + 2 * pad)) * (H - 50);
   const line = series.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
@@ -71,9 +74,9 @@ export function StudioGrowth({ d }: { d: RadarData }) {
           <div className="s-pad s-chartw">
             <svg className="s-growth" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={g.title}>
               <defs><linearGradient id="s-gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity=".22" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
-              <g fontSize="12" fill="var(--faint)">
+              <g fontSize={narrow ? 15 : 12} fill="var(--faint)">
                 {ticks.map((v) => <g key={v}><path d={`M56 ${Y(v).toFixed(1)}H${W - 20}`} stroke="var(--line)" /><text x="48" y={Y(v) + 4} textAnchor="end" className={locked ? 's-blur' : ''}>{n(v)}</text></g>)}
-                {series.map((p, i) => (i === 0 || i === series.length - 1 || (series.length <= 8)) && <text key={p.t} x={X(p.t)} y={H - 8} textAnchor="middle">{fmtD(p.t)}</text>)}
+                {series.map((p, i) => (i === 0 || i === series.length - 1 || (series.length <= (narrow ? 3 : 8))) && <text key={p.t} x={X(p.t)} y={H - 8} textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'}>{fmtD(p.t)}</text>)}
               </g>
               <path className="s-fadein" d={`${line}L${X(t1)} ${H - 30}L${X(t0)} ${H - 30}Z`} fill="url(#s-gg)" />
               <path className="s-drawn" pathLength={1} d={line} fill="none" stroke="var(--accent)" strokeWidth={2.6} strokeLinejoin="round" strokeLinecap="round" />
@@ -97,7 +100,7 @@ export function StudioGrowth({ d }: { d: RadarData }) {
             <span className="s-sub-t" style={{ fontSize: 13 }}>{tl.months.length ? g.arrivedLine(Math.round(tl.lastYearShare * 100)) : g.ratioLine(n(followers), n(following))}</span>
           </div>
         </section>
-        <Link href="/app/radar/people" className="s-card s-glow" style={{ color: 'inherit', textDecoration: 'none' }}>
+        <Link href="/app/results?tab=left" className="s-card s-glow" style={{ color: 'inherit', textDecoration: 'none' }}>
           <div className="s-hd"><h3 className="s-h3">{g.left}</h3><span className="s-lnk s-row" style={{ gap: 4, fontSize: 13 }}>{P.fx.people}<ArrowRight size={13} /></span></div>
           <div className="s-pad s-col" style={{ gap: 12 }}>
             <div className="s-row" style={{ gap: 24 }}>

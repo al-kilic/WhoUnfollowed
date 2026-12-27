@@ -66,8 +66,9 @@ export function initFinal(x: FxCtx, handles: string[]) {
     }, 3000);
   }
   x.on(x.$('#finDrop'), 'click', () => {
+    // The file picker only opens inside the tap itself (iOS Safari).
+    window.dispatchEvent(new Event('hm:choose'));
     x.$('#upload')?.scrollIntoView({ behavior: x.reduce ? 'auto' : 'smooth' });
-    x.timeout(() => window.dispatchEvent(new Event('hm:choose')), 600);
   });
   // Primary buttons lean a little toward the cursor.
   if (!x.reduce && x.fine) x.$$('.btn.pri').forEach((b) => {

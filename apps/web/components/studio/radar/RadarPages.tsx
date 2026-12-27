@@ -26,6 +26,7 @@ import { StudioFixes } from './StudioFixes';
 import { StudioGrowth } from './StudioGrowth';
 import { PeopleCards, PendingCard } from './PeopleCards';
 import { getRadarPagesContent } from './radarPages.content';
+import { StudioWhyLeft } from './StudioWhyLeft';
 
 const stack = { display: 'flex', flexDirection: 'column' as const, gap: 16 };
 
@@ -107,12 +108,17 @@ export function RadarPeoplePage() {
   return <RadarGate title={c.nav.people} sub={getRadarPagesContent(locale).sub.people}>{(d) => <People d={d} />}</RadarGate>;
 }
 
-export function RadarLaterPage({ which }: { which: 'why' | 'bench' }) {
+export function RadarWhyPage() {
+  const { c } = useStudio();
+  return <RadarGate title={c.nav.whyLeft} sub="">{(d) => <StudioWhyLeft d={d} />}</RadarGate>;
+}
+
+export function RadarLaterPage() {
   const { c, locale } = useStudio();
-  const t = getRadarPagesContent(locale)[which];
+  const t = getRadarPagesContent(locale).bench;
   return (
     <>
-      <PageHead title={which === 'why' ? c.nav.whyLeft : c.nav.benchmarks} />
+      <PageHead title={c.nav.benchmarks} />
       <ComingLater title={t.title} body={t.body} points={t.points} />
     </>
   );

@@ -159,6 +159,28 @@ export const cloudSnapshots = pgTable('cloud_snapshots', {
   iv: bytea('iv').notNull(),
   salt: bytea('salt').notNull(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+  // Hash of the export's usernames, made in the browser: the same export from
+  // two devices lands on one row. Null on rows uploaded before it existed.
+  exportKey: text('export_key'),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  // Set by "delete everywhere": the blob is emptied and other devices drop
+  // their copy when they next see it.
+  deletedAt: timestamp('deleted_at'),
+  // The export re-encrypted under a new password, waiting for the change to
+  // be confirmed (app/[locale]/account/actions.ts).
+  pendingBlob: bytea('pending_blob'),
+  pendingIv: bytea('pending_iv'),
+}, (t) => [uniqueIndex('cloud_snapshots_user_export_key').on(t.userId, t.exportKey)]);
+
+// Triage marks and stars, one encrypted blob per member.
+export const cloudMarks = pgTable('cloud_marks', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  encryptedBlob: bytea('encrypted_blob').notNull(),
+  iv: bytea('iv').notNull(),
+  revision: integer('revision').notNull().default(1),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
 export const syncSettings = pgTable('sync_settings', {
@@ -167,6 +189,10 @@ export const syncSettings = pgTable('sync_settings', {
     .references(() => users.id, { onDelete: 'cascade' }),
   passphraseSalt: text('passphrase_salt').notNull(),
   passphraseSetAt: timestamp('passphrase_set_at').notNull().defaultNow(),
+  // "Keep my devices in sync": exports and marks move by themselves.
+  autoSync: boolean('auto_sync').notNull().default(false),
+  // Bumped when the password changes, so a device holding the old key asks again.
+  keyVersion: integer('key_version').notNull().default(1),
 });
 
 // Email addresses people handed over on purpose (mobile-app waitlist, CSV

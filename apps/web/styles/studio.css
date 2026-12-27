@@ -4,7 +4,7 @@
    Classes are prefixed s- so they never collide with Tailwind utilities. */
 
 .studio {
-  --bg: #f6f6f7; --surface: #ffffff; --sunk: #efeff1; --line: #e3e3e7; --ink: #17171a; --mute: #696973; --faint: #6f6f79;
+  --bg: #f6f6f7; --surface: #ffffff; --sunk: #efeff1; --line: #e3e3e7; --ink: #17171a; --mute: #696973; --faint: #63636d;
   --accent: #077177; --acc-soft: #e4f3f3; --good: #15803d; --warn: #b45309; --bad: #c2261d; --zap: #d98a00; --zap-soft: #fff1d1;
   --t-blue-c: #2558c9; --t-blue-s: #e8effc; --t-green-c: #15803d; --t-green-s: #e2f4e8; --t-amber-c: #b45309; --t-amber-s: #fcefdc; --t-rose-c: #be185d; --t-rose-s: #fce6f0;
   --f-reel: #fbe8f0; --f-reel-i: #b4235f; --f-carousel: #e6eefb; --f-carousel-i: #2156b8; --f-photo: #f7efd9; --f-photo-i: #8a5c00; --f-story: #eee9fb; --f-story-i: #6a3fc4;
@@ -428,7 +428,7 @@ html.dark .studio { --ig-bg: #000; --ig-fg: #f5f5f5; --ig-mute: #a8a8a8; --ig-li
   .s-bnav > a > span, .s-bnav > button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-bnav > .on { color: var(--ink); }
   .s-bnav > .on::before { content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 2px; margin-left: -14px; border-radius: 0 0 2px 2px; background: var(--accent); }
-  .s-bnav-pro { position: absolute; top: 5px; left: calc(50% + 6px); padding: 1px 4px; border-radius: 999px; font: 700 8.5px/1.2 var(--sans); font-style: normal; color: var(--accent); background: var(--acc-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); white-space: nowrap; }
+  .s-bnav-pro { position: absolute; top: 5px; left: calc(50% + 6px); padding: 1px 4px; border-radius: 999px; font: 700 10px/1.2 var(--sans); font-style: normal; color: var(--accent); background: var(--acc-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); white-space: nowrap; }
   .s-cswitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
   .s-cswitch a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 9px; color: var(--mute); font-size: 13.5px; font-weight: 500; }
   .s-cswitch a.on { background: var(--ink); color: var(--bg); }
@@ -440,3 +440,16 @@ html.dark .studio { --ig-bg: #000; --ig-fg: #f5f5f5; --ig-mute: #a8a8a8; --ig-li
 @keyframes s-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes s-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .s-drawer > .s-side, .s-drawer > .s-scrim { animation: none; } }
+
+/* Phones: 16px fields (iOS zooms the page into anything smaller), 44px
+   targets, and no label under 11.5px. */
+@media (max-width: 900px) {
+  .studio :is(input:not([type='checkbox']):not([type='radio']), textarea, select) { font-size: 16px !important; }
+  .studio :is(.s-btn:not(.xs), .s-topsignin, .s-chip2, .s-seg > *, .s-sync-chip) { min-height: 44px; }
+  .studio :is(.s-sn a, .s-cswitch a) { min-height: 44px; }
+  .studio .s-topacct { width: 44px; height: 44px; }
+}
+@media (pointer: coarse) {
+  .studio :is(.s-btn.xs, .s-fb-x, .s-xnote-x, .s-icb, .s-badge.acc) { position: relative; }
+  .studio :is(.s-btn.xs, .s-fb-x, .s-xnote-x, .s-icb, .s-badge.acc)::before { content: ""; position: absolute; inset: 50% auto auto 50%; min-width: 100%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}

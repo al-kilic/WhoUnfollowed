@@ -2,8 +2,8 @@
 
 import { useState, useTransition, type CSSProperties } from 'react';
 import { deriveKey, encrypt, decrypt, base64ToBuffer, bufferToBase64 } from '@/lib/crypto';
-import { deriveAndStoreSyncKey, loadSyncSalt } from '@/lib/syncKey';
-import { listCloudSnapshots, downloadSnapshot, getUserSyncSalt } from '@/app/api/sync/actions';
+import { deriveAndStoreSyncKey } from '@/lib/syncKey';
+import { listCloudSnapshots, downloadSnapshot, getSyncState, stageReencrypted } from '@/app/api/sync/actions';
 import { changePassword } from './actions';
 import { T } from '@/components/landing/tokens';
 import type { AccountContent } from './content';
@@ -25,24 +25,25 @@ export function ChangePassword({ c }: { c: AccountContent['changePassword'] }) {
 
     start(async () => {
       try {
-        // Re-encrypt any cloud snapshots under the new key (same salt). The key
-        // is derived from the password, so changing it changes the key.
-        const salt = loadSyncSalt() ?? (await getUserSyncSalt());
-        const reEncrypted: { id: string; ciphertextB64: string; ivB64: string }[] = [];
+        // Re-encrypt synced exports under the new key (same salt), one at a
+        // time. Null on plans without sync: nothing is stored for them, or it
+        // was, and then the server refuses the change below.
+        const sync = await getSyncState();
+        const metas = (await listCloudSnapshots()).filter((m) => !m.deleted);
 
-        if (salt) {
+        if (metas.length) {
+          const salt = sync?.salt;
+          if (!salt) { setError(c.errors.reencryptFailed); return; }
           const saltBytes = base64ToBuffer(salt);
           const oldKey = await deriveKey(current, saltBytes);
           const newKey = await deriveKey(next, saltBytes);
-          const metas = await listCloudSnapshots();
           for (const m of metas) {
             const payload = await downloadSnapshot(m.id);
-            if (!payload) continue;
             let data: unknown;
             try {
               data = await decrypt(
-                base64ToBuffer(payload.ciphertextB64).buffer as ArrayBuffer,
-                base64ToBuffer(payload.ivB64),
+                base64ToBuffer(payload!.ciphertextB64).buffer as ArrayBuffer,
+                base64ToBuffer(payload!.ivB64),
                 oldKey,
               );
             } catch {
@@ -50,11 +51,14 @@ export function ChangePassword({ c }: { c: AccountContent['changePassword'] }) {
               return;
             }
             const { ciphertext, iv } = await encrypt(data, newKey);
-            reEncrypted.push({ id: m.id, ciphertextB64: bufferToBase64(ciphertext), ivB64: bufferToBase64(iv) });
+            if (!(await stageReencrypted(m.id, bufferToBase64(ciphertext), bufferToBase64(iv))).ok) {
+              setError(c.errors.reencryptFailed);
+              return;
+            }
           }
         }
 
-        const res = await changePassword({ currentPassword: current, newPassword: next, reEncrypted });
+        const res = await changePassword({ currentPassword: current, newPassword: next });
         if (!res.ok) {
           const code = res.error;
           setError(
@@ -63,13 +67,15 @@ export function ChangePassword({ c }: { c: AccountContent['changePassword'] }) {
             : code === 'account_not_found' ? c.errors.accountNotFound
             : code === 'incorrect_password' ? c.errors.incorrectPassword
             : code === 'too_many_attempts' ? c.errors.tooManyAttempts
+            : code === 'sync_incomplete' ? c.errors.reencryptFailed
             : c.errors.generic,
           );
           return;
         }
 
-        // Refresh the cached sync key so this session stays unlocked.
-        if (salt) await deriveAndStoreSyncKey(next, salt);
+        // Save the new key so this device stays unlocked.
+        const after = await getSyncState();
+        if (after) await deriveAndStoreSyncKey(next, after.salt, after.keyVersion);
 
         setDone(true);
         setCurrent(''); setNext(''); setConfirm('');

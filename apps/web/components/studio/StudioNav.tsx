@@ -3,8 +3,7 @@
 import { useEffect, useRef, type ComponentType } from 'react';
 import {
   Aperture, BookOpen, CalendarDays, ChartColumn, CheckCheck, Crosshair, Gauge, History, IdCard, LayoutDashboard, Lightbulb,
-  ListChecks, Lock, MessageCircle, Sparkles, Newspaper, PenLine, Radar, Settings2, Sun, Target, TrendingUp, UserMinus, UserRound, Users, Zap,
-} from 'lucide-react';
+  ListChecks, Lock, MessageCircle, Sparkles, Newspaper, PenLine, Radar, Settings2, Sun, Target, TrendingUp, UserMinus, UserRound, Users, Zap, Brain } from 'lucide-react';
 import { useLinkStatus } from 'next/link';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { Hint } from './Hint';
@@ -35,7 +34,7 @@ export const DATA: NavItem[] = [
     { key: 'fixes', href: '/app/radar/fixes', icon: Crosshair },
     { key: 'growth', href: '/app/radar/growth', icon: TrendingUp, locked: 'pro' },
     { key: 'people', href: '/app/radar/people', icon: Users, locked: 'pro' },
-    { key: 'whyLeft', href: '/app/radar/why', icon: UserMinus, later: true },
+    { key: 'whyLeft', href: '/app/radar/why', icon: UserMinus },
     { key: 'benchmarks', href: '/app/radar/benchmarks', icon: ChartColumn, later: true },
   ] },
 ];
@@ -57,6 +56,7 @@ export const COACH: NavItem[] = [
 export const ACCOUNT: NavItem = { key: 'you', href: '/app/you', icon: UserRound, subs: [
   { key: 'settings', href: '/app/you', icon: Settings2 },
   { key: 'credits', href: '/app/you/credits', icon: Zap },
+  { key: 'memory', href: '/app/you/memory', icon: Brain },
   { key: 'kit', href: '/app/you/kit', icon: IdCard, later: true },
   { key: 'guides', href: '/app/you/guides', icon: BookOpen, later: true },
 ] };
@@ -93,6 +93,8 @@ export function StudioNav({ onNavigate }: { onNavigate?: (() => void) | undefine
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      // Not behind an open dialog or the setup screen.
+      if (document.querySelector('[role="dialog"], .ob')) return;
       const n = Number(e.key);
       if (n >= 1 && n <= ALL.length) router.push(ALL[n - 1]!.href);
     };

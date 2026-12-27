@@ -8,9 +8,10 @@ import { Link, useRouter as useLocaleRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { useSnapshotStore } from '@/lib/store';
 import { localCloudIds } from '@/lib/snapshotDedupe';
-import { useSnapshotList, deleteSnapshot, updateSnapshotLabel, redateSnapshot, setSnapshotCloudId, restoreSnapshot, claimAnonymousSnapshots, freeSnapshotLimit, type SnapshotRecord } from '@/hooks/useSnapshots';
+import { useSnapshotList, deleteSnapshot, updateSnapshotLabel, redateSnapshot, restoreSnapshot, claimAnonymousSnapshots, freeSnapshotLimit, type SnapshotRecord } from '@/hooks/useSnapshots';
 import { useCloudSync } from '@/hooks/useCloudSync';
-import type { CloudSnapshotMeta } from '@/app/api/sync/actions';
+import { deleteCloudSnapshot, type CloudSnapshotMeta } from '@/app/api/sync/actions';
+import { syncNow, useSyncStatus } from '@/lib/sync/engine';
 import { UnlockSyncForm } from '@/components/sync/UnlockSyncForm';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -69,12 +70,15 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const { isUnlocked, unlockWithPassword, syncSnapshot, fetchSnapshot, listSnapshots, error: syncError, state: syncState } = useCloudSync();
 
+  const autoSync = useSyncStatus((s) => s.auto);
+  const syncPhase = useSyncStatus((s) => s.phase);
+
   // Cloud snapshot metadata (label, date) isn't encrypted, so this can load
   // before sync is unlocked — only the actual restore needs the key.
   useEffect(() => {
     if (!userEmail || !isPro) return;
-    listSnapshots().then(setCloudList);
-  }, [userEmail, isPro, listSnapshots]);
+    if (syncPhase !== 'syncing') listSnapshots().then(setCloudList);
+  }, [userEmail, isPro, listSnapshots, syncPhase]);
 
   // If this account just logged in/signed up in the same browser session that
   // uploaded anonymously, claim that anonymous data as theirs now. No-op if
@@ -96,7 +100,16 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
 
   async function handleDelete(id: number) {
     setDeletingId(id);
+    const record = snapshots.find(s => s.id === id);
+    // With sync on, deleting means everywhere: a copy left in the cloud would
+    // only come straight back.
+    if (autoSync && record?.cloudId) {
+      for (const cloudId of [record.cloudId, ...(record.cloudAliases ?? [])]) {
+        if (!(await deleteCloudSnapshot(cloudId).catch(() => ({ ok: false }))).ok) { setDeletingId(null); return; }
+      }
+    }
     await deleteSnapshot(id, userId);
+    if (record && useSnapshotStore.getState().currentSnapshot === record.data) useSnapshotStore.getState().clearSnapshot();
     setDeletingId(null);
   }
 
@@ -117,10 +130,9 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
       return;
     }
     setSyncingId(record.id);
-    const cloudId = await syncSnapshot(record.label, record.exportedAt, record.data);
-    if (cloudId) {
-      await setSnapshotCloudId(record.id, cloudId);
+    if (await syncSnapshot(record)) {
       trackFunnel('Snapshot Saved', { storage: 'cloud' });
+      if (userId) void syncNow(userId);
     }
     setSyncingId(null);
   }
@@ -275,7 +287,7 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
                 <div key={meta.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 14px', borderRadius: 10, background: 'var(--t-surface1)', border: '1px solid var(--t-border1)' }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, color: T.ink, marginBottom: 2 }}>{meta.label}</div>
-                    <div style={{ fontSize: 11, color: T.inkMute, fontFamily: T.mono }}>{format(new Date(meta.exportedAt), 'PP', dateLocale && { locale: dateLocale })}</div>
+                    <div style={{ fontSize: 11, color: T.inkMute, fontFamily: T.mono }}>{format(new Date(meta.exportedAt * 1000), 'PP', dateLocale && { locale: dateLocale })}</div>
                   </div>
                   <button
                     onClick={() => handleRestore(meta)}
@@ -378,6 +390,7 @@ const shownLabel = (record: SnapshotRecord, _c: unknown, dateLocale: DateFnsLoca
 
 function SnapshotCard({ record, allSnapshots, compareBaseId, isDeleting, isSyncing, userId: _userId, userEmail, isPro, c, dateLocale, onView, onDelete, onSetCompareBase, onCompareWith, onSync }: CardProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const autoSync = useSyncStatus((s) => s.auto);
   const [editing, setEditing] = useState(false);
   const [editLabel, setEditLabel] = useState(() => shownLabel(record, c, dateLocale));
   const [editDate, setEditDate] = useState(() => {
@@ -445,7 +458,7 @@ function SnapshotCard({ record, allSnapshots, compareBaseId, isDeleting, isSynci
               </div>
             ) : (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
                   <span style={{ fontFamily: T.serif, fontSize: 19, color: T.ink, letterSpacing: '-0.01em' }}>{shownLabel(record, c, dateLocale)}</span>
                   <PlatformBadge platform={platform} />
                   {record.cloudId && isPro ? (
@@ -518,7 +531,7 @@ function SnapshotCard({ record, allSnapshots, compareBaseId, isDeleting, isSynci
         <div style={{ marginLeft: 'auto' }}>
           {confirmDelete ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: T.inkDim }}>{c.deleteConfirm}</span>
+              <span style={{ fontSize: 12, color: T.inkDim }}>{autoSync && record.cloudId ? c.deleteEverywhereConfirm : c.deleteConfirm}</span>
               <button onClick={() => setConfirmDelete(false)} style={{ padding: '6px 12px', borderRadius: 7, border: '1px solid var(--t-border3)', background: 'transparent', color: T.inkDim, fontSize: 12, cursor: 'pointer', fontFamily: T.sans }}>{c.cancel}</button>
               <button onClick={onDelete} disabled={isDeleting} style={{ padding: '6px 12px', borderRadius: 7, border: `1px solid rgba(168,75,47,0.4)`, background: 'rgba(168,75,47,0.12)', color: T.terra, fontSize: 12, fontWeight: 600, cursor: isDeleting ? 'not-allowed' : 'pointer', fontFamily: T.sans }}>
                 {isDeleting ? c.deleting : c.deleteBtn}

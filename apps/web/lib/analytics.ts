@@ -37,6 +37,8 @@ export const Events = {
   checkoutStart: 'checkout-start',    // { billing: 'pro-ai-monthly' | 'pro-ai-yearly' | 'topup' | 'lifetime' }
   checkoutFailed: 'checkout-failed',  // { billing, placement, why: 'http_4xx' | 'http_5xx' | 'no_url' | 'network' } checkout-start fires first; this says it never reached Stripe
   subscribeComplete: 'subscribe-complete',
+  syncToggle: 'sync-toggle',         // { on: yes | no }
+  whyLeftView: 'why-left-view',      // { platform, pro, has_previous }
   csvExport: 'csv-export',            // { mode: pro | free | capture | limit }
   emailCaptured: 'email-captured',    // { context }
   snapshotLimitHit: 'snapshot-limit-hit',

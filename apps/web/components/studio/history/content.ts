@@ -37,6 +37,7 @@ export interface HistoryContent {
   compareWithSelected: string;
   selectedPickAnother: string;
   deleteConfirm: string;
+  deleteEverywhereConfirm: string;
   cancel: string;
   deleteBtn: string;
   deleting: string;
@@ -89,6 +90,7 @@ const EN: HistoryContent = {
   compareWithSelected: 'Compare with selected',
   selectedPickAnother: 'Selected. Pick another to compare.',
   deleteConfirm: 'Delete?',
+  deleteEverywhereConfirm: 'Delete from all your devices?',
   cancel: 'Cancel',
   deleteBtn: 'Delete',
   deleting: 'Deleting…',
@@ -141,6 +143,7 @@ const ES: HistoryContent = {
   compareWithSelected: 'Comparar con el seleccionado',
   selectedPickAnother: 'Seleccionado. Elige otro para comparar.',
   deleteConfirm: '¿Eliminar?',
+  deleteEverywhereConfirm: '¿Eliminar de todos tus dispositivos?',
   cancel: 'Cancelar',
   deleteBtn: 'Eliminar',
   deleting: 'Eliminando…',
@@ -193,6 +196,7 @@ const PT: HistoryContent = {
   compareWithSelected: 'Comparar com o selecionado',
   selectedPickAnother: 'Selecionado. Escolha outro para comparar.',
   deleteConfirm: 'Excluir?',
+  deleteEverywhereConfirm: 'Excluir de todos os seus aparelhos?',
   cancel: 'Cancelar',
   deleteBtn: 'Excluir',
   deleting: 'Excluindo…',

@@ -59,6 +59,10 @@ export interface AccountContent {
     onTitle: string;
     onDesc: string;
     enabledOn: (date: string) => string;
+    title: string;
+    autoLabel: string;
+    autoBody: string;
+    autoFailed: string;
   };
   deleteAccount: {
     triggerLabel: string;
@@ -156,6 +160,10 @@ const EN: AccountContent = {
     },
   },
   syncSetup: {
+    title: 'Cloud sync',
+    autoLabel: 'Keep my devices in sync',
+    autoBody: 'Exports, marks and stars move between your phone and laptop by themselves, encrypted in your browser first. Turning this off keeps the copies already saved.',
+    autoFailed: 'That didn’t save. Try again.',
     cloudSyncTitle: 'Cloud sync',
     proBadge: 'PRO',
     lockedDesc:
@@ -263,6 +271,10 @@ const ES: AccountContent = {
     },
   },
   syncSetup: {
+    title: 'Sincronización en la nube',
+    autoLabel: 'Mantener mis dispositivos sincronizados',
+    autoBody: 'Las exportaciones, marcas y estrellas pasan solas entre tu teléfono y tu ordenador, cifradas antes en tu navegador. Si lo desactivas, las copias ya guardadas se conservan.',
+    autoFailed: 'No se guardó. Inténtalo de nuevo.',
     cloudSyncTitle: 'Sincronización en la nube',
     proBadge: 'PRO',
     lockedDesc:
@@ -370,6 +382,10 @@ const PT: AccountContent = {
     },
   },
   syncSetup: {
+    title: 'Sincronização em nuvem',
+    autoLabel: 'Manter meus aparelhos sincronizados',
+    autoBody: 'Exportações, marcações e estrelas passam sozinhas entre o celular e o computador, criptografadas antes no seu navegador. Se você desligar, as cópias já salvas continuam.',
+    autoFailed: 'Não salvou. Tente de novo.',
     cloudSyncTitle: 'Sincronização em nuvem',
     proBadge: 'PRO',
     lockedDesc:

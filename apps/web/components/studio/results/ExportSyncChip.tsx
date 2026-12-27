@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { CloudCheck, CloudUpload } from 'lucide-react';
 import type { ParsedSnapshot } from '@ig-tracker/core';
 import { useCloudSync } from '@/hooks/useCloudSync';
-import { setSnapshotCloudId, type SnapshotRecord } from '@/hooks/useSnapshots';
+import { syncNow } from '@/lib/sync/engine';
+import { type SnapshotRecord } from '@/hooks/useSnapshots';
 import { useSampleOn } from '@/lib/sample/sampleMode';
 import { useStudio } from '../StudioContext';
 
@@ -29,15 +30,14 @@ export function ExportSyncChip({ snapshot, records }: { snapshot: ParsedSnapshot
   useEffect(() => {
     if (!queued || !isUnlocked || !record || record.id == null) return;
     setQueued(false);
-    const id = record.id;
     setBusy(true);
     setFailed(false);
-    syncSnapshot(record.label, record.exportedAt, record.data).then(async (cloudId) => {
-      if (cloudId) await setSnapshotCloudId(id, cloudId);
-      else setFailed(true);
+    syncSnapshot(record).then((cloudId) => {
+      if (!cloudId) setFailed(true);
       setBusy(false);
+      if (userId) void syncNow(userId);
     });
-  }, [queued, isUnlocked, record, syncSnapshot]);
+  }, [queued, isUnlocked, record, syncSnapshot, userId]);
   if (sample || !userId || !(tier === 'pro' || tier === 'proAi') || !record || record.id == null || !keyChecked) return null;
 
   if (record.cloudId) {
@@ -51,9 +51,7 @@ export function ExportSyncChip({ snapshot, records }: { snapshot: ParsedSnapshot
   async function push(rec: SnapshotRecord & { id: number }) {
     setBusy(true);
     setFailed(false);
-    const cloudId = await syncSnapshot(rec.label, rec.exportedAt, rec.data);
-    if (cloudId) await setSnapshotCloudId(rec.id, cloudId);
-    else setFailed(true);
+    if (!(await syncSnapshot(rec))) setFailed(true);
     setBusy(false);
   }
 

@@ -1,9 +1,9 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { hash } from '@node-rs/argon2';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/index';
-import { users, passwordResets, syncSettings, cloudSnapshots } from '@/lib/db/schema';
+import { users, passwordResets, syncSettings, cloudSnapshots, cloudMarks } from '@/lib/db/schema';
 import { lucia } from '@/lib/auth/lucia';
 import { sendEmail } from '@/lib/email/send';
 import { passwordResetEmail } from '@/lib/email/templates';
@@ -78,12 +78,13 @@ export async function resetPassword(
     // Old cloud snapshots are encrypted under the old password's key and can no
     // longer be decrypted; remove them and rotate the salt for future syncs.
     await tx.delete(cloudSnapshots).where(eq(cloudSnapshots.userId, userId));
+    await tx.delete(cloudMarks).where(eq(cloudMarks.userId, userId));
     await tx
       .insert(syncSettings)
       .values({ userId, passphraseSalt: newSalt })
       .onConflictDoUpdate({
         target: syncSettings.userId,
-        set: { passphraseSalt: newSalt, passphraseSetAt: new Date() },
+        set: { passphraseSalt: newSalt, passphraseSetAt: new Date(), keyVersion: sql`${syncSettings.keyVersion} + 1` },
       });
 
     await tx.delete(passwordResets).where(eq(passwordResets.userId, userId));

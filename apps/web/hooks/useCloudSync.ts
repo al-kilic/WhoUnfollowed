@@ -2,69 +2,60 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import {
-  encrypt,
   decrypt,
-  bufferToBase64,
   base64ToBuffer,
 } from '@/lib/crypto';
+import { deriveAndStoreSyncKey, loadSyncKey } from '@/lib/syncKey';
+import { uploadRecord } from '@/lib/sync/engine';
 import {
-  deriveAndStoreSyncKey,
-  loadSyncKey,
-  loadSyncSalt,
-} from '@/lib/syncKey';
-import {
-  uploadSnapshot,
   downloadSnapshot,
   listCloudSnapshots,
-  getUserSyncSalt,
+  getSyncState,
+  unlockSync,
   type CloudSnapshotMeta,
 } from '@/app/api/sync/actions';
 import type { ParsedSnapshot } from '@ig-tracker/core';
+import type { SnapshotRecord } from '@/lib/db';
 
 type SyncState = 'idle' | 'loading' | 'error';
 
 export function useCloudSync() {
   const [key, setKey] = useState<CryptoKey | null>(null);
-  const [saltB64, setSaltB64] = useState<string | null>(null);
   const [state, setState] = useState<SyncState>('idle');
   const [error, setError] = useState<string | null>(null);
   // True once the cached session key has been looked up, so callers can tell
   // "locked" apart from "not checked yet".
   const [keyChecked, setKeyChecked] = useState(false);
 
-  // Cloud sync unlocks automatically: the key was derived from the account
-  // password at login and cached in sessionStorage. Load it on mount.
+  // The key was derived from the account password at login and kept on this
+  // device (lib/syncKey.ts).
   useEffect(() => {
     let active = true;
     (async () => {
-      const cached = await loadSyncKey();
-      if (active && cached) {
-        setKey(cached);
-        setSaltB64(loadSyncSalt());
-      }
-      if (active) setKeyChecked(true);
+      const account = await getSyncState().catch(() => null);
+      const entry = account ? await loadSyncKey(account) : null;
+      if (!active) return;
+      if (entry) setKey(entry.key);
+      setKeyChecked(true);
     })();
     return () => {
       active = false;
     };
   }, []);
 
-  // Fallback used only when the session key is missing (e.g. sessionStorage was
-  // cleared but the login cookie is still valid). Re-derives from the account
-  // password — no separate passphrase.
+  // When this device has no key (a password change, cleared storage). The
+  // server checks the password before anything is derived from it.
   const unlockWithPassword = useCallback(async (password: string) => {
     setState('loading');
     setError(null);
     try {
-      const salt = await getUserSyncSalt();
-      if (!salt) {
-        setError('Sync is not set up for this account yet.');
+      const res = await unlockSync(password);
+      if (!res.ok) {
+        setError('Wrong password. Try again.');
         setState('error');
         return false;
       }
-      const derived = await deriveAndStoreSyncKey(password, salt);
-      setKey(derived);
-      setSaltB64(salt);
+      setKey(await deriveAndStoreSyncKey(password, res.state.salt, res.state.keyVersion));
       setState('idle');
       return true;
     } catch {
@@ -75,40 +66,27 @@ export function useCloudSync() {
   }, []);
 
   const syncSnapshot = useCallback(
-    async (label: string, exportedAt: number, data: ParsedSnapshot) => {
-      if (!key) {
+    async (record: SnapshotRecord) => {
+      const account = await getSyncState();
+      const entry = account ? await loadSyncKey(account) : null;
+      if (!account || !entry) {
         setError('Cloud sync is locked. Re-enter your password to unlock.');
-        return null;
-      }
-      const salt = saltB64 ?? loadSyncSalt() ?? (await getUserSyncSalt());
-      if (!salt) {
-        setError('Sync salt missing. Try logging in again.');
         return null;
       }
       setState('loading');
       setError(null);
       try {
-        const { ciphertext, iv } = await encrypt(data, key);
-        const result = await uploadSnapshot({
-          label,
-          exportedAt,
-          ciphertextB64: bufferToBase64(ciphertext),
-          ivB64: bufferToBase64(iv),
-          saltB64: salt,
-        });
+        const id = await uploadRecord(record, entry.key, account);
         setState('idle');
-        if (!result.ok) {
-          setError(result.error);
-          return null;
-        }
-        return result.id;
+        if (!id) setError('Upload failed.');
+        return id;
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Upload failed.');
         setState('error');
         return null;
       }
     },
-    [key, saltB64],
+    [],
   );
 
   const fetchSnapshot = useCallback(
@@ -144,7 +122,7 @@ export function useCloudSync() {
     setState('loading');
     setError(null);
     try {
-      const items = await listCloudSnapshots();
+      const items = (await listCloudSnapshots()).filter((i) => !i.deleted);
       setState('idle');
       return items;
     } catch {

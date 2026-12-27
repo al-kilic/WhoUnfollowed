@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, Brain, CalendarDays, Check, CreditCard, Database, Lock, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowRight, Bell, Brain, CalendarDays, Check, CreditCard, Database, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import type { AccountSummary } from '@/lib/account/accountSummary';
@@ -11,6 +11,7 @@ import { getAccountContent } from '@/app/[locale]/account/content';
 import { getStudioContent } from '../studio.content';
 import { getStudioCoachContent } from '../coach/studioCoach.content';
 import { PageHead } from '../PageHead';
+import { LockBar } from '../Lock';
 import { getYouContent } from './you.content';
 import { SetRow, YouAccounts, YouLanguage } from './YouParts';
 import { YouBilling } from './YouBilling';
@@ -64,7 +65,7 @@ export async function YouSettings({ locale, a }: { locale: AppLocale; a: Account
       <YouHashScroll />
       <div className="s-ylay">
         <nav className="s-ynav" aria-label={sc.nav.settings}>
-          {SECTIONS.map(([id, Ic]) => <a key={id} href={`#${id}`}><Ic size={15} />{t.sections[id]}</a>)}
+          {SECTIONS.filter(([id]) => id !== 'calendar' || a.hasProAi).map(([id, Ic]) => <a key={id} href={`#${id}`}><Ic size={15} />{t.sections[id]}</a>)}
         </nav>
         <div className="s-col" style={{ gap: 16, minWidth: 0 }}>
           <section className="s-card" id="profile">
@@ -93,12 +94,12 @@ export async function YouSettings({ locale, a }: { locale: AppLocale; a: Account
                 <SetRow title={t.goalRow} body={t.goalBody}><Link href="/app/plan/goals" className="s-lnk">{t.openGoal}<ArrowRight size={13} /></Link></SetRow>
                 <SetRow title={t.planRow} body={t.planBody}><Link href="/app/plan" className="s-lnk">{t.openPlan}<ArrowRight size={13} /></Link></SetRow>
               </>
-            ) : <p className="s-pad s-sub-t" style={{ margin: 0 }}><Lock size={13} style={{ verticalAlign: -2 }} /> {k.memoryBody}</p>}
+            ) : <div className="s-pad"><LockBar feature="coach" text={t.coachSub} /></div>}
           </section>
 
           <section className="s-card" id="memory">
             <div className="s-hd"><h3 className="s-h3">{t.sections.memory}</h3><span className="s-sub-t">{k.memoryBody}</span></div>
-            {a.hasProAi ? <MemorySummary /> : <p className="s-pad s-sub-t" style={{ margin: 0 }}><Lock size={13} style={{ verticalAlign: -2 }} /> {sc.plan.proAi}</p>}
+            {a.hasProAi ? <MemorySummary /> : <div className="s-pad"><LockBar feature="coach" text={k.memoryBody} /></div>}
           </section>
 
           <section className="s-card" id="billing">
@@ -127,7 +128,7 @@ export async function YouSettings({ locale, a }: { locale: AppLocale; a: Account
               <div className="s-col" style={{ gap: 9 }}><span className="s-lab s-row" style={{ gap: 6 }}><Database size={13} />{t.saved}</span>{t.savedList.map((x) => <span key={x} className="s-row s-pli"><Check size={14} />{x}</span>)}</div>
               <div className="s-col" style={{ gap: 9 }}><span className="s-lab s-row" style={{ gap: 6 }}><ShieldCheck size={13} />{t.never}</span>{t.neverList.map((x) => <span key={x} className="s-row s-pli no"><X size={14} />{x}</span>)}</div>
             </div>
-            <SetRow title={t.sync}><SyncSetup hasSyncSetup={a.sync.on} passphraseSetAt={a.sync.since ? new Date(a.sync.since) : null} isPro={a.isPro} enabledOnText={a.sync.since ? enabledOn(date(a.sync.since)) : ''} c={syncCopy} /></SetRow>
+            <SetRow title={t.sync}><SyncSetup hasSyncSetup={a.sync.on} passphraseSetAt={a.sync.since ? new Date(a.sync.since) : null} isPro={a.isPro} enabledOnText={a.sync.since ? enabledOn(date(a.sync.since)) : ''} c={syncCopy} auto={a.sync.auto} /></SetRow>
             <SetRow title={t.security} body={ac.securityDesc}><ChangePassword c={ac.changePassword} /></SetRow>
             <SetRow title={t.danger} body={ac.dangerDesc}><HoldToDelete errorText={ac.deleteAccount.errorMessage} /></SetRow>
           </section>

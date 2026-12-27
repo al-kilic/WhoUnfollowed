@@ -36,6 +36,10 @@ export function UpgradeSheet({ feature, count, onClose, container }: { feature: 
   if (feature === 'history') order.unshift(...order.splice(1, 1));
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A failed checkout is old news the next time the sheet opens.
+  useEffect(() => { setFailed(false); setBusy(false); }, [feature]);
+  // Early Lifetime members see their own price on the buttons, not only above them.
+  const price = insider && earlyPrices ? earlyPrices : PRO_AI_PRICE_USD;
 
   const go = async () => {
     setBusy(true);
@@ -81,8 +85,8 @@ export function UpgradeSheet({ feature, count, onClose, container }: { feature: 
               {(['yearly', 'monthly'] as const).map((b) => (
                 <button key={b} type="button" role="radio" aria-checked={billing === b} onClick={() => setBilling(b)} className={`s-ch${billing === b ? ' on' : ''}`}>
                   <span className="s-lab">{b === 'yearly' ? s.yearly : s.monthly}</span>
-                  <b style={{ fontSize: 15 }}>{b === 'yearly' ? s.perYear(`$${PRO_AI_PRICE_USD.yearly}`) : s.perMonth(`$${PRO_AI_PRICE_USD.monthly}`)}</b>
-                  {b === 'yearly' && <span className="s-sub-t" style={{ fontSize: 12 }}>{s.yearlyNote(`$${perMonth(PRO_AI_PRICE_USD.yearly)}`)}</span>}
+                  <b style={{ fontSize: 15 }}>{b === 'yearly' ? s.perYear(`$${price.yearly}`) : s.perMonth(`$${price.monthly}`)}</b>
+                  {b === 'yearly' && <span className="s-sub-t" style={{ fontSize: 12 }}>{s.yearlyNote(`$${perMonth(price.yearly)}`)}</span>}
                 </button>
               ))}
             </div>

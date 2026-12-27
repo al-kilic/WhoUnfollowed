@@ -26,7 +26,7 @@ export function YouName({ initial, locale }: { initial: string | null; locale: A
     <form className="s-col" style={{ gap: 6, minWidth: 0 }} onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <label className="s-lab" htmlFor="you-name">{c.label}</label>
       <span className="s-row" style={{ gap: 8 }}>
-        <input id="you-name" className="s-in" value={name} maxLength={40} autoComplete="given-name" placeholder={c.ph}
+        <input id="you-name" className="s-input" value={name} maxLength={40} autoComplete="given-name" placeholder={c.ph}
           onChange={(e) => { setName(e.target.value); setState('idle'); }} style={{ maxWidth: 260 }} aria-describedby="you-name-hint" />
         <button type="submit" className="s-btn sec" disabled={state === 'busy'}>{state === 'saved' ? <><Check size={14} />{c.saved}</> : c.save}</button>
       </span>

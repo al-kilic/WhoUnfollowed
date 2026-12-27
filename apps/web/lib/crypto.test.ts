@@ -4,8 +4,6 @@ import {
   deriveKey,
   encrypt,
   decrypt,
-  exportKeyRaw,
-  importKeyRaw,
   bufferToBase64,
   base64ToBuffer,
 } from './crypto';
@@ -105,16 +103,10 @@ describe('encrypt / decrypt', () => {
   });
 });
 
-describe('exportKeyRaw / importKeyRaw', () => {
-  it('re-imported key decrypts data encrypted with the original (sessionStorage path)', async () => {
-    const salt = generateSalt();
-    const key = await deriveKey('account-password', salt);
-    const { ciphertext, iv } = await encrypt({ secret: 'data' }, key);
-
-    const exported = await exportKeyRaw(key);
-    const reimported = await importKeyRaw(exported);
-
-    expect(await decrypt(ciphertext, iv, reimported)).toEqual({ secret: 'data' });
+describe('device key', () => {
+  it('cannot be read back out of the browser', async () => {
+    const key = await deriveKey('pw', generateSalt());
+    expect(key.extractable).toBe(false);
   });
 
   it('a key re-derived from the same password + salt decrypts (new-device login)', async () => {

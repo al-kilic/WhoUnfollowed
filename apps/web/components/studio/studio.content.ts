@@ -7,9 +7,9 @@ export type StudioNavKey =
   | 'today' | 'ask' | 'create' | 'plan' | 'radar' | 'results' | 'you'
   | 'overview' | 'fixes' | 'growth' | 'people' | 'whyLeft' | 'benchmarks'
   | 'list' | 'history' | 'posted' | 'insights' | 'ideas' | 'goals' | 'brief' | 'kit' | 'guides'
-  | 'write' | 'check' | 'planCal' | 'settings' | 'credits';
+  | 'write' | 'check' | 'planCal' | 'settings' | 'credits' | 'memory';
 
-export type SheetFeature = 'radar' | 'history' | 'coach' | 'create' | 'plan' | 'ask' | 'goals' | 'insights';
+export type SheetFeature = 'radar' | 'history' | 'coach' | 'create' | 'plan' | 'ask' | 'goals' | 'insights' | 'csv';
 
 export interface StudioContent {
   name: string;
@@ -46,7 +46,7 @@ export interface StudioContent {
   cloud: {
     title: (n: number) => string; loading: (n: number) => string; lockedBody: string;
     password: string; unlock: string; unlocking: string; wrong: string; failed: string; retry: string;
-    synced: string; syncedTitle: string; sync: string; syncTitle: string; syncing: string; syncFailed: string;
+    paused: string; pausedBody: string; synced: string; syncedTitle: string; sync: string; syncTitle: string; syncing: string; syncFailed: string;
   };
   lock: {
     pro: string;
@@ -92,7 +92,7 @@ const EN: StudioContent = {
     today: 'Today', ask: 'Ask coach', create: 'Create', plan: 'Plan', radar: 'Radar', results: 'Results', you: 'You',
     overview: 'Overview', fixes: 'Fixes', growth: 'Growth', people: 'People', whyLeft: 'Why they left', benchmarks: 'Benchmarks',
     list: 'List', history: 'History', posted: 'Posted', insights: 'Photo insights', ideas: 'Ideas', goals: 'Goal', brief: 'Weekly brief', kit: 'Media kit', guides: 'Guides',
-    write: 'Write', check: 'Check a post', planCal: '30-day plan', settings: 'Settings', credits: 'Monthly use',
+    write: 'Write', check: 'Check a post', planCal: '30-day plan', settings: 'Settings', credits: 'Monthly use', memory: 'Memory',
   },
   groupCoach: 'Coach',
   beta: 'Beta',
@@ -133,6 +133,7 @@ const EN: StudioContent = {
     lockedBody: 'Enter your account password to unlock them on this device. They stay encrypted until then.',
     password: 'Account password', unlock: 'Load them here', unlocking: 'Unlocking...',
     wrong: 'Wrong password. Try again.', failed: 'Some exports didn’t load. Try again in a moment.', retry: 'Try again',
+    paused: 'Sync is paused on this device', pausedBody: 'Enter your account password to keep this device in step with your others.',
     synced: 'Synced', syncedTitle: 'Encrypted copy saved. It loads on your other devices.', sync: 'Sync', syncTitle: 'Save an encrypted copy so this export shows on your other devices', syncing: 'Syncing...', syncFailed: 'Didn’t sync. Try again.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'See what Pro AI adds' },
@@ -147,6 +148,7 @@ const EN: StudioContent = {
       ask: 'Ask your coach anything',
       goals: 'Track a goal and get check-ins',
       insights: 'See which of your photos work, and why',
+      csv: 'Export your lists as often as you like',
     },
     included: 'In your plan',
     leftCount: (n) => `${n} people left between your two exports. See every name, and who leaves next time.`,
@@ -178,7 +180,7 @@ const ES: StudioContent = {
     today: 'Hoy', ask: 'Pregunta al coach', create: 'Crear', plan: 'Plan', radar: 'Radar', results: 'Resultados', you: 'Tú',
     overview: 'Resumen', fixes: 'Arreglos', growth: 'Crecimiento', people: 'Personas', whyLeft: 'Por qué se fueron', benchmarks: 'Comparativas',
     list: 'Lista', history: 'Historial', posted: 'Publicadas', insights: 'Análisis de fotos', ideas: 'Ideas', goals: 'Objetivo', brief: 'Resumen semanal', kit: 'Media kit', guides: 'Guías',
-    write: 'Escribir', check: 'Revisar una publicación', planCal: 'Plan de 30 días', settings: 'Ajustes', credits: 'Uso mensual',
+    write: 'Escribir', check: 'Revisar una publicación', planCal: 'Plan de 30 días', settings: 'Ajustes', credits: 'Uso mensual', memory: 'Memoria',
   },
   groupCoach: 'Coach',
   beta: 'Beta',
@@ -219,6 +221,7 @@ const ES: StudioContent = {
     lockedBody: 'Escribe la contraseña de tu cuenta para abrirlas en este dispositivo. Siguen cifradas hasta entonces.',
     password: 'Contraseña de la cuenta', unlock: 'Cargarlas aquí', unlocking: 'Desbloqueando...',
     wrong: 'Contraseña incorrecta. Inténtalo de nuevo.', failed: 'Algunas exportaciones no se cargaron. Inténtalo en un momento.', retry: 'Reintentar',
+    paused: 'La sincronización está en pausa en este dispositivo', pausedBody: 'Escribe la contraseña de tu cuenta para mantener este dispositivo al día con los demás.',
     synced: 'Sincronizada', syncedTitle: 'Copia cifrada guardada. Se carga en tus otros dispositivos.', sync: 'Sincronizar', syncTitle: 'Guarda una copia cifrada para ver esta exportación en tus otros dispositivos', syncing: 'Sincronizando...', syncFailed: 'No se sincronizó. Inténtalo de nuevo.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Mira lo que añade Pro AI' },
@@ -233,6 +236,7 @@ const ES: StudioContent = {
       ask: 'Pregúntale lo que quieras a tu coach',
       goals: 'Sigue una meta y recibe seguimientos',
       insights: 'Descubre qué fotos funcionan y por qué',
+      csv: 'Exporta tus listas las veces que quieras',
     },
     included: 'En tu plan',
     leftCount: (n) => `${n} personas se fueron entre tus dos exportaciones. Mira cada nombre, y quién se va la próxima vez.`,
@@ -264,7 +268,7 @@ const PT: StudioContent = {
     today: 'Hoje', ask: 'Pergunte ao coach', create: 'Criar', plan: 'Plano', radar: 'Radar', results: 'Resultados', you: 'Você',
     overview: 'Resumo', fixes: 'Ajustes', growth: 'Crescimento', people: 'Pessoas', whyLeft: 'Por que saíram', benchmarks: 'Comparativos',
     list: 'Lista', history: 'Histórico', posted: 'Postados', insights: 'Análise de fotos', ideas: 'Ideias', goals: 'Meta', brief: 'Resumo semanal', kit: 'Media kit', guides: 'Guias',
-    write: 'Escrever', check: 'Revisar um post', planCal: 'Plano de 30 dias', settings: 'Configurações', credits: 'Uso mensal',
+    write: 'Escrever', check: 'Revisar um post', planCal: 'Plano de 30 dias', settings: 'Configurações', credits: 'Uso mensal', memory: 'Memória',
   },
   groupCoach: 'Coach',
   beta: 'Beta',
@@ -305,6 +309,7 @@ const PT: StudioContent = {
     lockedBody: 'Digite a senha da sua conta para abri-las neste aparelho. Elas continuam criptografadas até lá.',
     password: 'Senha da conta', unlock: 'Carregar aqui', unlocking: 'Desbloqueando...',
     wrong: 'Senha incorreta. Tente de novo.', failed: 'Algumas exportações não carregaram. Tente de novo em instantes.', retry: 'Tentar de novo',
+    paused: 'A sincronização está pausada neste aparelho', pausedBody: 'Digite a senha da sua conta para manter este aparelho igual aos outros.',
     synced: 'Sincronizada', syncedTitle: 'Cópia criptografada salva. Ela abre nos seus outros aparelhos.', sync: 'Sincronizar', syncTitle: 'Salve uma cópia criptografada para ver esta exportação nos seus outros aparelhos', syncing: 'Sincronizando...', syncFailed: 'Não sincronizou. Tente de novo.',
   },
   lock: { pro: 'Pro', proAi: 'Pro AI', cta: 'Veja o que o Pro AI adiciona' },
@@ -319,6 +324,7 @@ const PT: StudioContent = {
       ask: 'Pergunte o que quiser ao seu coach',
       goals: 'Acompanhe uma meta e receba check-ins',
       insights: 'Veja quais fotos funcionam e por quê',
+      csv: 'Exporte suas listas quantas vezes quiser',
     },
     included: 'No seu plano',
     leftCount: (n) => `${n} pessoas saíram entre as suas duas exportações. Veja cada nome, e quem sai da próxima vez.`,

@@ -29,7 +29,8 @@ export function YouBilling({ b }: { b: BillingInfo }) {
   const { c, locale, openUpgrade } = useStudio();
   const t = getYouContent(locale);
   const k = t.bill;
-  const usage = useAllowance();
+  const loaded = useAllowance();
+  const usage = loaded === 'failed' ? null : loaded;
   const [opening, setOpening] = useState(false);
   const [failed, setFailed] = useState(false);
   // "Cancel plan" opens the "Before you go" sheet first (CancelSheet).

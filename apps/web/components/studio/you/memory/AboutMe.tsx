@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useStudio } from '../../StudioContext';
+import { Failed } from '../../Failed';
 import { getMemoryContent } from './memory.content';
 
 // The member's own free text: the part of memory.md above the coach's
@@ -19,12 +20,13 @@ export function AboutMe() {
   const t = getMemoryContent(locale);
   const [mem, setMem] = useState<{ content: string; version: number } | null | undefined>(undefined);
   const [text, setText] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     void fetch('/api/ai/memory', { cache: 'no-store' })
-      .then(async (r) => setMem(r.ok ? ((await r.json()) as { memory: { content: string; version: number } | null }).memory : null))
-      .catch(() => setMem(null));
+      .then(async (r) => { if (!r.ok) { setFailed(true); return; } setMem(((await r.json()) as { memory: { content: string; version: number } | null }).memory); })
+      .catch(() => setFailed(true));
   }, []);
 
   const parts = splitMemory(mem?.content ?? '');
@@ -44,6 +46,7 @@ export function AboutMe() {
       <div className="s-hd"><b>{t.about}</b><span className="s-sub-t" style={{ fontSize: 12.5 }}>{t.aboutBody}</span></div>
       <textarea className="s-memta s-about" aria-label={t.about} value={value} maxLength={MAX_ABOUT} disabled={mem === undefined}
         onChange={(e) => { setText(e.target.value); setNote(null); }} />
+      {failed && <div className="s-pad"><Failed kind="load" /></div>}
       <div className="s-pad s-row" style={{ gap: 10, borderTop: '1px solid var(--line)' }}>
         <button type="button" className="s-btn xs" disabled={!dirty} onClick={() => void save()}>{t.save}</button>
         <span className="s-sub-t" style={{ fontSize: 12 }}>{value.length.toLocaleString(locale)} / {MAX_ABOUT.toLocaleString(locale)}</span>

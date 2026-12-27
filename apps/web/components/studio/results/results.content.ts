@@ -4,7 +4,7 @@ import type { AppLocale } from '@/i18n/routing';
 export interface ResultsContent {
   sub: (date: string, prev: string | null) => string;
   tabs: { noBack: string; fans: string; mutuals: string; left: string };
-  search: string; newest: string; oldest: string; all: string; untriaged: string;
+  search: string; newest: string; sortBy: string; oldest: string; all: string; untriaged: string;
   followingSince: (d: string) => string; followsSince: (d: string) => string; leftSince: (from: string, to: string) => string; az: string; seeThem: string; date: string; name: string; visited: string;
   statNotes: { followers: (fanPct: number) => string; following: (ratio: string) => string; followingMore: (ratio: string) => string; mutuals: (pct: number) => string }; noDate: string; deactivated: string; usedTo: string; age: (days: number) => string;
   open: (app: string) => string; showMore: (n: number, total: number) => string; noMatch: string; empty: string; needTwo: string; leftLocked: (n: string) => string; leftNote: (back: string | null) => string;
@@ -24,7 +24,7 @@ export interface ResultsContent {
 const EN: ResultsContent = {
   sub: (d, p) => (p ? `Your ${d} export, compared with ${p}. Worked out in this browser. Nothing is uploaded.` : `Your ${d} export. Worked out in this browser. Nothing is uploaded.`),
   tabs: { noBack: "Don't follow back", fans: 'Fans', mutuals: 'Mutuals', left: 'Unfollowed you' },
-  search: 'Search usernames', newest: 'Newest first', oldest: 'Oldest first', all: 'All', untriaged: 'Untriaged',
+  search: 'Search usernames', newest: 'Newest first', sortBy: 'Sort', oldest: 'Oldest first', all: 'All', untriaged: 'Untriaged',
   followingSince: (d) => `Following since ${d}`, followsSince: (d) => `Follows you since ${d}`, leftSince: (a, b) => `Left between ${a} and ${b}`, az: 'A to Z', seeThem: 'Show them', date: 'Date', name: 'Name', visited: 'Visited',
   statNotes: { followers: (p) => `${p}% are fans`, following: (r) => `1 for every ${r} followers`, followingMore: (r) => `${r} for every follower`, mutuals: (p) => `${p}% of who you follow` }, noDate: 'No date in the export', deactivated: 'looks deactivated', usedTo: 'used to follow you',
   age: (n) => `${n <= 0 ? 'Exported today.' : n === 1 ? 'Exported yesterday.' : `Exported ${n} days ago.`}${n >= 7 ? ' Anything you changed on Instagram after that is not in these lists yet.' : ''}`,
@@ -50,7 +50,7 @@ const EN: ResultsContent = {
 const ES: ResultsContent = {
   sub: (d, p) => (p ? `Tu exportación del ${d}, comparada con la del ${p}. Calculado en este navegador. No se sube nada.` : `Tu exportación del ${d}. Calculado en este navegador. No se sube nada.`),
   tabs: { noBack: 'No te siguen', fans: 'Fans', mutuals: 'Mutuos', left: 'Te dejaron de seguir' },
-  search: 'Buscar usuarios', newest: 'Más recientes', oldest: 'Más antiguos', all: 'Todos', untriaged: 'Sin marcar',
+  search: 'Buscar usuarios', newest: 'Más recientes', sortBy: 'Orden', oldest: 'Más antiguos', all: 'Todos', untriaged: 'Sin marcar',
   followingSince: (d) => `Lo sigues desde ${d}`, followsSince: (d) => `Te sigue desde ${d}`, leftSince: (a, b) => `Se fue entre el ${a} y el ${b}`, az: 'A a Z', seeThem: 'Ver cuáles', date: 'Fecha', name: 'Nombre', visited: 'Visto',
   statNotes: { followers: (p) => `${p}% son fans`, following: (r) => `1 por cada ${r} seguidores`, followingMore: (r) => `${r} por cada seguidor`, mutuals: (p) => `${p}% de a quién sigues` }, noDate: 'Sin fecha en la exportación', deactivated: 'parece desactivada', usedTo: 'te seguía antes',
   age: (n) => `${n <= 0 ? 'Exportado hoy.' : n === 1 ? 'Exportado ayer.' : `Exportado hace ${n} días.`}${n >= 7 ? ' Lo que cambiaste en Instagram después aún no aparece en estas listas.' : ''}`,
@@ -76,7 +76,7 @@ const ES: ResultsContent = {
 const PT: ResultsContent = {
   sub: (d, p) => (p ? `Sua exportação de ${d}, comparada com a de ${p}. Calculado neste navegador. Nada é enviado.` : `Sua exportação de ${d}. Calculado neste navegador. Nada é enviado.`),
   tabs: { noBack: 'Não te seguem', fans: 'Fãs', mutuals: 'Mútuos', left: 'Deixaram de seguir' },
-  search: 'Buscar usuários', newest: 'Mais recentes', oldest: 'Mais antigos', all: 'Todos', untriaged: 'Sem marca',
+  search: 'Buscar usuários', newest: 'Mais recentes', sortBy: 'Ordem', oldest: 'Mais antigos', all: 'Todos', untriaged: 'Sem marca',
   followingSince: (d) => `Você segue desde ${d}`, followsSince: (d) => `Te segue desde ${d}`, leftSince: (a, b) => `Saiu entre ${a} e ${b}`, az: 'A a Z', seeThem: 'Ver quais', date: 'Data', name: 'Nome', visited: 'Visto',
   statNotes: { followers: (p) => `${p}% são fãs`, following: (r) => `1 a cada ${r} seguidores`, followingMore: (r) => `${r} para cada seguidor`, mutuals: (p) => `${p}% de quem você segue` }, noDate: 'Sem data na exportação', deactivated: 'parece desativada', usedTo: 'já te seguiu',
   age: (n) => `${n <= 0 ? 'Exportado hoje.' : n === 1 ? 'Exportado ontem.' : `Exportado há ${n} dias.`}${n >= 7 ? ' O que você mudou no Instagram depois disso ainda não aparece nestas listas.' : ''}`,

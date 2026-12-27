@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { BellOff, BellRing } from 'lucide-react';
 import type { GoalView } from '@/lib/ai/goals';
 import type { Cadence } from '@/lib/ai/goalMath';
@@ -7,6 +8,7 @@ import { useStudio } from '../StudioContext';
 import { Seg } from './formats';
 import { getGoalsContent } from './goals.content';
 import { goalPayload } from './GoalForm';
+import { Failed } from '../Failed';
 
 const CADENCES: Cadence[] = ['weekly', 'biweekly', 'monthly', 'off'];
 
@@ -15,13 +17,16 @@ export function GoalCheckins({ view, rows, onSaved }: { view: GoalView; rows: { 
   const { locale } = useStudio();
   const G = getGoalsContent(locale);
   const g = G.g, o = G.o;
+  const [failed, setFailed] = useState(false);
   const n = (v: number) => Math.round(v).toLocaleString(locale);
   const fmt = (t: number | string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(t));
   const short = (t: number | string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(t));
   async function save(patch: Parameters<typeof goalPayload>[1]) {
     onSaved({ ...view, ...('cadence' in patch ? { cadence: patch.cadence! } : {}), ...('weekday' in patch ? { weekday: patch.weekday ?? null } : {}), ...('deadlineReminder' in patch ? { deadlineReminder: !!patch.deadlineReminder } : {}) });
     const r = await fetch('/api/ai/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(goalPayload(view, patch)) }).catch(() => null);
-    if (r?.ok) onSaved((await r.json()) as GoalView);
+    // Refused: put the old setting back and say so.
+    setFailed(!r?.ok);
+    onSaved(r?.ok ? ((await r.json()) as GoalView) : view);
   }
   const on = view.cadence !== 'off';
   return (
@@ -31,6 +36,7 @@ export function GoalCheckins({ view, rows, onSaved }: { view: GoalView; rows: { 
         <Seg value={view.cadence} onChange={(v) => void save({ cadence: v })} label={G.cadence} options={CADENCES.map((v) => ({ value: v, label: G.cadences[v] }))} />
       </div>
       <div className="s-pad s-col" style={{ gap: 14 }}>
+        {failed && <Failed />}
         {on && (
           <div className="s-row" style={{ gap: 10, flexWrap: 'wrap' }}>
             <span className="s-lab">{o.on}</span>
