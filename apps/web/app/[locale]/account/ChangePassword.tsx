@@ -3,7 +3,7 @@
 import { useState, useTransition, type CSSProperties } from 'react';
 import { deriveKey, encrypt, decrypt, base64ToBuffer, bufferToBase64 } from '@/lib/crypto';
 import { deriveAndStoreSyncKey } from '@/lib/syncKey';
-import { listCloudSnapshots, downloadSnapshot, getSyncState, stageReencrypted } from '@/app/api/sync/actions';
+import { listCloudSnapshots, downloadSnapshot, getSyncState, getReencryptState, stageReencrypted } from '@/app/api/sync/actions';
 import { changePassword } from './actions';
 import { T } from '@/components/landing/tokens';
 import type { AccountContent } from './content';
@@ -25,40 +25,40 @@ export function ChangePassword({ c }: { c: AccountContent['changePassword'] }) {
 
     start(async () => {
       try {
-        // Re-encrypt synced exports under the new key (same salt), one at a
-        // time. Null on plans without sync: nothing is stored for them, or it
-        // was, and then the server refuses the change below.
-        const sync = await getSyncState();
+        // Re-encrypt everything synced under the new key (same salt), one
+        // export at a time, whatever the plan is now.
+        const stored = await getReencryptState();
         const metas = (await listCloudSnapshots()).filter((m) => !m.deleted);
+        let marks: { ciphertextB64: string; ivB64: string } | undefined;
 
-        if (metas.length) {
-          const salt = sync?.salt;
-          if (!salt) { setError(c.errors.reencryptFailed); return; }
-          const saltBytes = base64ToBuffer(salt);
+        if (metas.length || stored?.marks) {
+          if (!stored) { setError(c.errors.reencryptFailed); return; }
+          const saltBytes = base64ToBuffer(stored.salt);
           const oldKey = await deriveKey(current, saltBytes);
           const newKey = await deriveKey(next, saltBytes);
+          const redo = async (blob: { ciphertextB64: string; ivB64: string }) => {
+            const data = await decrypt(base64ToBuffer(blob.ciphertextB64).buffer as ArrayBuffer, base64ToBuffer(blob.ivB64), oldKey);
+            const { ciphertext, iv } = await encrypt(data, newKey);
+            return { ciphertextB64: bufferToBase64(ciphertext), ivB64: bufferToBase64(iv) };
+          };
           for (const m of metas) {
-            const payload = await downloadSnapshot(m.id);
-            let data: unknown;
+            let fresh: { ciphertextB64: string; ivB64: string };
             try {
-              data = await decrypt(
-                base64ToBuffer(payload!.ciphertextB64).buffer as ArrayBuffer,
-                base64ToBuffer(payload!.ivB64),
-                oldKey,
-              );
+              fresh = await redo((await downloadSnapshot(m.id))!);
             } catch {
               setError(c.errors.reencryptFailed);
               return;
             }
-            const { ciphertext, iv } = await encrypt(data, newKey);
-            if (!(await stageReencrypted(m.id, bufferToBase64(ciphertext), bufferToBase64(iv))).ok) {
+            if (!(await stageReencrypted({ id: m.id, ...fresh })).ok) {
               setError(c.errors.reencryptFailed);
               return;
             }
           }
+          // Unreadable marks are not worth blocking the change over.
+          if (stored.marks) marks = await redo(stored.marks).catch(() => undefined);
         }
 
-        const res = await changePassword({ currentPassword: current, newPassword: next });
+        const res = await changePassword({ currentPassword: current, newPassword: next, marks });
         if (!res.ok) {
           const code = res.error;
           setError(

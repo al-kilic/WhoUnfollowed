@@ -16,15 +16,25 @@ import {
 } from '@/app/api/sync/actions';
 import { exportKeyOf } from './exportKey';
 import { syncMarks } from './marksSync';
+import { MAX_CIPHERTEXT_B64_CHARS } from './limits';
 
 export interface SyncStatus {
   phase: 'idle' | 'syncing' | 'locked' | 'failed';
   auto: boolean;
   // Exports saved on other devices that are not on this one yet.
   waiting: number;
+  // An export on this device is over the upload limit and stays here only.
+  tooBig: boolean;
 }
 
-export const useSyncStatus = create<SyncStatus>(() => ({ phase: 'idle', auto: false, waiting: 0 }));
+export const useSyncStatus = create<SyncStatus>(() => ({ phase: 'idle', auto: false, waiting: 0, tooBig: false }));
+
+// How far this device's clock is from the server's. Small differences are the
+// time the request took and are ignored.
+const clockSkew = (state: SyncState) => {
+  const off = state.now - Date.now();
+  return Math.abs(off) > 60_000 ? off : 0;
+};
 
 async function owned(userId: string): Promise<SnapshotRecord[]> {
   return (await db.snapshots.toArray()).filter((r) => isOwnedByCurrentViewer(r, userId));
@@ -32,12 +42,17 @@ async function owned(userId: string): Promise<SnapshotRecord[]> {
 
 export async function uploadRecord(record: SnapshotRecord, key: CryptoKey, state: SyncState): Promise<string | null> {
   const { ciphertext, iv } = await encrypt(record.data, key);
+  const ciphertextB64 = bufferToBase64(ciphertext);
+  if (ciphertextB64.length > MAX_CIPHERTEXT_B64_CHARS) {
+    useSyncStatus.setState({ tooBig: true });
+    return null;
+  }
   const result = await uploadSnapshot({
     label: record.label,
     exportedAt: record.exportedAt,
     exportKey: await exportKeyOf(record.data, state.salt),
     keyVersion: state.keyVersion,
-    ciphertextB64: bufferToBase64(ciphertext),
+    ciphertextB64,
     ivB64: bufferToBase64(iv),
   });
   if (!result.ok) return null;
@@ -54,7 +69,7 @@ async function remove(record: SnapshotRecord): Promise<void> {
 
 // Deleted on another device: drop the copy here too. A copy uploaded here
 // after the delete is kept, and goes up again.
-async function applyDeletes(userId: string, rows: CloudSnapshotMeta[], salt: string): Promise<void> {
+async function applyDeletes(userId: string, rows: CloudSnapshotMeta[], salt: string, skew: number): Promise<void> {
   const gone = rows.filter((r) => r.deleted);
   if (!gone.length) return;
   const byId = new Set(gone.map((r) => r.id));
@@ -69,21 +84,42 @@ async function applyDeletes(userId: string, rows: CloudSnapshotMeta[], salt: str
       continue;
     }
     const hash = await exportKeyOf(record.data, salt);
-    if (gone.some((r) => r.exportKey === hash && r.updatedAt > record.savedAt * 1000)) await remove(record);
+    if (gone.some((r) => r.exportKey === hash && r.updatedAt > record.savedAt * 1000 + skew)) await remove(record);
+  }
+}
+
+// A password reset erases the cloud copies outright, without a marker. Forget
+// the link so those exports stop saying "Synced" and go up again.
+async function forgetMissing(userId: string, rows: CloudSnapshotMeta[]): Promise<void> {
+  const known = new Set(rows.map((r) => r.id));
+  const stale = (await owned(userId)).filter((r) => r.id != null && r.cloudId && !known.has(r.cloudId));
+  // An empty list can also mean the session just ended; then leave things be.
+  if (!stale.length || !(await getSyncState())) return;
+  for (const r of stale) {
+    await db.snapshots.where(':id').equals(r.id!).modify((record) => {
+      delete record.cloudId;
+      delete record.cloudAliases;
+      delete record.syncedAt;
+    });
   }
 }
 
 // Renames and new dates, newest side wins.
-async function syncDetails(userId: string, rows: CloudSnapshotMeta[], state: SyncState): Promise<void> {
+async function syncDetails(userId: string, rows: CloudSnapshotMeta[], state: SyncState, skew: number): Promise<void> {
   const live = new Map(rows.filter((r) => !r.deleted).map((r) => [r.id, r]));
   for (const record of await owned(userId)) {
     const row = record.cloudId ? live.get(record.cloudId) : undefined;
     if (!row || record.id == null) continue;
-    const editedLater = (record.editedAt ?? 0) > row.updatedAt;
+    // An edit here wins if the cloud copy has not changed since this device
+    // last matched it. Only when both changed are the two clocks compared.
+    const unchangedThere = record.syncedAt != null && row.updatedAt <= record.syncedAt;
+    const editedLater = !!record.editedAt && (unchangedThere || record.editedAt + skew > row.updatedAt);
     if (editedLater) {
       if (!state.auto) continue;
-      await updateSnapshotMeta(row.id, { label: record.label, exportedAt: record.exportedAt });
-      await db.snapshots.update(record.id, { editedAt: 0, syncedAt: Date.now() });
+      const saved = await updateSnapshotMeta(row.id, { label: record.label, exportedAt: record.exportedAt });
+      // Not saved (offline, signed out): the edit stays marked and goes later.
+      if (!saved.ok) continue;
+      await db.snapshots.update(record.id, { editedAt: 0, syncedAt: saved.updatedAt ?? row.updatedAt });
     } else if (record.syncedAt != null && row.updatedAt > record.syncedAt) {
       if (row.exportedAt !== record.exportedAt) await redateSnapshot(record.id, record.exportedAt, row.exportedAt, userId);
       await db.snapshots.update(record.id, { label: row.label, editedAt: 0, syncedAt: row.updatedAt });
@@ -113,11 +149,17 @@ async function pull(userId: string, missing: CloudSnapshotMeta[], key: CryptoKey
 
 async function run(userId: string): Promise<void> {
   if (isSampleOn()) return;
+  // Cleared first: a failure further down must not read as "too large".
+  useSyncStatus.setState({ tooBig: false });
   const state = await getSyncState();
   if (!state) return;
+  // Measured now: after uploads and downloads, elapsed time would look like a
+  // wrong clock.
+  const skew = clockSkew(state);
   const rows = await listCloudSnapshots();
-  await applyDeletes(userId, rows, state.salt);
-  await syncDetails(userId, rows, state);
+  await applyDeletes(userId, rows, state.salt, skew);
+  await forgetMissing(userId, rows);
+  await syncDetails(userId, rows, state, skew);
 
   let own = await owned(userId);
   const have = localCloudIds(own);
@@ -140,7 +182,7 @@ async function run(userId: string): Promise<void> {
       if (!(await uploadRecord(record, entry.key, state))) ok = false;
     }
     own = await owned(userId);
-    await syncMarks(userId, own, entry.key, state.keyVersion);
+    if (!(await syncMarks(userId, own, entry.key, state.keyVersion, skew))) ok = false;
   }
   useSyncStatus.setState({ phase: ok ? 'idle' : 'failed', waiting: ok ? 0 : useSyncStatus.getState().waiting });
 }

@@ -14,7 +14,8 @@ const DAY = 86_400;
 export function isSameExport(a: ParsedSnapshot, b: ParsedSnapshot): boolean {
   if (snapshotPlatform(a) !== snapshotPlatform(b)) return false;
   if (a.followers.length !== b.followers.length || a.following.length !== b.following.length) return false;
-  if (a.exportedAt === b.exportedAt) return true;
+  // The names are compared even on the same date: one person leaving and one
+  // arriving keeps both counts, and that is a new export.
   return Math.abs(a.exportedAt - b.exportedAt) < DAY
     && sameUsernames(a.followers, b.followers)
     && sameUsernames(a.following, b.following);

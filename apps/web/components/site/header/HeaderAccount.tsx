@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { avatarSrc, useAvatar } from '@/hooks/useAvatar';
-import { clearSyncKey } from '@/lib/syncKey';
+import { signOutSubmit } from '@/lib/syncKey';
 import type { HomeCopy } from '@/components/home/copy';
 
 type Nav = HomeCopy['nav'];
@@ -41,7 +41,7 @@ function AccountMenu({ c, email, seed }: { c: Nav; email: string; seed: string }
         <span className="acc-mail rr-mask">{email}</span>
         <Link className="lang-o" role="menuitem" href="/app" onClick={() => setOpen(false)}>{c.studio}</Link>
         <Link className="lang-o" role="menuitem" href="/app/you" onClick={() => setOpen(false)}>{c.account}</Link>
-        <form action="/logout" method="POST" onSubmit={() => clearSyncKey()}>
+        <form action="/logout" method="POST" onSubmit={signOutSubmit}>
           <button className="lang-o" role="menuitem" type="submit">{c.signOut}</button>
         </form>
       </div>
@@ -57,7 +57,7 @@ export function MobileAccount({ c, close }: { c: Nav; close: () => void }) {
   return (
     <>
       <Link href="/app/you" onClick={close}>{c.account}</Link>
-      <form action="/logout" method="POST" onSubmit={() => clearSyncKey()}><button className="m-out" type="submit">{c.signOut}</button></form>
+      <form action="/logout" method="POST" onSubmit={signOutSubmit}><button className="m-out" type="submit">{c.signOut}</button></form>
     </>
   );
 }

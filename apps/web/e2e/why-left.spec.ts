@@ -61,3 +61,27 @@ test('one export: says what is missing', async ({ page }) => {
   await page.goto('/app/radar/why');
   await expect(page.getByRole('heading', { name: 'One more export and this fills in' })).toBeVisible();
 });
+
+// The stretched profile link once covered the whole card, so every tap opened
+// the last person listed.
+test('a tap on a row opens that person, and the mark button stays a button', async ({ page, context }) => {
+  const user = await createUser('monthly');
+  await onboard(user.id);
+  await signIn(context, user);
+  await twoExports(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/app/radar/why');
+  const rows = page.locator('.s-why-row');
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    const under = (selector: string) => row.locator(selector).evaluate((el) => {
+      el.scrollIntoView({ block: 'center' });
+      const box = el.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return top?.closest('a')?.getAttribute('href') ?? top?.closest('button')?.getAttribute('aria-pressed');
+    });
+    const name = (await row.locator('b').innerText()).slice(1);
+    expect(await under('a b')).toBe(`https://www.instagram.com/${name}`);
+    expect(await under('.s-why-mark')).toBe('false');
+  }
+});

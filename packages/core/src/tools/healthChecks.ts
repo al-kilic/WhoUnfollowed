@@ -80,7 +80,7 @@ const ageDays = (ts: number, now: number) => Math.floor((now - ts) / DAY);
 const stalePending: Rule = ({ current, now }) => {
   const old = (current.pendingRequests ?? []).filter(a => a.followedAt !== null && ageDays(a.followedAt, now) >= 180);
   if (old.length === 0) return null;
-  const oldest = Math.max(...old.map(a => ageDays(a.followedAt!, now)));
+  const oldest = old.reduce((max, a) => Math.max(max, ageDays(a.followedAt!, now)), 0);
   return { id: 'stale_pending', impact: clamp(40 + old.length * 2), params: { count: old.length, months: Math.floor(oldest / 30) }, accounts: old };
 };
 

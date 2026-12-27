@@ -3,7 +3,8 @@
 import { verify } from '@node-rs/argon2';
 import { db } from '@/lib/db/index';
 import { createSession } from '@/lib/auth/session';
-import { ensureSyncSalt } from '@/lib/sync/salt';
+import { syncKeyInfo } from '@/lib/sync/salt';
+import { MAX_EMAIL_CHARS, MAX_PASSWORD_CHARS } from '@/lib/auth/passwordLimit';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { isEmailConfigured } from '@/lib/email/send';
 import { generateAndSendVerification } from '@/lib/auth/verification';
@@ -23,6 +24,10 @@ export async function loginAction(formData: FormData) {
 
   if (!email || !password) {
     return { error: 'missing_fields' as const };
+  }
+
+  if (email.length > MAX_EMAIL_CHARS || password.length > MAX_PASSWORD_CHARS) {
+    return { error: 'invalid_credentials' as const };
   }
 
   // Hidden form field (see LoginForm), used only if this login needs to
@@ -46,7 +51,8 @@ export async function loginAction(formData: FormData) {
     return { error: 'invalid_credentials' as const };
   }
 
-  const valid = await verify(user.passwordHash, password, ARGON2_OPTIONS);
+  // An account made at checkout has no password yet; that is a wrong password.
+  const valid = await verify(user.passwordHash, password, ARGON2_OPTIONS).catch(() => false);
   if (!valid) {
     return { error: 'invalid_credentials' as const };
   }
@@ -55,14 +61,14 @@ export async function loginAction(formData: FormData) {
 
   // Return the sync salt so the client can derive the cloud-sync encryption key
   // from the password (the password never leaves as a key). Client navigates.
-  const saltB64 = await ensureSyncSalt(user.id);
+  const { saltB64, keyVersion } = await syncKeyInfo(user.id);
 
   // Unverified account (signed up while email was on, never confirmed): send a
   // fresh code and route to verification instead of the app.
   if (isEmailConfigured() && !user.emailVerifiedAt) {
     await generateAndSendVerification(user.id, user.email, locale);
-    return { ok: true as const, saltB64, needsVerification: true as const };
+    return { ok: true as const, saltB64, keyVersion, needsVerification: true as const };
   }
 
-  return { ok: true as const, saltB64, needsVerification: false as const };
+  return { ok: true as const, saltB64, keyVersion, needsVerification: false as const };
 }

@@ -73,13 +73,38 @@ export async function decrypt(
 
   let bytes = new Uint8Array(plaintext);
   // Blobs saved before compression are plain JSON.
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await pipe(bytes, new DecompressionStream('gzip'));
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = await gunzip(bytes);
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
 async function pipe(bytes: Uint8Array, through: CompressionStream | DecompressionStream): Promise<Uint8Array<ArrayBuffer>> {
   const stream = new Response(bytes as Uint8Array<ArrayBuffer>).body!.pipeThrough(through);
   return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Far above any real export. Stops a crafted blob from filling the memory of
+// every device that syncs.
+const MAX_PLAIN_BYTES = 400 * 1024 * 1024;
+
+async function gunzip(bytes: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {
+  const through = new DecompressionStream('gzip');
+  const reader = new Response(bytes as Uint8Array<ArrayBuffer>).body!.pipeThrough(through).getReader();
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_PLAIN_BYTES) {
+      await reader.cancel();
+      throw new Error('Synced data is too large to open.');
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.byteLength; }
+  return out;
 }
 
 async function gzip(bytes: Uint8Array): Promise<Uint8Array<ArrayBuffer>> {

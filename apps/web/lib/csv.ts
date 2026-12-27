@@ -1,7 +1,10 @@
 import type { Account } from '@ig-tracker/core';
 
 function escapeCsv(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  // A spreadsheet runs a cell that starts like a formula. The apostrophe makes
+  // it text.
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export function buildCsv(accounts: Account[]): string {

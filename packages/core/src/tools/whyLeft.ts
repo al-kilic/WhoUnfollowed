@@ -40,8 +40,11 @@ export function whyTheyLeft(previous: ParsedSnapshot, current: ParsedSnapshot, l
     if (youDropped.has(a.username) && !followsNow.has(a.username)) return 'youUnfollowed';
     const yours = followedBefore.get(a.username);
     const theirs = a.followedAt;
-    if (theirs != null && yours != null && Math.abs(theirs - yours) <= SWAP_GAP && current.exportedAt - theirs <= SWAP_LIFE) return 'followForFollow';
-    if (theirs != null && previous.exportedAt - theirs <= SHORT_STAY) return 'shortStay';
+    // A follow dated after the export (a date edited by hand) is no clue. One
+    // day of slack: the export's own time is only known to the day.
+    const age = (at: number) => (theirs == null ? Infinity : at - theirs < -DAY ? Infinity : at - theirs);
+    if (theirs != null && yours != null && Math.abs(theirs - yours) <= SWAP_GAP && age(current.exportedAt) <= SWAP_LIFE) return 'followForFollow';
+    if (age(previous.exportedAt) <= SHORT_STAY) return 'shortStay';
     return followsNow.has(a.username) ? 'mutual' : 'oneSided';
   };
 

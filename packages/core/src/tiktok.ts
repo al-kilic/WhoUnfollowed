@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import type { ZipReader } from './lazyZip.js';
-import { MissingFilesError, SchemaValidationError } from './errors.js';
+import { InvalidZipError, MissingFilesError, SchemaValidationError } from './errors.js';
 import type { Account, ParsedSnapshot } from './schemas.js';
 
 // TikTok's "Download your data" export (Settings > Account > Download your
@@ -158,12 +158,19 @@ export function tiktokListNearCap(snapshot: Pick<ParsedSnapshot, 'followers' | '
   return snapshot.followers.length >= TIKTOK_LIST_CAP * 0.98 || snapshot.following.length >= TIKTOK_LIST_CAP * 0.98;
 }
 
+// Null means the entry is there but can't be read (encrypted, unknown method).
+async function entryText(zip: ZipReader, fileName: string): Promise<string> {
+  const raw = await zip.text(fileName);
+  if (raw === null) throw new InvalidZipError();
+  return raw;
+}
+
 export async function parseTikTokZip(zip: ZipReader, fileNames: string[], filenameDate: number | null): Promise<ParsedSnapshot> {
   const jsonName = fileNames.find(n => TIKTOK_JSON_RE.test(n));
   let lists: { followers: Account[]; following: Account[] };
 
   if (jsonName) {
-    const raw = ((await zip.text(jsonName)) ?? '');
+    const raw = (await entryText(zip, jsonName));
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -179,8 +186,8 @@ export async function parseTikTokZip(zip: ZipReader, fileNames: string[], filena
     if (!followingName) missing.push('Following.txt');
     if (missing.length === 2) throw new MissingFilesError(missing, 'tiktok');
     lists = {
-      followers: followerName ? parseTikTokTxt(((await zip.text(followerName)) ?? '')) : [],
-      following: followingName ? parseTikTokTxt(((await zip.text(followingName)) ?? '')) : [],
+      followers: followerName ? parseTikTokTxt((await entryText(zip, followerName))) : [],
+      following: followingName ? parseTikTokTxt((await entryText(zip, followingName))) : [],
     };
   }
 

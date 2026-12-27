@@ -5,7 +5,8 @@ import { db } from '@/lib/db/index';
 import { users, profiles } from '@/lib/db/schema';
 import { count } from 'drizzle-orm';
 import { createSession } from '@/lib/auth/session';
-import { ensureSyncSalt } from '@/lib/sync/salt';
+import { syncKeyInfo } from '@/lib/sync/salt';
+import { MAX_EMAIL_CHARS, MAX_PASSWORD_CHARS } from '@/lib/auth/passwordLimit';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { isEmailConfigured } from '@/lib/email/send';
 import { generateAndSendVerification } from '@/lib/auth/verification';
@@ -30,6 +31,10 @@ export async function signupAction(formData: FormData) {
   const password = formData.get('password') as string;
 
   if (!email || !password) {
+    return { error: 'missing_fields' as const };
+  }
+
+  if (email.length > MAX_EMAIL_CHARS || password.length > MAX_PASSWORD_CHARS) {
     return { error: 'missing_fields' as const };
   }
 
@@ -107,13 +112,13 @@ export async function signupAction(formData: FormData) {
 
   // Create the sync salt now and return it so the client can derive the
   // cloud-sync encryption key from the password before navigating.
-  const saltB64 = await ensureSyncSalt(user.id);
+  const { saltB64, keyVersion } = await syncKeyInfo(user.id);
 
   if (emailConfigured) {
     // Best-effort send; the verify page also offers a resend if it didn't arrive.
     await generateAndSendVerification(user.id, email, locale);
-    return { ok: true as const, saltB64, needsVerification: true as const };
+    return { ok: true as const, saltB64, keyVersion, needsVerification: true as const };
   }
 
-  return { ok: true as const, saltB64, needsVerification: false as const };
+  return { ok: true as const, saltB64, keyVersion, needsVerification: false as const };
 }

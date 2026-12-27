@@ -68,7 +68,11 @@ export async function resetPassword(
   const passwordHash = await hash(newPassword, ARGON2_OPTIONS);
   const newSalt = randomBytes(16).toString('base64');
 
-  await db.transaction(async (tx) => {
+  const used = await db.transaction(async (tx) => {
+    // Taken first, so two requests with one link cannot both go through.
+    const [mine] = await tx.delete(passwordResets).where(eq(passwordResets.tokenHash, hashToken(token))).returning({ id: passwordResets.userId });
+    if (!mine) return false;
+
     // A valid reset link also proves email ownership.
     await tx
       .update(users)
@@ -87,8 +91,9 @@ export async function resetPassword(
         set: { passphraseSalt: newSalt, passphraseSetAt: new Date(), keyVersion: sql`${syncSettings.keyVersion} + 1` },
       });
 
-    await tx.delete(passwordResets).where(eq(passwordResets.userId, userId));
+    return true;
   });
+  if (!used) return { ok: false, error: 'invalid_or_expired_token' };
 
   // Invalidate every existing session for this user.
   await lucia.invalidateUserSessions(userId);

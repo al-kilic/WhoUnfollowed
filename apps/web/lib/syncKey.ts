@@ -74,10 +74,17 @@ export async function loadSyncKey(expected?: { salt: string; keyVersion: number 
     await clearSyncKey();
     return null;
   }
-  const entry = memory ?? (await store<StoredKey | undefined>('readonly', (s) => s.get('current'))) ?? null;
+  const fits = (e: StoredKey) => !expected || (e.salt === expected.salt && e.keyVersion === expected.keyVersion);
+  // Another tab may have saved a newer key than the one this tab remembers.
+  const entry = memory && fits(memory)
+    ? memory
+    : (await store<StoredKey | undefined>('readonly', (s) => s.get('current'))) ?? memory;
   if (!entry || !expected) return entry;
   if (entry.salt !== expected.salt) return null;
   if (entry.keyVersion === null) {
+    // A key saved without a version is only safe while the password has never
+    // changed; after that it may belong to the old one.
+    if (expected.keyVersion !== 1) return null;
     const bound = { ...entry, keyVersion: expected.keyVersion };
     await save(bound);
     return bound;
@@ -96,4 +103,31 @@ export async function clearSyncKey(): Promise<void> {
     // ignore
   }
   await store('readwrite', (s) => s.delete('current'));
+}
+
+// For the sign-out forms: the page must not leave before the key is deleted.
+// The wait is capped so a stuck IndexedDB never blocks signing out.
+export function signOutSubmit(event: { preventDefault(): void; currentTarget: HTMLFormElement }): void {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const cap = new Promise<void>((resolve) => setTimeout(resolve, 1500));
+  void Promise.race([clearSyncKey(), cap]).finally(() => {
+    // A menu closed during the wait takes the form off the page, and a detached
+    // form does not submit.
+    if (!form.isConnected) {
+      form.hidden = true;
+      document.body.appendChild(form);
+    }
+    form.submit();
+  });
+}
+
+// Account deletion: the key, and the copy of marks and stars kept for syncing.
+export async function forgetSyncedAccount(): Promise<void> {
+  try {
+    for (const name of Object.keys(localStorage)) if (name.startsWith('wu:sync-shadow:')) localStorage.removeItem(name);
+  } catch {
+    // storage blocked: nothing was saved there
+  }
+  await clearSyncKey();
 }

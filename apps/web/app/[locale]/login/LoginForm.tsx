@@ -19,7 +19,7 @@ export function LoginForm({ locale }: { locale: AppLocale }) {
       if (res && 'ok' in res && res.ok) {
         // Derive + cache the cloud-sync key from the password, then navigate.
         try {
-          await deriveAndStoreSyncKey(password, res.saltB64);
+          await deriveAndStoreSyncKey(password, res.saltB64, res.keyVersion);
         } catch {
           // sync key derivation must never block login
         }

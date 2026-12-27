@@ -11,6 +11,7 @@
 
 import JSZip from 'jszip';
 import { canReadLazily } from './zipSupport.js';
+import { InvalidZipError } from './errors.js';
 
 export interface ZipReader {
   names: string[];
@@ -19,6 +20,30 @@ export interface ZipReader {
 }
 
 interface Entry { method: number; compSize: number; offset: number }
+
+// Far above any real list file (a million followers is about 150 MB), and low
+// enough that a crafted entry can't eat all the memory of the tab.
+const MAX_ENTRY_BYTES = 400 * 1024 * 1024;
+
+async function inflate(raw: Blob): Promise<Uint8Array> {
+  const reader = raw.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_ENTRY_BYTES) {
+      await reader.cancel();
+      throw new InvalidZipError();
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.byteLength; }
+  return out;
+}
 
 const EOCD = 0x06054b50, Z64_LOC = 0x07064b50, Z64_EOCD = 0x06064b50, CEN = 0x02014b50, LOC = 0x04034b50;
 
@@ -53,7 +78,8 @@ export async function openLazyZip(blob: Blob): Promise<ZipReader> {
   let p = 0;
   for (let k = 0; k < dir.count && p + 46 <= cd.byteLength; k++) {
     if (cd.getUint32(p, true) !== CEN) throw new Error('bad directory');
-    const method = cd.getUint16(p + 10, true);
+    // An encrypted entry (flag bit 0) is marked with a method nothing reads.
+    const method = cd.getUint16(p + 8, true) & 1 ? -1 : cd.getUint16(p + 10, true);
     let compSize = cd.getUint32(p + 20, true);
     const uncomp = cd.getUint32(p + 24, true);
     const nameLen = cd.getUint16(p + 28, true), extraLen = cd.getUint16(p + 30, true), commentLen = cd.getUint16(p + 32, true);
@@ -62,7 +88,7 @@ export async function openLazyZip(blob: Blob): Promise<ZipReader> {
     // ZIP64 extra field: the 0xFFFFFFFF values, in order (uncompressed, compressed, offset).
     let e = p + 46 + nameLen;
     const extraEnd = e + extraLen;
-    while (e + 4 <= extraEnd) {
+    while (e + 4 <= extraEnd && e + 4 <= cd.byteLength) {
       const id = cd.getUint16(e, true), len = cd.getUint16(e + 2, true);
       if (id === 0x0001) {
         let q = e + 4;
@@ -84,10 +110,12 @@ export async function openLazyZip(blob: Blob): Promise<ZipReader> {
     if (head.getUint32(0, true) !== LOC) return null;
     const start = en.offset + 30 + head.getUint16(26, true) + head.getUint16(28, true);
     const raw = blob.slice(start, start + en.compSize);
-    if (en.method === 0) return new Uint8Array(await raw.arrayBuffer());
+    if (en.method === 0) {
+      if (raw.size > MAX_ENTRY_BYTES) throw new InvalidZipError();
+      return new Uint8Array(await raw.arrayBuffer());
+    }
     if (en.method !== 8) return null;
-    const out = raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    return new Uint8Array(await new Response(out).arrayBuffer());
+    return inflate(raw);
   }
 
   return {

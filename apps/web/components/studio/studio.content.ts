@@ -45,7 +45,7 @@ export interface StudioContent {
   };
   cloud: {
     title: (n: number) => string; loading: (n: number) => string; lockedBody: string;
-    password: string; unlock: string; unlocking: string; wrong: string; failed: string; retry: string;
+    password: string; unlock: string; unlocking: string; wrong: string; failed: string; tooBig: string; retry: string;
     paused: string; pausedBody: string; synced: string; syncedTitle: string; sync: string; syncTitle: string; syncing: string; syncFailed: string;
   };
   lock: {
@@ -132,7 +132,7 @@ const EN: StudioContent = {
     loading: (n) => `Loading ${n} export${n === 1 ? '' : 's'} from your other devices...`,
     lockedBody: 'Enter your account password to unlock them on this device. They stay encrypted until then.',
     password: 'Account password', unlock: 'Load them here', unlocking: 'Unlocking...',
-    wrong: 'Wrong password. Try again.', failed: 'Some exports didn’t load. Try again in a moment.', retry: 'Try again',
+    wrong: 'Wrong password. Try again.', failed: 'Sync didn’t finish. Try again in a moment.', tooBig: 'One export is too large to sync. It stays on this device.', retry: 'Try again',
     paused: 'Sync is paused on this device', pausedBody: 'Enter your account password to keep this device in step with your others.',
     synced: 'Synced', syncedTitle: 'Encrypted copy saved. It loads on your other devices.', sync: 'Sync', syncTitle: 'Save an encrypted copy so this export shows on your other devices', syncing: 'Syncing...', syncFailed: 'Didn’t sync. Try again.',
   },
@@ -220,7 +220,7 @@ const ES: StudioContent = {
     loading: (n) => `Cargando ${n} ${n === 1 ? 'exportación' : 'exportaciones'} de tus otros dispositivos...`,
     lockedBody: 'Escribe la contraseña de tu cuenta para abrirlas en este dispositivo. Siguen cifradas hasta entonces.',
     password: 'Contraseña de la cuenta', unlock: 'Cargarlas aquí', unlocking: 'Desbloqueando...',
-    wrong: 'Contraseña incorrecta. Inténtalo de nuevo.', failed: 'Algunas exportaciones no se cargaron. Inténtalo en un momento.', retry: 'Reintentar',
+    wrong: 'Contraseña incorrecta. Inténtalo de nuevo.', failed: 'La sincronización no terminó. Inténtalo en un momento.', tooBig: 'Una exportación es demasiado grande para sincronizar. Se queda en este dispositivo.', retry: 'Reintentar',
     paused: 'La sincronización está en pausa en este dispositivo', pausedBody: 'Escribe la contraseña de tu cuenta para mantener este dispositivo al día con los demás.',
     synced: 'Sincronizada', syncedTitle: 'Copia cifrada guardada. Se carga en tus otros dispositivos.', sync: 'Sincronizar', syncTitle: 'Guarda una copia cifrada para ver esta exportación en tus otros dispositivos', syncing: 'Sincronizando...', syncFailed: 'No se sincronizó. Inténtalo de nuevo.',
   },
@@ -308,7 +308,7 @@ const PT: StudioContent = {
     loading: (n) => `Carregando ${n} ${n === 1 ? 'exportação' : 'exportações'} dos seus outros aparelhos...`,
     lockedBody: 'Digite a senha da sua conta para abri-las neste aparelho. Elas continuam criptografadas até lá.',
     password: 'Senha da conta', unlock: 'Carregar aqui', unlocking: 'Desbloqueando...',
-    wrong: 'Senha incorreta. Tente de novo.', failed: 'Algumas exportações não carregaram. Tente de novo em instantes.', retry: 'Tentar de novo',
+    wrong: 'Senha incorreta. Tente de novo.', failed: 'A sincronização não terminou. Tente de novo em instantes.', tooBig: 'Uma exportação é grande demais para sincronizar. Ela fica neste aparelho.', retry: 'Tentar de novo',
     paused: 'A sincronização está pausada neste aparelho', pausedBody: 'Digite a senha da sua conta para manter este aparelho igual aos outros.',
     synced: 'Sincronizada', syncedTitle: 'Cópia criptografada salva. Ela abre nos seus outros aparelhos.', sync: 'Sincronizar', syncTitle: 'Salve uma cópia criptografada para ver esta exportação nos seus outros aparelhos', syncing: 'Sincronizando...', syncFailed: 'Não sincronizou. Tente de novo.',
   },

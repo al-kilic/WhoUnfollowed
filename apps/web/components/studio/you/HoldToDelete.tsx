@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
+import { forgetSyncedAccount } from '@/lib/syncKey';
 import { deleteAccountAction } from '@/app/[locale]/account/actions';
 import { useStudio } from '../StudioContext';
 import { leaveReasons, type LeaveReason } from '@ig-tracker/core';
@@ -29,7 +30,12 @@ export function HoldToDelete({ errorText }: { errorText: string }) {
 
   async function fire() {
     setBusy(true); setError(false);
-    try { await deleteAccountAction({ reason: reason || null, note, locale }); } catch { setBusy(false); setP(0); setError(true); }
+    try {
+      await deleteAccountAction({ reason: reason || null, note, locale });
+    } catch { setBusy(false); setP(0); setError(true); return; }
+    // Only once the account is gone: a failed delete must leave sync as it was.
+    await forgetSyncedAccount().catch(() => {});
+    window.location.assign('/');
   }
   const begin = () => {
     if (busy || raf.current) return;

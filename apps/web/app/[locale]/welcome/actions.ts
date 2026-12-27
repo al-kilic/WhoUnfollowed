@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { db } from '@/lib/db/index';
 import { profiles, users } from '@/lib/db/schema';
 import { createSession, validateRequest } from '@/lib/auth/session';
+import { MAX_PASSWORD_CHARS } from '@/lib/auth/passwordLimit';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { and, eq } from 'drizzle-orm';
@@ -41,7 +42,7 @@ export async function setPasswordAction(formData: FormData) {
   const locale = hasLocale(routing.locales, localeField) ? localeField : routing.defaultLocale;
 
   if (typeof sessionId !== 'string' || !sessionId.startsWith('cs_')) return { error: 'invalid_link' as const };
-  if (typeof password !== 'string' || password.length < 8) return { error: 'weak_password' as const };
+  if (typeof password !== 'string' || password.length < 8 || password.length > MAX_PASSWORD_CHARS) return { error: 'weak_password' as const };
   if (password !== confirmPassword) return { error: 'password_mismatch' as const };
 
   const ip = clientIpFromXff((await headers()).get('x-forwarded-for'));

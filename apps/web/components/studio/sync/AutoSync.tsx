@@ -34,7 +34,12 @@ export function AutoSync() {
     void syncNow(userId);
     const onVisible = () => { if (document.visibilityState === 'visible') void syncNow(userId); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    // Back from offline: finish what failed.
+    window.addEventListener('online', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
+    };
   }, [enabled, userId]);
 
   useEffect(() => {

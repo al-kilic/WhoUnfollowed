@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
 import { T } from './landing/tokens';
-import { clearSyncKey } from '@/lib/syncKey';
+import { signOutSubmit } from '@/lib/syncKey';
 
 interface Props {
   userEmail: string | null;
@@ -311,7 +311,7 @@ function AccountBadge({ userEmail, isPro, isInsider }: { userEmail: string; isPr
               Account &amp; billing
             </Link>
 
-            <form action="/logout" method="POST" onSubmit={() => clearSyncKey()}>
+            <form action="/logout" method="POST" onSubmit={signOutSubmit}>
               <button
                 type="submit"
                 role="menuitem"
@@ -388,7 +388,7 @@ export function AccountMenu({ userEmail, isPro, isInsider = false, variant = 'ba
         <Link href="/app/you" style={{ fontSize: 15, color: T.inkDim, textDecoration: 'none' }}>
           Account &amp; billing
         </Link>
-        <form action="/logout" method="POST" onSubmit={() => clearSyncKey()}>
+        <form action="/logout" method="POST" onSubmit={signOutSubmit}>
           <button
             type="submit"
             style={{ fontSize: 15, color: T.terra, background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: T.sans }}

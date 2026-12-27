@@ -44,6 +44,7 @@ export interface HistoryContent {
   deleteAriaLabel: (label: string) => string;
   snapshotNamePlaceholder: string;
   exportDateLabel: string;
+  deleteFailed: string;
   save: string;
   editCancel: string;
 }
@@ -97,6 +98,7 @@ const EN: HistoryContent = {
   deleteAriaLabel: (label) => `Delete ${label}`,
   snapshotNamePlaceholder: 'Export name',
   exportDateLabel: 'Export date:',
+  deleteFailed: 'Couldn’t delete it from your other devices, so nothing was removed. Check your connection and try again.',
   save: 'Save',
   editCancel: 'Cancel',
 };
@@ -150,6 +152,7 @@ const ES: HistoryContent = {
   deleteAriaLabel: (label) => `Eliminar ${label}`,
   snapshotNamePlaceholder: 'Nombre de la exportación',
   exportDateLabel: 'Fecha de exportación:',
+  deleteFailed: 'No se pudo borrar de tus otros dispositivos, así que no se quitó nada. Revisa tu conexión e inténtalo de nuevo.',
   save: 'Guardar',
   editCancel: 'Cancelar',
 };
@@ -203,6 +206,7 @@ const PT: HistoryContent = {
   deleteAriaLabel: (label) => `Excluir ${label}`,
   snapshotNamePlaceholder: 'Nome da exportação',
   exportDateLabel: 'Data de exportação:',
+  deleteFailed: 'Não deu para apagar dos seus outros aparelhos, então nada foi removido. Verifique sua conexão e tente de novo.',
   save: 'Salvar',
   editCancel: 'Cancelar',
 };

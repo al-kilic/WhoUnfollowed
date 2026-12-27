@@ -3,6 +3,7 @@ import type { AppLocale } from '@/i18n/routing';
 // Studio > Results: the lists from this export, and what matters about them.
 export interface ResultsContent {
   sub: (date: string, prev: string | null) => string;
+  notSaved: string;
   tabs: { noBack: string; fans: string; mutuals: string; left: string };
   search: string; newest: string; sortBy: string; oldest: string; all: string; untriaged: string;
   followingSince: (d: string) => string; followsSince: (d: string) => string; leftSince: (from: string, to: string) => string; az: string; seeThem: string; date: string; name: string; visited: string;
@@ -22,6 +23,7 @@ export interface ResultsContent {
 }
 
 const EN: ResultsContent = {
+  notSaved: 'Your browser couldn’t save this export, so it will be gone when you close the page. Free up some storage, or leave private browsing, and upload it again.',
   sub: (d, p) => (p ? `Your ${d} export, compared with ${p}. Worked out in this browser. Nothing is uploaded.` : `Your ${d} export. Worked out in this browser. Nothing is uploaded.`),
   tabs: { noBack: "Don't follow back", fans: 'Fans', mutuals: 'Mutuals', left: 'Unfollowed you' },
   search: 'Search usernames', newest: 'Newest first', sortBy: 'Sort', oldest: 'Oldest first', all: 'All', untriaged: 'Untriaged',
@@ -48,6 +50,7 @@ const EN: ResultsContent = {
 };
 
 const ES: ResultsContent = {
+  notSaved: 'Tu navegador no pudo guardar esta exportación, así que se perderá al cerrar la página. Libera espacio o sal de la navegación privada y súbela de nuevo.',
   sub: (d, p) => (p ? `Tu exportación del ${d}, comparada con la del ${p}. Calculado en este navegador. No se sube nada.` : `Tu exportación del ${d}. Calculado en este navegador. No se sube nada.`),
   tabs: { noBack: 'No te siguen', fans: 'Fans', mutuals: 'Mutuos', left: 'Te dejaron de seguir' },
   search: 'Buscar usuarios', newest: 'Más recientes', sortBy: 'Orden', oldest: 'Más antiguos', all: 'Todos', untriaged: 'Sin marcar',
@@ -74,6 +77,7 @@ const ES: ResultsContent = {
 };
 
 const PT: ResultsContent = {
+  notSaved: 'Seu navegador não conseguiu salvar esta exportação, então ela some quando você fechar a página. Libere espaço ou saia da navegação privada e envie de novo.',
   sub: (d, p) => (p ? `Sua exportação de ${d}, comparada com a de ${p}. Calculado neste navegador. Nada é enviado.` : `Sua exportação de ${d}. Calculado neste navegador. Nada é enviado.`),
   tabs: { noBack: 'Não te seguem', fans: 'Fãs', mutuals: 'Mútuos', left: 'Deixaram de seguir' },
   search: 'Buscar usuários', newest: 'Mais recentes', sortBy: 'Ordem', oldest: 'Mais antigos', all: 'Todos', untriaged: 'Sem marca',

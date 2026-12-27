@@ -25,3 +25,10 @@ export async function ensureSyncSalt(userId: string): Promise<string> {
   });
   return row?.passphraseSalt ?? saltB64;
 }
+
+// The salt and the current key version, for deriving the key right after login.
+export async function syncKeyInfo(userId: string): Promise<{ saltB64: string; keyVersion: number }> {
+  const saltB64 = await ensureSyncSalt(userId);
+  const row = await db.query.syncSettings.findFirst({ where: eq(syncSettings.userId, userId), columns: { keyVersion: true } });
+  return { saltB64, keyVersion: row?.keyVersion ?? 1 };
+}

@@ -1373,3 +1373,20 @@ html.dark .studio .s-xnote-side::after { background: linear-gradient(105deg, tra
 .studio .s-why-blur { width: 120px; height: 12px; border-radius: 6px; background: var(--sunk); }
 .studio .s-why-acts { gap: 8px; flex-wrap: wrap; }
 .studio .s-why-acts .s-btn { min-height: 44px; }
+
+/* Why they left: each row holds its own stretched profile link, so a tap
+   opens that person and the buttons stay tappable. */
+.studio .s-why-row { position: relative; }
+.studio .s-why-mark { position: relative; z-index: 1; }
+.studio .s-why-row .s-ulink, .studio .s-why-row b { min-width: 0; max-width: 100%; }
+.studio .s-why-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Long handles stay inside their card. */
+.s-chip2 { max-width: 100%; overflow: hidden; }
+.s-visb { flex-shrink: 0; }
+
+/* Phones: a six-digit count needs the whole tile, so the corner icon goes. */
+@media (max-width: 760px) {
+  .s-rstat { padding: 10px 9px; }
+  .s-rstat b { font-size: clamp(15px, 4.8vw, 21px); padding-right: 0; }
+  .s-rstat-ic { display: none; }
+}

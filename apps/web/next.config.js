@@ -11,8 +11,10 @@ process.env.NEXT_TELEMETRY_DISABLED = '1';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Cloud sync uploads an encrypted export through a server action.
-  experimental: { serverActions: { bodySizeLimit: '4mb' } },
+  // Cloud sync uploads an encrypted export through a server action. Above the
+  // largest export the action accepts (lib/sync/limits.ts).
+  // The proxy buffers bodies too, and cuts them at 10 MB unless told otherwise.
+  experimental: { serverActions: { bodySizeLimit: '11mb' }, proxyClientMaxBodySize: '11mb' },
   output: 'standalone',
   // A second local server (e.g. a staging-gate check next to the main dev
   // server) can use its own build folder: NEXT_DIST_DIR=.next-staging.

@@ -21,6 +21,9 @@ export function keepAnonymousExportsOnThisDevice(): void {
   try { localStorage.setItem(KEPT_ID_KEY, getOrCreateAnonSessionId()); } catch { /* storage blocked */ }
 }
 
+// Where storage is blocked, one id for the life of the page.
+let pageId: string | null = null;
+
 export function getOrCreateAnonSessionId(): string {
   try {
     let id = sessionStorage.getItem(ANON_SESSION_KEY);
@@ -30,10 +33,10 @@ export function getOrCreateAnonSessionId(): string {
     }
     return id;
   } catch {
-    // Private browsing or storage disabled: fall back to an in-memory id for
-    // this call. Less precise (won't persist across a re-render in some rare
-    // cases) but never leaks across identities, which is the actual invariant.
-    return `no-storage-${Date.now()}`;
+    // Private browsing or storage disabled. A new id on every call would hide
+    // an export the moment it was saved.
+    pageId ??= `no-storage-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    return pageId;
   }
 }
 

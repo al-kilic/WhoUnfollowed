@@ -26,4 +26,5 @@ test('a short press keeps the account, a full hold deletes it', async ({ page, c
   await page.mouse.up();
   expect(await sql`select 1 from users where id = ${user.id}`).toHaveLength(0);
   expect(await sql`select 1 from sessions where user_id = ${user.id}`).toHaveLength(0);
+  expect(await page.evaluate(() => localStorage.getItem('wu.syncSignedOut'))).toBe('1');
 });

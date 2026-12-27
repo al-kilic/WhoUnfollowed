@@ -32,7 +32,10 @@ export async function POST(req: Request) {
   let body: { nonFollowerCount?: unknown };
   try { body = await req.json() as typeof body; } catch { body = {}; }
 
-  const nonFollowerCount = typeof body.nonFollowerCount === 'number' ? body.nonFollowerCount : 0;
+  const nonFollowerCount = body.nonFollowerCount;
+  if (typeof nonFollowerCount !== 'number' || !Number.isInteger(nonFollowerCount) || nonFollowerCount < 0) {
+    return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
+  }
   const snapshots = await bumpStats(nonFollowerCount);
   return NextResponse.json({ ok: true, snapshots: snapshots + analysesOffset() });
 }

@@ -116,7 +116,7 @@ export function useExportUpload({ isPro, errors }: { isPro: boolean; errors: Err
     track(Events.zipUpload, { platform: snapshotPlatform(snap) });
     trackFunnel('Analysis Completed', { analysis_type: 'non_followers', platform: snapshotPlatform(snap) });
     router.push('/app/results');
-    saveSnapshot(snap, userId).then(() => { trackFunnel('Snapshot Saved', { storage: 'local' }); saveExtras(); }).catch(() => {});
+    saveSnapshot(snap, userId).then(() => { trackFunnel('Snapshot Saved', { storage: 'local' }); saveExtras(); }).catch(() => useSnapshotStore.setState({ saveFailed: true }));
   }, [router, setSnapshot, userId, saveExtras]);
 
   const showUnzipped = (ext: 'json' | 'html' | 'folder') => {

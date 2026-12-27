@@ -6,7 +6,10 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db/index';
 import { users, cloudSnapshots, cloudMarks, syncSettings, profiles } from '@/lib/db/schema';
-import { validateRequest, invalidateSession } from '@/lib/auth/session';
+import { validateRequest, invalidateSession, createSession } from '@/lib/auth/session';
+import { lucia } from '@/lib/auth/lucia';
+import { MAX_PASSWORD_CHARS } from '@/lib/auth/passwordLimit';
+import { MAX_MARKS_B64_CHARS } from '@/lib/sync/limits';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
 import { ageDays, deletedPlan, reportAccountDeleted } from '@/lib/accountDeleted';
@@ -30,6 +33,8 @@ export type ChangePasswordErrorCode =
 export async function changePassword(input: {
   currentPassword: string;
   newPassword: string;
+  // Marks and stars, re-encrypted under the new key.
+  marks?: { ciphertextB64: string; ivB64: string } | undefined;
 }): Promise<{ ok: boolean; error?: ChangePasswordErrorCode }> {
   const { user } = await validateRequest();
   if (!user) return { ok: false, error: 'not_authenticated' as const };
@@ -39,7 +44,10 @@ export async function changePassword(input: {
     return { ok: false, error: 'too_many_attempts' as const };
   }
 
-  if (!input.newPassword || input.newPassword.length < 8) {
+  if (!input.currentPassword || input.currentPassword.length > MAX_PASSWORD_CHARS) {
+    return { ok: false, error: 'incorrect_password' as const };
+  }
+  if (!input.newPassword || input.newPassword.length < 8 || input.newPassword.length > MAX_PASSWORD_CHARS) {
     return { ok: false, error: 'too_short' as const };
   }
 
@@ -54,24 +62,41 @@ export async function changePassword(input: {
 
   const newHash = await hash(input.newPassword, ARGON2_OPTIONS);
 
-  const mine = and(eq(cloudSnapshots.userId, user.id), isNull(cloudSnapshots.deletedAt));
-  const unstaged = await db.query.cloudSnapshots.findFirst({
-    where: and(mine, isNull(cloudSnapshots.pendingBlob)),
-    columns: { id: true },
-  });
-  if (unstaged) return { ok: false, error: 'sync_incomplete' as const };
+  const marks = input.marks
+    && typeof input.marks.ciphertextB64 === 'string' && input.marks.ciphertextB64.length <= MAX_MARKS_B64_CHARS
+    && typeof input.marks.ivB64 === 'string' && input.marks.ivB64.length <= 64
+    ? input.marks : null;
 
-  await db.transaction(async (tx) => {
+  const mine = and(eq(cloudSnapshots.userId, user.id), isNull(cloudSnapshots.deletedAt));
+  const swapped = await db.transaction(async (tx) => {
+    // Held until the end: uploads wait, then see the new key version.
+    await tx.select({ v: syncSettings.keyVersion }).from(syncSettings).where(eq(syncSettings.userId, user.id)).for('update');
+    const [unstaged] = await tx.select({ id: cloudSnapshots.id }).from(cloudSnapshots).where(and(mine, isNull(cloudSnapshots.pendingBlob))).limit(1);
+    if (unstaged) return false;
+
     await tx.update(users).set({ passwordHash: newHash }).where(eq(users.id, user.id));
     await tx
       .update(cloudSnapshots)
       .set({ encryptedBlob: sql`pending_blob`, iv: sql`pending_iv`, pendingBlob: null, pendingIv: null })
       .where(mine);
-    // Marks are on every device already and are uploaded again under the new key.
-    await tx.delete(cloudMarks).where(eq(cloudMarks.userId, user.id));
+    if (marks) {
+      await tx
+        .update(cloudMarks)
+        .set({ encryptedBlob: Buffer.from(marks.ciphertextB64, 'base64'), iv: Buffer.from(marks.ivB64, 'base64'), revision: sql`${cloudMarks.revision} + 1`, updatedAt: new Date() })
+        .where(eq(cloudMarks.userId, user.id));
+    } else {
+      // Nobody could re-encrypt them: devices upload their own again.
+      await tx.delete(cloudMarks).where(eq(cloudMarks.userId, user.id));
+    }
     // Devices holding the old key have to ask for the new password.
     await tx.update(syncSettings).set({ keyVersion: sql`${syncSettings.keyVersion} + 1` }).where(eq(syncSettings.userId, user.id));
+    return true;
   });
+  if (!swapped) return { ok: false, error: 'sync_incomplete' as const };
+
+  // Signs out every other device; this one gets a fresh session.
+  await lucia.invalidateUserSessions(user.id);
+  await createSession(user.id);
 
   return { ok: true };
 }
@@ -130,7 +155,8 @@ export async function deleteAccountAction(leaving?: unknown) {
   await db.delete(users).where(eq(users.id, user.id));
   await reportAccountDeleted(plan, ageDays(account?.createdAt), extra).catch(() => null);
 
-  redirect('/');
+  // The browser forgets its sync key, then leaves (HoldToDelete).
+  return { ok: true as const };
 }
 
 // Turns "time to check again" reminder emails on or off for the logged-in

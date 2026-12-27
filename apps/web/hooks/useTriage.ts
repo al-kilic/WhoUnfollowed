@@ -40,15 +40,18 @@ export function useTriage(snapshotKey: number) {
           .equals([snapshotKey, username])
           .delete();
       } else {
-        const existing = await db.triageStates
-          .where('[snapshotKey+username]')
-          .equals([snapshotKey, username])
-          .first();
-        if (existing?.id != null) {
-          await db.triageStates.update(existing.id, { state, updatedAt: Date.now() });
-        } else {
-          await db.triageStates.add({ snapshotKey, username, state, updatedAt: Date.now() });
-        }
+        // One transaction, so two quick taps or two tabs can't add two rows.
+        await db.transaction('rw', db.triageStates, async () => {
+          const existing = await db.triageStates
+            .where('[snapshotKey+username]')
+            .equals([snapshotKey, username])
+            .first();
+          if (existing?.id != null) {
+            await db.triageStates.update(existing.id, { state, updatedAt: Date.now() });
+          } else {
+            await db.triageStates.add({ snapshotKey, username, state, updatedAt: Date.now() });
+          }
+        });
       }
     },
     [snapshotKey, sample, markSample],
@@ -89,11 +92,14 @@ export function useTriage(snapshotKey: number) {
 // Marks that stay true from one export to the next.
 const CARRIED: ReadonlySet<TriageState> = new Set<TriageState>(['done', 'deactivated']);
 const carriedFlag = (key: number) => `wu:triage-carried:${key}`;
+// Where storage is blocked, "already copied" is remembered for this page.
+const carriedHere = new Set<number>();
 
 // Copies the newest carried mark per account from the same platform's older
 // exports onto this one, unless the account already has a mark here. Runs
 // once per export (flag in localStorage), so clearing a copied mark sticks.
 export async function carryMarksForward(snapshotKey: number): Promise<number> {
+  if (carriedHere.has(snapshotKey)) return 0;
   try { if (localStorage.getItem(carriedFlag(snapshotKey)) === '1') return 0; } catch { /* storage blocked: run anyway */ }
   const [lo, hi, incLo, incHi] = olderTriageKeyRange(snapshotKey);
   const older = await db.triageStates.where('snapshotKey').between(lo, hi, incLo, incHi).toArray();
@@ -112,7 +118,7 @@ export async function carryMarksForward(snapshotKey: number): Promise<number> {
       added = rows.length;
     });
   }
-  try { localStorage.setItem(carriedFlag(snapshotKey), '1'); } catch { /* ignore */ }
+  try { localStorage.setItem(carriedFlag(snapshotKey), '1'); } catch { carriedHere.add(snapshotKey); }
   return added;
 }
 

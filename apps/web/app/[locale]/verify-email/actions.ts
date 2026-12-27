@@ -18,8 +18,8 @@ export async function verifyEmailAction(formData: FormData) {
   }
 
   const ip = clientIpFromXff((await headers()).get('x-forwarded-for'));
-  const { allowed } = checkRateLimit(`verify:${ip}`);
-  if (!allowed) {
+  // Per account too: many addresses must not get many guesses at one code.
+  if (!checkRateLimit(`verify:${ip}`).allowed || !checkRateLimit(`verify-user:${user.id}`).allowed) {
     return { error: 'rate_limited' as const };
   }
 

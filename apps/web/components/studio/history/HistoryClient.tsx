@@ -56,6 +56,7 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
   const snapshots    = useSnapshotList(userId);
   const freeLimit    = freeSnapshotLimit(!!userId);
   const [deletingId, setDeletingId]     = useState<number | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [compareBaseId, setCompareBase] = useState<number | null>(null);
   const [platformFilter, setPlatformFilter] = useState<Platform | 'all'>('all');
   // The filter only shows up once snapshots from both apps exist.
@@ -100,12 +101,13 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
 
   async function handleDelete(id: number) {
     setDeletingId(id);
+    setDeleteFailed(false);
     const record = snapshots.find(s => s.id === id);
     // With sync on, deleting means everywhere: a copy left in the cloud would
     // only come straight back.
     if (autoSync && record?.cloudId) {
       for (const cloudId of [record.cloudId, ...(record.cloudAliases ?? [])]) {
-        if (!(await deleteCloudSnapshot(cloudId).catch(() => ({ ok: false }))).ok) { setDeletingId(null); return; }
+        if (!(await deleteCloudSnapshot(cloudId).catch(() => ({ ok: false }))).ok) { setDeletingId(null); setDeleteFailed(true); return; }
       }
     }
     await deleteSnapshot(id, userId);
@@ -335,6 +337,7 @@ export function HistoryClient({ locale, userId, userEmail, isPro, subscriptionSt
                 />
               </div>
             )}
+            {deleteFailed && <p role="alert" style={{ margin: 0, fontSize: 13, color: T.terra }}>{c.deleteFailed}</p>}
             {visibleSnapshots.map(record => (
               <SnapshotCard
                 key={record.id}
@@ -401,7 +404,10 @@ function SnapshotCard({ record, allSnapshots, compareBaseId, isDeleting, isSynci
 
   async function saveEdit() {
     if (record.id == null) return;
-    const newExportedAt = Math.floor(new Date(editDate + 'T12:00:00').getTime() / 1000);
+    // The field shows the day in UTC. Same day or an emptied field means the
+    // date was not changed: renaming must not move it.
+    const shownDay = new Date(record.exportedAt * 1000).toISOString().slice(0, 10);
+    const newExportedAt = editDate && editDate !== shownDay ? Math.floor(new Date(editDate + 'T12:00:00Z').getTime() / 1000) : record.exportedAt;
     const labelChanged = editLabel.trim() !== shownLabel(record, c, dateLocale);
     const dateChanged = newExportedAt !== record.exportedAt;
     if (labelChanged) await updateSnapshotLabel(record.id, editLabel.trim() || record.label, _userId);

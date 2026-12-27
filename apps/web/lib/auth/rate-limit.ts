@@ -5,6 +5,7 @@ const attempts = new Map<string, { count: number; resetAt: number }>();
 
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_ATTEMPTS = 10;
+const MAX_KEYS = 20_000;
 
 // Extract a single client IP from an X-Forwarded-For header. XFF can be a
 // comma-separated list ("client, proxy1, ..."); the left-most entry is the
@@ -25,6 +26,8 @@ export function checkRateLimit(key: string, max: number = MAX_ATTEMPTS): { allow
       if (now > v.resetAt) attempts.delete(k);
     }
   }
+  // A flood of distinct keys cannot grow the map without end: the oldest go.
+  while (attempts.size > MAX_KEYS) attempts.delete(attempts.keys().next().value!);
 
   const entry = attempts.get(key);
 

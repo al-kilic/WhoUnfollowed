@@ -23,6 +23,7 @@ export async function recordParse(nonFollowerCount: number): Promise<void> {
   try {
     const h  = await headers();
     const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+    if (!Number.isInteger(nonFollowerCount) || nonFollowerCount < 0) return;
     if (isRateLimited(ip)) return;
     await bumpStats(nonFollowerCount);
   } catch {

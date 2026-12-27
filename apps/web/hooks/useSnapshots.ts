@@ -167,6 +167,7 @@ export async function updateSnapshotLabel(id: number, label: string, currentUser
 export async function redateSnapshot(id: number, oldExportedAt: number, newExportedAt: number, currentUserId: string | null): Promise<void> {
   const record = await db.snapshots.get(id);
   if (!record || !isOwnedByCurrentViewer(record, currentUserId)) return;
+  if (!Number.isFinite(newExportedAt)) return;
   // Records redated before 2026-12-25 kept the first date in data.
   const oldKey = triageKeyOf({ ...record.data, exportedAt: oldExportedAt });
   const newKey = triageKeyOf({ ...record.data, exportedAt: newExportedAt });
@@ -174,8 +175,13 @@ export async function redateSnapshot(id: number, oldExportedAt: number, newExpor
     // data.exportedAt too: marks are keyed by it, so both have to move together.
     await db.snapshots.update(id, { exportedAt: newExportedAt, data: { ...record.data, exportedAt: newExportedAt }, editedAt: Date.now() });
     const records = await db.triageStates.where('snapshotKey').equals(oldKey).toArray();
+    if (oldKey === newKey) return;
     for (const r of records) {
-      if (r.id != null) await db.triageStates.update(r.id, { snapshotKey: newKey });
+      if (r.id == null) continue;
+      // Already marked under the new date: keep that one, not two rows.
+      const taken = await db.triageStates.where('[snapshotKey+username]').equals([newKey, r.username]).count();
+      if (taken) await db.triageStates.delete(r.id);
+      else await db.triageStates.update(r.id, { snapshotKey: newKey });
     }
   });
 }

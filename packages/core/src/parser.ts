@@ -18,6 +18,7 @@ import {
   threadsFollowersFileSchema,
   threadsFollowingFileSchema,
   threadsRecentlyUnfollowedFileSchema,
+  recentlyUnfollowedFileSchema,
   type Account,
   type Platform,
   type ParsedSnapshot,
@@ -41,12 +42,12 @@ import { hasTikTokFiles, parseTikTokJson, parseTikTokZip } from './tiktok.js';
 // threads.net domain).
 function sanitizeIgHref(href: string | undefined, username: string): string {
   if (href && /^https:\/\/www\.instagram\.com\//i.test(href)) return href;
-  return `https://www.instagram.com/${username}`;
+  return `https://www.instagram.com/${encodeURIComponent(username)}`;
 }
 
 function sanitizeThreadsHref(href: string | undefined, username: string): string {
   if (href && /^https:\/\/www\.threads\.(?:com|net)\//i.test(href)) return href;
-  return `https://www.threads.com/${username}`;
+  return `https://www.threads.com/${encodeURIComponent(username)}`;
 }
 
 function labelValuesToAccount(entry: LabelValuesEntry): Account | null {
@@ -77,10 +78,25 @@ function entryToAccount(entry: RelationshipEntry, platform: Platform = 'instagra
   };
 }
 
+// A big account has hundreds of thousands of rows. Spreading them into push()
+// overflows the call stack (about 65,000 arguments in Safari, 125,000 in
+// Chrome, less in a worker), so rows are appended one at a time.
+function append(into: Account[], rows: Account[]): void {
+  for (const row of rows) into.push(row);
+}
+
+// An entry that exists but can't be read (encrypted, or packed with a method
+// browsers can't inflate) must fail, not count as an empty list.
+async function entryText(zip: ZipReader, fileName: string): Promise<string> {
+  const raw = await zip.text(fileName);
+  if (raw === null) throw new InvalidZipError();
+  return raw;
+}
+
 async function parseFollowersJson(zip: ZipReader, fileNames: string[]): Promise<Account[]> {
   const accounts: Account[] = [];
   for (const fname of fileNames) {
-    const raw = ((await zip.text(fname)) ?? '');
+    const raw = (await entryText(zip, fname));
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -91,13 +107,13 @@ async function parseFollowersJson(zip: ZipReader, fileNames: string[]): Promise<
     if (!result.success) {
       throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown', 'instagram', result.error.issues[0]?.code);
     }
-    accounts.push(...result.data.map(e => entryToAccount(e)).filter((a): a is Account => a !== null));
+    append(accounts, result.data.map(e => entryToAccount(e)).filter((a): a is Account => a !== null));
   }
   return accounts;
 }
 
 async function parseFollowingJson(zip: ZipReader, fileName: string): Promise<Account[]> {
-  const raw = ((await zip.text(fileName)) ?? '');
+  const raw = (await entryText(zip, fileName));
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -114,7 +130,7 @@ async function parseFollowingJson(zip: ZipReader, fileName: string): Promise<Acc
 // ─── Threads helpers ──────────────────────────────────────────────────────────
 
 async function readJson(zip: ZipReader, fileName: string): Promise<unknown> {
-  const raw = ((await zip.text(fileName)) ?? '');
+  const raw = (await entryText(zip, fileName));
   try {
     return JSON.parse(raw);
   } catch {
@@ -129,8 +145,9 @@ async function parseThreadsFollowers(zip: ZipReader, fileNames: string[]): Promi
     if (!result.success) {
       throw new SchemaValidationError(fname, result.error.issues[0]?.message ?? 'unknown', 'threads', result.error.issues[0]?.code);
     }
-    accounts.push(
-      ...result.data.text_post_app_text_post_app_followers
+    append(
+      accounts,
+      result.data.text_post_app_text_post_app_followers
         .map(e => entryToAccount(e, 'threads'))
         .filter((a): a is Account => a !== null),
     );
@@ -156,7 +173,7 @@ async function parseThreadsFollowing(zip: ZipReader, fileName: string): Promise<
 // Handles both direct profile URLs and Meta's _u/ redirect prefix:
 //   https://www.instagram.com/username
 //   https://www.instagram.com/_u/username
-const IG_LINK_RE = /href="(https:\/\/www\.instagram\.com\/(?:_u\/)?([^"/?#]+)[^"]*)"/gi;
+const IG_LINK_RE = /href="(https:\/\/www\.instagram\.com\/(?:_u\/)?([^"/?#]+)(?:[/?#][^"]*)?)"/gi;
 
 // Each entry's follow date sits right after its anchor, as English text:
 //   <a href="...">name</a></div><div>Sep 24, 2026 9:51 pm</div>
@@ -204,8 +221,8 @@ function parseAccountsFromHtml(html: string): Account[] {
 async function parseFollowersHtml(zip: ZipReader, fileNames: string[]): Promise<Account[]> {
   const accounts: Account[] = [];
   for (const fname of fileNames) {
-    const html = ((await zip.text(fname)) ?? '');
-    accounts.push(...parseAccountsFromHtml(html));
+    const html = (await entryText(zip, fname));
+    append(accounts, parseAccountsFromHtml(html));
   }
   return accounts;
 }
@@ -246,7 +263,7 @@ function detectThreadsFiles(fileNames: string[]): DetectedThreadsFiles {
 }
 
 function hasInstagramRelationshipFiles(fileNames: string[]): boolean {
-  return fileNames.some(n => /(?:followers_\d+|following)\.(?:json|html?)$/i.test(n) || BARE_FOLLOWERS.test(n));
+  return fileNames.some(n => /(?:^|\/)(?:followers_\d+|following)\.(?:json|html?)$/i.test(n) || BARE_FOLLOWERS.test(n));
 }
 
 // A bare followers.json / followers.html (no page number) inside the
@@ -256,11 +273,11 @@ function hasInstagramRelationshipFiles(fileNames: string[]): boolean {
 const BARE_FOLLOWERS = /(?:^|\/)followers_and_following\/followers\.(?:json|html?)$/i;
 
 function detectFiles(fileNames: string[]): DetectedFiles {
-  const followerJson = fileNames.filter((n) => /followers_\d+\.json$/i.test(n) || (BARE_FOLLOWERS.test(n) && /\.json$/i.test(n))).sort();
-  const followingJson = fileNames.find((n) => /following\.json$/i.test(n));
+  const followerJson = fileNames.filter((n) => /(?:^|\/)followers_\d+\.json$/i.test(n) || (BARE_FOLLOWERS.test(n) && /\.json$/i.test(n))).sort();
+  const followingJson = fileNames.find((n) => /(?:^|\/)following\.json$/i.test(n));
 
-  const followerHtml = fileNames.filter((n) => /followers_\d+\.html?$/i.test(n) || (BARE_FOLLOWERS.test(n) && /\.html?$/i.test(n))).sort();
-  const followingHtml = fileNames.find((n) => /following\.html?$/i.test(n));
+  const followerHtml = fileNames.filter((n) => /(?:^|\/)followers_\d+\.html?$/i.test(n) || (BARE_FOLLOWERS.test(n) && /\.html?$/i.test(n))).sort();
+  const followingHtml = fileNames.find((n) => /(?:^|\/)following\.html?$/i.test(n));
 
   const hasJson = followerJson.length > 0 || !!followingJson;
   const hasHtml = followerHtml.length > 0 || !!followingHtml;
@@ -374,8 +391,12 @@ export async function parseExportZip(zipFile: File | Blob | ArrayBuffer): Promis
   return parseFromReader(zip, filenameDate);
 }
 
+// Zipping a folder on a Mac adds a shadow copy of every file (__MACOSX/,
+// ._name). They are not export files and are not JSON.
+const MAC_JUNK = /(?:^|\/)(?:__MACOSX\/|\._)/;
+
 async function parseFromReader(zip: ZipReader, filenameDate: number | null): Promise<ParseExportResult> {
-  const allFileNames = zip.names;
+  const allFileNames = zip.names.filter(n => !MAC_JUNK.test(n));
   try {
     return await parseZipContents(zip, allFileNames, filenameDate);
   } catch (err) {
@@ -461,7 +482,7 @@ async function parseZipContents(zip: ZipReader, allFileNames: string[], filename
   let exportedAt = filenameDate;
   if (format === 'html') {
     followers = await parseFollowersHtml(zip, followerFileNames);
-    const followingHtml = ((await zip.text(followingFileName)) ?? '');
+    const followingHtml = (await entryText(zip, followingFileName));
     following = parseAccountsFromHtml(followingHtml);
     exportedAt ??= extractHtmlGeneratedAt(followingHtml);
   } else {
@@ -484,6 +505,8 @@ async function parseZipContents(zip: ZipReader, allFileNames: string[], filename
     zip, fileNames,
     /recently_unfollowed_profiles\.json$/i,
     (data) => {
+      const wrapped = recentlyUnfollowedFileSchema.safeParse(data);
+      if (wrapped.success) return wrapped.data.relationships_unfollowed_users.map(e => entryToAccount(e)).filter((a): a is Account => a !== null);
       const r = labelValuesFileSchema.safeParse(data);
       if (!r.success) return null;
       return r.data.map(labelValuesToAccount).filter((a): a is Account => a !== null);
@@ -565,7 +588,7 @@ async function parseOptionalRelationships(
   const fname = fileNames.find(n => pattern.test(n));
   if (!fname) return null;
   try {
-    const raw = ((await zip.text(fname)) ?? '');
+    const raw = (await entryText(zip, fname));
     return parse(JSON.parse(raw));
   } catch {
     return null;

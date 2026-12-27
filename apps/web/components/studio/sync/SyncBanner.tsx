@@ -11,7 +11,7 @@ import { useStudio } from '../StudioContext';
 // device, a password needed, or a sync that did not finish.
 export function SyncBanner() {
   const { c, userId } = useStudio();
-  const { phase, waiting } = useSyncStatus();
+  const { phase, waiting, tooBig } = useSyncStatus();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
@@ -32,6 +32,8 @@ export function SyncBanner() {
       } else {
         setWrong(true);
       }
+    } catch {
+      useSyncStatus.setState({ phase: 'failed', tooBig: false });
     } finally {
       setBusy(false);
     }
@@ -42,7 +44,7 @@ export function SyncBanner() {
       <div className="s-row" style={{ gap: 10, alignItems: 'center' }}>
         <span className="s-bic tone-acc"><Cloud size={16} aria-hidden="true" /></span>
         <strong style={{ fontSize: 15 }}>
-          {phase === 'syncing' ? t.loading(waiting) : phase === 'failed' ? t.failed : waiting ? t.title(waiting) : t.paused}
+          {phase === 'syncing' ? t.loading(waiting) : phase === 'failed' ? (tooBig ? t.tooBig : t.failed) : waiting ? t.title(waiting) : t.paused}
         </strong>
       </div>
       {phase === 'locked' && (

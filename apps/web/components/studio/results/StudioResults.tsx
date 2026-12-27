@@ -1,5 +1,6 @@
 'use client';
 
+import { useSnapshotStore } from '@/lib/store';
 import { useEffect, useMemo, useState } from 'react';
 import { analyzeSnapshot, compareSnapshots, formerFollowerSet, type Account } from '@ig-tracker/core';
 import { ArrowDown, ArrowUp, Download, Search } from 'lucide-react';
@@ -45,6 +46,7 @@ function Lists({ d }: { d: RadarData }) {
   const a = useMemo(() => analyzeSnapshot(d.snapshot), [d.snapshot]);
   const cmp = useMemo(() => (d.previousSnapshot ? compareSnapshots(d.previousSnapshot, d.snapshot) : null), [d.previousSnapshot, d.snapshot]);
   const platform = snapshotPlatform(d.snapshot);
+  const saveFailed = useSnapshotStore((s) => s.saveFailed);
   // One-way now but a follower in an older export: they did follow back once.
   const former = useMemo(() => formerFollowerSet(d.snapshot, d.earlierSnapshots), [d.snapshot, d.earlierSnapshots]);
   const [today] = useState(() => Math.floor(Date.now() / 1000));
@@ -95,6 +97,7 @@ function Lists({ d }: { d: RadarData }) {
 
   return (
     <>
+      {saveFailed && <p role="alert" className="s-card s-pad" style={{ margin: 0, color: 'var(--bad)', fontSize: 14 }}>{t.notSaved}</p>}
       <section className={`s-card s-rhero pf-${platform}`}>
         <div className="s-col" style={{ gap: 6, minWidth: 0 }}>
           <span className="s-rhero-pf"><PlatformIcon platform={platform} size={13} />{app}</span>

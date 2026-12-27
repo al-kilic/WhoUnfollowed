@@ -48,8 +48,10 @@ export function StudioWhyLeft({ d }: { d: RadarData }) {
   }
 
   const date = (s: number) => new Date(s * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  // A filter picked for another export or platform may match nobody here.
+  const active = clue !== 'all' && result.counts[clue] === 0 ? 'all' : clue;
   const shown = result.left
-    .filter((x) => clue === 'all' || x.clue === clue)
+    .filter((x) => active === 'all' || x.clue === active)
     // Starred people first.
     .sort((a, b) => Number(stars.has(b.account.username)) - Number(stars.has(a.account.username)));
 
@@ -66,14 +68,14 @@ export function StudioWhyLeft({ d }: { d: RadarData }) {
         <>
           <div className="s-why-grid" role="group" aria-label={t.all}>
             {(['all', ...LEFT_CLUES] as const).filter((k) => k === 'all' || result.counts[k] > 0).map((k) => (
-              <button key={k} type="button" className="s-card s-why-tile" aria-pressed={clue === k} onClick={() => setClue(k)}>
+              <button key={k} type="button" className="s-card s-why-tile" aria-pressed={active === k} onClick={() => setClue(k)}>
                 <b>{(k === 'all' ? result.left.length : result.counts[k]).toLocaleString(locale)}</b>
                 <span>{k === 'all' ? t.all : t.clues[k].label}</span>
               </button>
             ))}
           </div>
           {!hasPro && <LockBar feature="history" text={t.lock} count={result.left.length} />}
-          <WhyLeftRows key={clue} rows={shown} platform={d.platform} locked={!hasPro} stars={stars} triage={triage} onMark={setTriageState} t={t} locale={locale} />
+          <WhyLeftRows key={active} rows={shown} platform={d.platform} locked={!hasPro} stars={stars} triage={triage} onMark={setTriageState} t={t} locale={locale} />
         </>
       )}
     </div>

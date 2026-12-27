@@ -32,7 +32,8 @@ export async function filesFromDrop(dt: DataTransfer): Promise<LooseFile[]> {
       if (file) out.push({ path: entry.fullPath, text: () => file.text() });
       return;
     }
-    if (!entry.isDirectory) return;
+    // Photos and videos would use up the entry limit; the lists are never there.
+    if (!entry.isDirectory || entry.name === 'media') return;
     const reader = (entry as unknown as FileSystemDirectoryEntry).createReader();
     // readEntries returns at most 100 at a time; call until it comes back empty.
     for (;;) {
