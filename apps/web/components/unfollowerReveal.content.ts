@@ -18,7 +18,6 @@ export interface UnfollowerRevealContent {
   // {price}
   monthly: string;
   // {std}
-  launch: string;
   continueFree: string;
   continueFreeNote: string;
   close: string;
@@ -38,7 +37,6 @@ const EN: UnfollowerRevealContent = {
   body: 'Pro AI shows every name, with dates, keeps every export, and its coach tells you what to post next.',
   cta: 'See all of them · {price} a year',
   monthly: 'or {price} a month, cancel any time',
-  launch: 'Launch price. {std} from January 1.',
   continueFree: 'Continue free',
   continueFreeNote: 'Replaces your old export with this one. The comparison is lost.',
   close: 'Close',
@@ -58,7 +56,6 @@ const ES: UnfollowerRevealContent = {
   body: 'Pro AI muestra cada nombre, con fechas, guarda cada exportación y su coach te dice qué publicar después.',
   cta: 'Verlos a todos · {price} al año',
   monthly: 'o {price} al mes, cancela cuando quieras',
-  launch: 'Precio de lanzamiento. {std} desde el 1 de enero.',
   continueFree: 'Seguir gratis',
   continueFreeNote: 'Reemplaza tu exportación anterior por esta. La comparación se pierde.',
   close: 'Cerrar',
@@ -78,7 +75,6 @@ const PT: UnfollowerRevealContent = {
   body: 'O Pro AI mostra cada nome, com datas, guarda cada exportação e o coach diz o que postar depois.',
   cta: 'Ver todos · {price} por ano',
   monthly: 'ou {price} por mês, cancele quando quiser',
-  launch: 'Preço de lançamento. {std} a partir de 1º de janeiro.',
   continueFree: 'Continuar grátis',
   continueFreeNote: 'Substitui a exportação antiga por esta. A comparação se perde.',
   close: 'Fechar',

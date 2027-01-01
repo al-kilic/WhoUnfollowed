@@ -12,8 +12,6 @@ export interface PricingContent {
   betaBadge: string;
   headline: string;
   subhead: string;
-  // {std} = the yearly price from Jan 1.
-  launchBanner: string;
   freeBadge: string;
   freeNoSignup: string;
   freeBullets: string[];
@@ -25,8 +23,6 @@ export interface PricingContent {
   oneTime: string;
   // {price} = yearly price spread over 12 months.
   perMonthTemplate: string;
-  // {std} = the yearly price from Jan 1.
-  launchNoteTemplate: string;
   proCore: { label: string; note: string }[];
   proMore: { label: string; note: string }[];
   seeEverything: string;
@@ -58,24 +54,8 @@ export interface PricingContent {
   // Shown to Pro AI subscribers instead of the buy button.
   manageBilling: string;
   subscriberNote: string;
-  lifetime: {
-    badge: string;
-    oneTime: string;
-    // Short unit under the Lifetime price.
-    once: string;
-    desc: string;
-    seatsLeftTemplate: string;
-    // {price} = the next step's price.
-    nextPriceTemplate: string;
-    lastStep: string;
-    bullets: string[];
-    consentLabel: string;
-    cta: string;
-    note: string;
-    alreadyMember: string;
-    soldOutTitle: string;
-    soldOutBody: string;
-  };
+  // Shown instead of the buy button to people who already own Lifetime.
+  memberNote: string;
 }
 
 const EN: PricingContent = {
@@ -83,7 +63,6 @@ const EN: PricingContent = {
   headline: 'Free to check. Pro AI to grow.',
   subhead:
     'See who doesn\'t follow you back for free, right in your browser. Pro AI adds a coach that remembers your account, writes in your voice and checks posts before you share them.',
-  launchBanner: 'Launch prices until December 31. From January 1, a year of Pro AI is {std}.',
   freeBadge: 'Free forever',
   freeNoSignup: 'no sign up required',
   freeBullets: [
@@ -101,7 +80,6 @@ const EN: PricingContent = {
   proBetaNote: 'In beta: now and then something may not work. We fix it fast and tell you, and nothing about your plan changes without notice.',
   oneTime: 'a year',
   perMonthTemplate: 'About {price} a month.',
-  launchNoteTemplate: 'Launch price, kept for as long as you stay. {std} from January 1.',
   proCore: [
     { label: 'A coach that remembers your account', note: 'editable memory' },
     { label: 'Drafts hooks, captions and Reel scripts in your voice', note: '' },
@@ -141,30 +119,7 @@ const EN: PricingContent = {
   monthly: 'Monthly', yearly: 'Yearly', perMonthShort: 'a month', perYearShort: 'a year',
   savePctTemplate: 'Save {pct}%', freeLabel: 'Free', inStudio: 'Everything opens in your Studio.', ctaProAi: 'Get Pro AI',
   manageBilling: 'Manage billing', subscriberNote: "You're on Pro AI. Change plan, card or cancel in billing.",
-  lifetime: {
-    badge: 'Insider · Lifetime',
-    oneTime: 'once, yours for life',
-    once: 'once',
-    desc: 'Pay once. Pro is yours for life. 40 seats, sold only until December 31, 2026.',
-    seatsLeftTemplate: 'Seats left at this price',
-    nextPriceTemplate: 'Then {price}. Be quick.',
-    lastStep: 'On sale until December 31, 2026. Then Lifetime closes for good.',
-    bullets: [
-      'Founding Insider club: a private online group and community that opens at 10 members, with member perks like generous affiliate rates',
-      'Pro for life: every Pro feature, no expiry, no renewals',
-      'Every Pro feature we add later, included',
-      "Pro AI for life: our base paid plan, with the same monthly coach use as subscribers. Bigger plans we add later aren't included, but Insiders get a discount on them",
-      'Pro features on future Alcatraz Studio tools (their AI features are not included)',
-      'First to hear about new launches',
-      'Insider badge and title on your account',
-    ],
-    consentLabel: 'Email me when new Alcatraz Studio tools launch, so I can claim my Insider perks. Optional. Unsubscribe any time.',
-    cta: 'Become an Insider',
-    note: 'One-time payment. No subscription, nothing to renew, ever.',
-    alreadyMember: 'You are an Insider. Thank you.',
-    soldOutTitle: 'Lifetime is closed',
-    soldOutBody: 'Lifetime is no longer on sale. Thank you to everyone who backed it early. Pro AI is still open.',
-  },
+  memberNote: 'You are an Insider. Thank you.',
 };
 
 const ES: PricingContent = {
@@ -172,7 +127,6 @@ const ES: PricingContent = {
   headline: 'Gratis para revisar. Pro AI para crecer.',
   subhead:
     'Mira gratis quién no te sigue de vuelta, dentro de tu navegador. Pro AI suma un coach que recuerda tu cuenta, escribe con tu voz y revisa tus posts antes de publicarlos.',
-  launchBanner: 'Precios de lanzamiento hasta el 31 de diciembre. Desde el 1 de enero, un año de Pro AI cuesta {std}.',
   freeBadge: 'Gratis para siempre',
   freeNoSignup: 'sin necesidad de registrarte',
   freeBullets: [
@@ -190,7 +144,6 @@ const ES: PricingContent = {
   proBetaNote: 'En beta: de vez en cuando algo puede fallar. Lo arreglamos rápido y te avisamos, y nada de tu plan cambia sin aviso.',
   oneTime: 'al año',
   perMonthTemplate: 'Unos {price} al mes.',
-  launchNoteTemplate: 'Precio de lanzamiento, mientras sigas suscrito. {std} desde el 1 de enero.',
   proCore: [
     { label: 'Un coach que recuerda tu cuenta', note: 'memoria editable' },
     { label: 'Escribe ganchos, textos y guiones de Reels con tu voz', note: '' },
@@ -230,30 +183,7 @@ const ES: PricingContent = {
   monthly: 'Mensual', yearly: 'Anual', perMonthShort: 'al mes', perYearShort: 'al año',
   savePctTemplate: 'Ahorra {pct}%', freeLabel: 'Gratis', inStudio: 'Todo se abre en tu Studio.', ctaProAi: 'Obtener Pro AI',
   manageBilling: 'Gestionar pagos', subscriberNote: 'Ya tienes Pro AI. Cambia de plan, de tarjeta o cancela en pagos.',
-  lifetime: {
-    badge: 'Insider · Lifetime',
-    oneTime: 'una vez, tuyo de por vida',
-    once: 'pago único',
-    desc: 'Paga una vez. Pro es tuyo de por vida. 40 plazas, a la venta solo hasta el 31 de diciembre de 2026.',
-    seatsLeftTemplate: 'Plazas que quedan a este precio',
-    nextPriceTemplate: 'Luego {price}. Date prisa.',
-    lastStep: 'A la venta hasta el 31 de diciembre de 2026. Después, Lifetime cierra para siempre.',
-    bullets: [
-      'Club de Insiders fundadores: un grupo y una comunidad online privados que abren al llegar a 10 miembros, con ventajas como comisiones de afiliado generosas',
-      'Pro de por vida: todas las funciones Pro, sin vencimiento ni renovaciones',
-      'Cada función Pro que añadamos después, incluida',
-      'Pro AI de por vida: nuestro plan pago base, con el mismo uso mensual del coach que los suscriptores. Los planes más grandes que agreguemos después no están incluidos, pero los Insiders tienen descuento en ellos',
-      'Funciones Pro en futuras herramientas de Alcatraz Studio (sus funciones de IA no están incluidas)',
-      'Te enteras primero de cada lanzamiento',
-      'Insignia y título de Insider en tu cuenta',
-    ],
-    consentLabel: 'Avísame por email cuando salgan nuevas herramientas de Alcatraz Studio para reclamar mis beneficios de Insider. Opcional. Puedes darte de baja cuando quieras.',
-    cta: 'Hazte Insider',
-    note: 'Pago único. Sin suscripción, nada que renovar, nunca.',
-    alreadyMember: 'Eres Insider. Gracias.',
-    soldOutTitle: 'Lifetime está cerrado',
-    soldOutBody: 'Lifetime ya no está a la venta. Gracias a quienes lo apoyaron pronto. Pro AI sigue disponible.',
-  },
+  memberNote: 'Eres Insider. Gracias.',
 };
 
 const PT: PricingContent = {
@@ -261,7 +191,6 @@ const PT: PricingContent = {
   headline: 'Grátis para checar. Pro AI para crescer.',
   subhead:
     'Veja de graça quem não te segue de volta, no seu navegador. O Pro AI traz um coach que lembra da sua conta, escreve com a sua voz e checa seus posts antes de você publicar.',
-  launchBanner: 'Preços de lançamento até 31 de dezembro. A partir de 1º de janeiro, um ano de Pro AI custa {std}.',
   freeBadge: 'Grátis para sempre',
   freeNoSignup: 'sem precisar de cadastro',
   freeBullets: [
@@ -279,7 +208,6 @@ const PT: PricingContent = {
   proBetaNote: 'Em beta: de vez em quando algo pode falhar. Corrigimos rápido e avisamos, e nada no seu plano muda sem aviso.',
   oneTime: 'por ano',
   perMonthTemplate: 'Cerca de {price} por mês.',
-  launchNoteTemplate: 'Preço de lançamento, enquanto você continuar assinando. {std} a partir de 1º de janeiro.',
   proCore: [
     { label: 'Um coach que lembra da sua conta', note: 'memória editável' },
     { label: 'Escreve ganchos, legendas e roteiros de Reels com a sua voz', note: '' },
@@ -319,30 +247,7 @@ const PT: PricingContent = {
   monthly: 'Mensal', yearly: 'Anual', perMonthShort: 'por mês', perYearShort: 'por ano',
   savePctTemplate: 'Economize {pct}%', freeLabel: 'Grátis', inStudio: 'Tudo abre no seu Studio.', ctaProAi: 'Assinar o Pro AI',
   manageBilling: 'Gerenciar pagamento', subscriberNote: 'Você já tem o Pro AI. Troque de plano, de cartão ou cancele no pagamento.',
-  lifetime: {
-    badge: 'Insider · Lifetime',
-    oneTime: 'uma vez, seu para sempre',
-    once: 'pagamento único',
-    desc: 'Pague uma vez. O Pro é seu para sempre. 40 vagas, à venda só até 31 de dezembro de 2026.',
-    seatsLeftTemplate: 'Vagas restantes neste preço',
-    nextPriceTemplate: 'Depois {price}. Corra.',
-    lastStep: 'À venda até 31 de dezembro de 2026. Depois, o Lifetime fecha de vez.',
-    bullets: [
-      'Clube de Insiders fundadores: um grupo e uma comunidade online privados que abrem ao chegar a 10 membros, com vantagens como comissões de afiliado generosas',
-      'Pro para sempre: todos os recursos Pro, sem vencimento nem renovação',
-      'Todo recurso Pro que adicionarmos depois, incluído',
-      'Pro AI para sempre: nosso plano pago base, com o mesmo uso mensal do coach dos assinantes. Planos maiores que adicionarmos depois não estão incluídos, mas os Insiders têm desconto neles',
-      'Recursos Pro nas futuras ferramentas da Alcatraz Studio (os recursos de IA delas não estão incluídos)',
-      'Primeiro a saber de cada lançamento',
-      'Selo e título de Insider na sua conta',
-    ],
-    consentLabel: 'Me avise por email quando novas ferramentas da Alcatraz Studio forem lançadas, para eu resgatar meus benefícios de Insider. Opcional. Cancele quando quiser.',
-    cta: 'Virar Insider',
-    note: 'Pagamento único. Sem assinatura, nada para renovar, nunca.',
-    alreadyMember: 'Você é Insider. Obrigado.',
-    soldOutTitle: 'O Lifetime fechou',
-    soldOutBody: 'O Lifetime não está mais à venda. Obrigado a quem apoiou cedo. O Pro AI continua disponível.',
-  },
+  memberNote: 'Você é Insider. Obrigado.',
 };
 
 export function getPricingContent(locale: AppLocale): PricingContent {

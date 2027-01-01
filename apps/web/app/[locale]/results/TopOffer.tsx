@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { T } from '@/components/landing/tokens';
 import { track, Events } from '@/lib/analytics';
 import { startCheckout } from '@/lib/checkoutClient';
-import { proAiPricesAt } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
 import { jumpToSection } from '@/components/radar/RadarSection';
 import type { AppLocale } from '@/i18n/routing';
@@ -20,7 +20,7 @@ function fill(template: string, price: string): string {
 // that answer next time. Inline, no pop-up, no timer.
 export function TopOffer({ locale, hint }: { locale: AppLocale; hint: { text: string; link: string } }) {
   const c = getNextCheckContent(locale);
-  const prices = proAiPricesAt();
+  const prices = PRO_AI_PRICE_USD;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const ref = useSeenOnce<HTMLDivElement>(() => track(Events.offerView, { placement: 'results-top' }));

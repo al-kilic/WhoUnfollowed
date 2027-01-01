@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { Lock, Sparkles } from 'lucide-react';
-import { proAiPricesAt } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import { trackLockedView } from '@/lib/analytics';
 import { useStudio } from '../StudioContext';
 import { Ring } from '../Ring';
@@ -54,7 +54,7 @@ export function ProPreview({ feature, kind, visual, children, wide = false }: {
       {children && <div className="s-pp-body">{children}<span className="s-sr">{p.hidden}</span></div>}
       <div className="s-pp-foot">
         <button type="button" className="s-btn acc lg" onClick={() => openUpgrade(feature)}><Lock size={14} />{p.unlock}</button>
-        <span className="s-sub-t" style={{ fontSize: 12.5 }}>{p.from(`$${proAiPricesAt().monthly}`)}</span>
+        <span className="s-sub-t" style={{ fontSize: 12.5 }}>{p.from(`$${PRO_AI_PRICE_USD.monthly}`)}</span>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import { track, Events } from '@/lib/analytics';
 import { EmailOptInForm } from '@/components/EmailOptInForm';
 import { keepAnonymousExportsOnThisDevice } from '@/lib/localOwnership';
 import { startCheckout, type CheckoutPlan } from '@/lib/checkoutClient';
-import { proAiPricesAt, isLaunchPricing, STANDARD_PRO_AI_PRICE_USD } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import type { AppLocale } from '@/i18n/routing';
 import { getNextCheckContent } from './nextCheck.content';
 import { useSeenOnce } from '@/hooks/useSeenOnce';
@@ -42,8 +42,7 @@ export function NextCheckSection({ locale, isPro, userEmail, nonFollowersCount }
     } catch {}
   }, []);
 
-  const prices = proAiPricesAt();
-  const launch = isLaunchPricing();
+  const prices = PRO_AI_PRICE_USD;
   const dateLabel = reminderUntil
     ? new Date(reminderUntil).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
     : '';
@@ -129,11 +128,6 @@ export function NextCheckSection({ locale, isPro, userEmail, nonFollowersCount }
             {loading === 'pro_ai_monthly' ? c.redirecting : fill(c.offerMonthly, { price: `$${prices.monthly}` })}
           </button>
         </div>
-        {launch && (
-          <span style={{ fontSize: 12, fontWeight: 600, color: T.terraText }}>
-            {fill(c.offerLaunch, { std: `$${STANDARD_PRO_AI_PRICE_USD.yearly}` })}
-          </span>
-        )}
         {error && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: T.terraText }}>{c.offerError}</p>}
       </div>
     </section>

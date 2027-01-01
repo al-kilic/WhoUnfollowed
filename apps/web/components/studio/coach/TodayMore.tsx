@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { analyzeSnapshot, growthTimeline, type ParsedSnapshot } from '@ig-tracker/core';
 import { ArrowRight, Check, Images, Lock, Sparkles, TrendingUp, UserMinus } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { proAiPricesAt } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import { useStudio } from '../StudioContext';
 import { dec, getTodayContent } from './today.content';
 
@@ -26,7 +26,7 @@ export function UpsellWidget() {
           {t.points.map((p) => <li key={p} className="s-row" style={{ gap: 8, alignItems: 'flex-start' }}><Check size={15} style={{ color: 'var(--accent)', flex: 'none', marginTop: 2 }} />{p}</li>)}
         </ul>
         <button type="button" className="s-btn acc" style={{ alignSelf: 'flex-start' }} onClick={() => openUpgrade('coach')}><Lock size={13} />{t.cta}</button>
-        <span className="s-sub-t" style={{ fontSize: 12.5 }}>{t.from(`$${proAiPricesAt().monthly}`)}</span>
+        <span className="s-sub-t" style={{ fontSize: 12.5 }}>{t.from(`$${PRO_AI_PRICE_USD.monthly}`)}</span>
       </div>
     </section>
   );

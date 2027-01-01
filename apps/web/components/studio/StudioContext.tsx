@@ -8,7 +8,7 @@ import { getStudioContent, type SheetFeature, type StudioContent } from './studi
 import { UpgradeSheet } from './UpgradeSheet';
 import { useCoachState } from '@/components/studio/coach/core/useCoachState';
 import { useSampleOn } from '@/lib/sample/sampleMode';
-import { earlyLifetimePricesAt } from '@/lib/pricing';
+import { earlyLifetimePrices } from '@/lib/pricing';
 
 import { studioTier, type StudioTier } from './tier';
 export type { StudioTier };
@@ -76,7 +76,7 @@ export function StudioProvider({ locale, earlyCoupons = null, children }: { loca
     coach,
     openUpgrade,
     portal,
-    earlyPrices: earlyCoupons?.monthly && earlyCoupons.yearly ? earlyLifetimePricesAt() : null,
+    earlyPrices: earlyCoupons?.monthly && earlyCoupons.yearly ? earlyLifetimePrices() : null,
   }), [locale, tier, hasProAi, realProAi, sample, auth.userId, auth.memberSince, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly]);
 
   return (

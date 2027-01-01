@@ -1,5 +1,5 @@
 import type { AppLocale } from '@/i18n/routing';
-import { LAUNCH_PRO_AI_PRICE_USD as L, STANDARD_PRO_AI_PRICE_USD as S, LIFETIME_PRICE_USD as LT, LIFETIME_TOTAL_SEATS, TOPUP_PRICE_USD, TOPUP_VALID_MONTHS } from '@/lib/pricing';
+import { TOPUP_PRICE_USD, TOPUP_VALID_MONTHS } from '@/lib/pricing';
 
 /**
  * Pricing page FAQ, per locale.
@@ -33,14 +33,6 @@ const PRICING_FAQ_EN: PricingFaqItem[] = [
     a: `Yes, a generous monthly one that most people never reach. Asking your coach, drafts, post checks, plans and photo insights all come from the same monthly use, and a short question uses much less than a long post check. If you do reach it, it resets with your plan, or you can refill a full month for half price, $${TOPUP_PRICE_USD}, valid for ${TOPUP_VALID_MONTHS} months.`,
   },
   {
-    q: 'What is the Lifetime Insider option?',
-    a: `Pay once, keep Pro forever. Lifetime costs $${LT} once, with ${LIFETIME_TOTAL_SEATS} seats, and is sold only until December 31, 2026. Then it closes for good. Insiders also get the founding Insider club (a private group and community that opens at 10 members, with perks like generous affiliate rates), Pro AI for life as our base paid plan, with the same monthly coach use as subscribers (bigger plans we add later aren't included, but Insiders get a discount on them), Pro features on future tools, and hear first about new launches.`,
-  },
-  {
-    q: 'Will the price go up?',
-    a: `Yes. Launch prices ($${L.monthly} a month, $${L.yearly} a year) last until December 31. From January 1 they are $${S.monthly} and $${S.yearly}. If you subscribe before then, you keep the launch price for as long as you stay.`,
-  },
-  {
     q: 'Do I need to give you my Instagram, Threads or TikTok password?',
     a: 'Never. You download your own data from Instagram, Threads or TikTok and upload the file here. We have no connection to any of these apps whatsoever.',
   },
@@ -68,14 +60,6 @@ const PRICING_FAQ_ES: PricingFaqItem[] = [
     a: `Sí, uno mensual y generoso que la mayoría nunca alcanza. Preguntarle a tu coach, los borradores, las revisiones de posts, los planes y el análisis de tus fotos salen del mismo uso mensual, y una pregunta corta usa mucho menos que una revisión larga. Si llegas al límite, se renueva con tu plan, o puedes recargar un mes completo a mitad de precio, $${TOPUP_PRICE_USD}, válido ${TOPUP_VALID_MONTHS} meses.`,
   },
   {
-    q: '¿Qué es la opción Lifetime de Insider?',
-    a: `Paga una vez y conserva Pro para siempre. Lifetime cuesta $${LT} una sola vez, con ${LIFETIME_TOTAL_SEATS} plazas, y solo se vende hasta el 31 de diciembre de 2026. Después cierra para siempre. Los Insiders también tienen el club de Insiders fundadores (un grupo y una comunidad privados que abren al llegar a 10 miembros, con ventajas como comisiones de afiliado generosas), Pro AI de por vida como nuestro plan pago base, con el mismo uso mensual del coach que los suscriptores (los planes más grandes que agreguemos después no están incluidos, pero los Insiders tienen descuento en ellos), funciones Pro en futuras herramientas y se enteran primero de cada lanzamiento.`,
-  },
-  {
-    q: '¿Va a subir el precio?',
-    a: `Sí. Los precios de lanzamiento ($${L.monthly} al mes, $${L.yearly} al año) duran hasta el 31 de diciembre. Desde el 1 de enero son $${S.monthly} y $${S.yearly}. Si te suscribes antes, mantienes el precio de lanzamiento mientras sigas suscrito.`,
-  },
-  {
     q: '¿Tengo que darte mi contraseña de Instagram, Threads o TikTok?',
     a: 'Nunca. Descargas tus propios datos de Instagram, Threads o TikTok y subes el archivo aquí. No tenemos ninguna conexión con estas apps.',
   },
@@ -101,14 +85,6 @@ const PRICING_FAQ_PT: PricingFaqItem[] = [
   {
     q: 'Existe um limite?',
     a: `Sim, um limite mensal generoso que a maioria nunca alcança. Perguntar ao seu coach, rascunhos, revisões de posts, planos e a análise das suas fotos saem do mesmo uso mensal, e uma pergunta curta usa bem menos que uma revisão longa. Se você chegar ao limite, ele renova com o seu plano, ou você pode recarregar um mês inteiro pela metade do preço, $${TOPUP_PRICE_USD}, válido por ${TOPUP_VALID_MONTHS} meses.`,
-  },
-  {
-    q: 'O que é a opção Lifetime de Insider?',
-    a: `Pague uma vez e fique com o Pro para sempre. O Lifetime custa $${LT} uma única vez, com ${LIFETIME_TOTAL_SEATS} vagas, e só é vendido até 31 de dezembro de 2026. Depois fecha de vez. Insiders também têm o clube de Insiders fundadores (um grupo e uma comunidade privados que abrem ao chegar a 10 membros, com vantagens como comissões de afiliado generosas), o Pro AI para sempre como nosso plano pago base, com o mesmo uso mensal do coach dos assinantes (planos maiores que adicionarmos depois não estão incluídos, mas os Insiders têm desconto neles), recursos Pro em ferramentas futuras e ficam sabendo primeiro de cada lançamento.`,
-  },
-  {
-    q: 'O preço vai subir?',
-    a: `Sim. Os preços de lançamento ($${L.monthly} por mês, $${L.yearly} por ano) valem até 31 de dezembro. A partir de 1º de janeiro passam a $${S.monthly} e $${S.yearly}. Se você assinar antes, mantém o preço de lançamento enquanto continuar assinando.`,
   },
   {
     q: 'Preciso te dar minha senha do Instagram, Threads ou TikTok?',

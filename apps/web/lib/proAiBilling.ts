@@ -4,20 +4,19 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db/index';
 import { profiles } from '@/lib/db/schema';
 import { sendTelegramMessage, escapeTelegramHtml } from '@/lib/telegram';
-import { isLaunchPricing, type ProAiInterval } from './pricing';
+import type { ProAiInterval } from './pricing';
 
 // Pro AI is the only recurring subscription on the site. Everything about it
 // that touches Stripe objects lives here, so the webhook route stays readable.
 
-// Launch Prices until PRICE_INCREASE_AT, then the *_STANDARD ones. Create both
-// in Stripe and set all four env vars, or checkout answers "not configured".
-export function priceIdForProAi(interval: ProAiInterval, now: Date = new Date()): string | null {
-  const suffix = isLaunchPricing(now) ? '' : '_STANDARD';
-  const key = interval === 'yearly' ? `STRIPE_PRICE_PRO_AI_YEARLY${suffix}` : `STRIPE_PRICE_PRO_AI_MONTHLY${suffix}`;
-  return process.env[key] ?? null;
+// The $9.99 and $69 Stripe Prices. Without them checkout answers "not configured".
+export function priceIdForProAi(interval: ProAiInterval): string | null {
+  return process.env[interval === 'yearly' ? 'STRIPE_PRICE_PRO_AI_YEARLY' : 'STRIPE_PRICE_PRO_AI_MONTHLY'] ?? null;
 }
 
-// Every Pro AI price this deploy sells or has sold (launch and standard).
+// Every Pro AI price this deploy sells or has sold. The *_STANDARD ones
+// ($14.99 / $99) were on sale on Jan 1 and 2, 2027: keep them here, or members
+// who bought then would lose Pro AI.
 const PRO_AI_PRICE_KEYS = ['STRIPE_PRICE_PRO_AI_MONTHLY', 'STRIPE_PRICE_PRO_AI_YEARLY', 'STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD', 'STRIPE_PRICE_PRO_AI_YEARLY_STANDARD'] as const;
 
 export function proAiPriceIds(env: NodeJS.ProcessEnv = process.env): Set<string> {

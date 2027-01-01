@@ -4,7 +4,6 @@ import { hasLocale } from 'next-intl';
 import { validateRequest } from '@/lib/auth/session';
 import { isPaidFeaturesEnabled } from '@/lib/flags';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
-import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
 import { priceIdForProAi } from '@/lib/proAiBilling';
 import { priceIdForTopup } from '@/lib/aiTopup';
 import { getProAiAccess } from '@/lib/ai/access';
@@ -16,17 +15,17 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { localizedPathname } from '@/i18n/localizedPathname';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { checkoutConsent } from '@/lib/checkoutConsent';
-import { checkoutDiscount, lifetimeUpgradeDiscount } from '@/lib/launchOffers';
+import { checkoutDiscount } from '@/lib/launchOffers';
 import { createCheckoutSession } from '@/lib/checkoutSession';
 import { checkoutCancelPath } from '@/lib/checkoutReturn';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://whounfollowed.co';
 
-// Three kinds of checkout: the Pro AI subscription (`body.plan === 'pro_ai'`,
-// see proAiCheckout below), a refill (`'topup'`), or the never-expiring
-// Lifetime tier (`'lifetime'`). The old one-time dated unlock is no longer
-// sold, so anything else is refused (members who bought it keep it until it
-// expires; the webhook still knows that purchase type).
+// Two kinds of checkout: the Pro AI subscription (`body.plan === 'pro_ai'`, see
+// proAiCheckout below) and a refill (`'topup'`). The old one-time unlock and
+// Lifetime (closed Dec 31, 2026) are no longer sold, so anything else is
+// refused. Members who bought them keep them; the webhook still knows both
+// purchase types.
 export async function POST(request: NextRequest) {
   if (!isPaidFeaturesEnabled() || !isStripeConfigured()) {
     return NextResponse.json({ error: 'Payments not enabled' }, { status: 404 });
@@ -40,88 +39,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   if (body.plan === 'pro_ai') return proAiCheckout(body);
   if (body.plan === 'topup') return topupCheckout(body);
-  if (body.plan !== 'lifetime') return NextResponse.json({ error: 'not_sold' }, { status: 410 });
-  const email: string | undefined = typeof body.email === 'string' ? body.email : undefined;
-  // Where the visitor first came from this tab session (utm_source, referring
-  // domain, or "direct"), captured client-side in layout.tsx. Purely for the
-  // Telegram purchase alert / analytics reporting, never used for access
-  // control, so a missing or tampered value is harmless.
-  const acquisitionSource: string | undefined =
-    typeof body.acquisitionSource === 'string' ? body.acquisitionSource.slice(0, 100) : undefined;
-  const locale = hasLocale(routing.locales, body.locale) ? body.locale : routing.defaultLocale;
-  // Strict boolean check: an opt-in is never inferred from a truthy-but-wrong
-  // value, and it's purely informational, never gates the purchase itself.
-  const marketingOptIn = body.marketingOptIn === true;
-
-  // Lifetime sells in a seat ladder, so its price depends on how many seats
-  // are already sold at the moment of checkout.
-  const availability = await getLifetimeAvailability();
-  if (availability.status === 'sold_out') {
-    return NextResponse.json({ error: 'Lifetime is sold out' }, { status: 410 });
-  }
-  const price = availability.status === 'open' ? availability.priceId : null;
-  const lifetimePrice = availability.status === 'open' ? availability.offer.price : null;
-  if (!price) {
-    return NextResponse.json({ error: 'Plan is not configured' }, { status: 500 });
-  }
-
-  const stripe = getStripe();
-  const { user } = await validateRequest();
-  // Never trust the request's Origin header for a Stripe redirect target: a
-  // forged header would send a paying customer's session_id (usable to claim
-  // their new account, see welcome/actions.ts) to an attacker-controlled
-  // domain after checkout completes.
-  const welcomePath = localizedPathname('/welcome', locale);
-
-  const sessionParams: Parameters<typeof stripe.checkout.sessions.create>[0] = {
-    mode: 'payment',
-    line_items: [{ price, quantity: 1 }],
-    success_url: `${APP_URL}${welcomePath}?session_id={CHECKOUT_SESSION_ID}&plan=lifetime`,
-    cancel_url: `${APP_URL}${checkoutCancelPath(body.returnTo, locale)}`,
-    allow_promotion_codes: true,
-    billing_address_collection: 'auto',
-    ...checkoutConsent('lifetime', locale, APP_URL),
-  };
-
-  const metadata: Record<string, string> = { type: 'lifetime', locale, ...(lifetimePrice !== null && { lifetimePrice: String(lifetimePrice) }) };
-  if (acquisitionSource) metadata.acquisitionSource = acquisitionSource;
-  if (marketingOptIn) metadata.marketingOptIn = 'true';
-
-  if (user) {
-    // Logged-in upgrade: reuse the existing Stripe customer if we have one so we
-    // don't create duplicates; otherwise prefill the email.
-    const profile = await db.query.profiles.findFirst({
-      where: eq(profiles.userId, user.id),
-      columns: { stripeCustomerId: true, lifetimePurchasedAt: true },
-    });
-    if (profile?.stripeCustomerId) {
-      sessionParams.customer = profile.stripeCustomerId;
-    } else {
-      sessionParams.customer_email = user.email;
-    }
-    metadata.userId = user.id;
-    // Early Lifetime upgrading: $100 off (no promotion-code box with a fixed
-    // discount). The old purchase date rides along so a refund of this one
-    // gives back the early Lifetime instead of removing it (refunds.ts).
-    const upgrade = lifetimeUpgradeDiscount(profile);
-    if (upgrade && profile?.lifetimePurchasedAt) {
-      sessionParams.discounts = [{ coupon: upgrade.coupon }];
-      delete sessionParams.allow_promotion_codes;
-      metadata.offer = upgrade.offer;
-      metadata.earlyLifetimeAt = profile.lifetimePurchasedAt.toISOString();
-    }
-  } else if (email) {
-    sessionParams.customer_email = email;
-  }
-  // Otherwise Stripe collects the email on the checkout page (buy-first).
-  // Payment-mode checkout only creates a Stripe Customer when asked to. Without
-  // one, session.customer is null and nothing gets stored, so a repeat buyer
-  // could never be matched to their earlier purchases. Not allowed together
-  // with `customer`, so only for first-time buyers.
-  if (!sessionParams.customer) sessionParams.customer_creation = 'always';
-  sessionParams.metadata = metadata;
-
-  return checkoutResponse(await createCheckoutSession(stripe, sessionParams, { kind: 'lifetime', email: user?.email ?? email, offer: metadata.offer }));
+  return NextResponse.json({ error: 'not_sold' }, { status: 410 });
 }
 
 function checkoutResponse(r: Awaited<ReturnType<typeof createCheckoutSession>>): NextResponse {
@@ -154,8 +72,8 @@ async function topupCheckout(body: Record<string, unknown>): Promise<NextRespons
   }, { kind: 'topup', email: user.email }));
 }
 
-// Pro AI: the one recurring subscription. Monthly or yearly, launch prices until
-// Jan 1 2027 (see lib/proAiBilling.ts). Works logged in or buy-first: Stripe
+// Pro AI: the one recurring subscription. Monthly or yearly
+// (see lib/proAiBilling.ts). Works logged in or buy-first: Stripe
 // collects the email and the webhook creates or finds the account.
 async function proAiCheckout(body: Record<string, unknown>): Promise<NextResponse> {
   const interval: ProAiInterval = body.billing === 'yearly' ? 'yearly' : 'monthly';

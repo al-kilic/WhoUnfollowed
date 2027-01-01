@@ -5,8 +5,7 @@ import type { ProAiInterval } from '@/lib/pricing';
 // .claude/reference/usage-allowance-spec.md):
 //   - Early Lifetime (bought before EARLY_LIFETIME_BEFORE, the $19.99-$99 ladder):
 //     60% off Pro AI monthly and 34.78% off yearly, forever, following the
-//     price; and $100 off the $499 Lifetime while it sells (founder, 2026-11-29,
-//     see EARLY_LIFETIME_OFF in lib/pricing.ts).
+//     price (founder, 2026-11-29, see EARLY_LIFETIME_OFF in lib/pricing.ts).
 //   - Old yearly Pro (the one-time 365-day unlock): $9.99 off a Pro AI YEARLY
 //     plan bought within LAUNCH_OFFER_DAYS of the launch date.
 // Both are Stripe coupons the founder creates in the dashboard; their ids come
@@ -65,7 +64,7 @@ export async function boughtYearlyUnlock(stripe: SessionLister, who: { customerI
   return false;
 }
 
-export type LaunchOffer = 'insider60' | 'insider_yearly' | 'yearly_loyalty' | 'early_lifetime_upgrade';
+export type LaunchOffer = 'insider60' | 'insider_yearly' | 'yearly_loyalty';
 
 export interface OfferProfile {
   lifetimePurchasedAt: Date | null;
@@ -99,15 +98,9 @@ export async function checkoutDiscount(
 
 // Which early Lifetime coupons are set. Studio shows an early price only when
 // its coupon exists, so nobody sees $4 and is charged the full price.
-export function earlyOfferCoupons(env: NodeJS.ProcessEnv = process.env): { monthly: boolean; yearly: boolean; lifetime: boolean } {
+export function earlyOfferCoupons(env: NodeJS.ProcessEnv = process.env): { monthly: boolean; yearly: boolean } {
   const set = (v: string | undefined) => !!v?.trim();
-  return { monthly: set(env.STRIPE_COUPON_INSIDER_MONTHLY), yearly: set(env.STRIPE_COUPON_INSIDER_YEARLY), lifetime: set(env.STRIPE_COUPON_EARLY_LIFETIME_UPGRADE) };
-}
-
-// Early Lifetime buying the $499 Lifetime (with Pro AI): $100 off, once.
-export function lifetimeUpgradeDiscount(profile: Pick<OfferProfile, 'lifetimePurchasedAt'> | null | undefined, env: NodeJS.ProcessEnv = process.env): { coupon: string; offer: LaunchOffer } | null {
-  if (!isEarlyLifetime(profile)) return null;
-  return couponFrom(env.STRIPE_COUPON_EARLY_LIFETIME_UPGRADE, 'early_lifetime_upgrade');
+  return { monthly: set(env.STRIPE_COUPON_INSIDER_MONTHLY), yearly: set(env.STRIPE_COUPON_INSIDER_YEARLY) };
 }
 
 function couponFrom(id: string | undefined, offer: LaunchOffer): { coupon: string; offer: LaunchOffer } | null {

@@ -128,7 +128,7 @@ export const PT: HomeCopy = {
     pro: 'Pro AI', everything: 'Tudo', perMonth: 'por mês', perYear: 'por ano',
     proList: ['Quem deixou de te seguir, com cada exportação guardada', 'Fãs reais, seguidores fantasma, pedidos pendentes', 'Legendas e carrosséis com a sua voz', 'Uma nota e ajustes exatos antes de postar', 'Um plano de posts nos seus melhores dias, com lembretes', 'Acompanhamento de metas por email', 'Pergunte qualquer coisa ao coach'],
     credits: '**Uso mensal generoso:** renova todo mês', seeAll: 'Veja tudo o que o Pro AI inclui', start: 'Começar o Pro AI',
-    launchNote: 'Preço de lançamento até {date}, depois {price} {per}. Entre antes e mantenha o seu.', topup: 'Usa muito o seu coach? Recarregue um mês inteiro pela metade do preço, {p}, válido por {m} meses.',
+    renews: 'Renova automaticamente. Cancele quando quiser em dois cliques.', topup: 'Usa muito o seu coach? Recarregue um mês inteiro pela metade do preço, {p}, válido por {m} meses.',
   },
   checker: null,
   faq: {

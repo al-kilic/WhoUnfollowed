@@ -9,7 +9,7 @@ function Value({ v, m }: { v: Cell; m: PricingMore }) {
   return <span className="pr-txt">{v}</span>;
 }
 
-export function PricingCompare({ m, footnote, refill }: { m: PricingMore; footnote: string; refill: string }) {
+export function PricingCompare({ m, refill }: { m: PricingMore; refill: string }) {
   return (
     <section className="sec pr-compare" id="compare" aria-labelledby="pr-compare-h">
       <div className="wrap">
@@ -17,24 +17,22 @@ export function PricingCompare({ m, footnote, refill }: { m: PricingMore; footno
         <div className="pr-tbl-wrap" tabIndex={0} role="region" aria-labelledby="pr-compare-h">
           <table className="pr-tbl">
             <thead>
-              <tr><th scope="col">{m.cols.feature}</th><th scope="col">{m.cols.free}</th><th scope="col" className="hl">{m.cols.pro}</th><th scope="col">{m.cols.life}</th></tr>
+              <tr><th scope="col">{m.cols.feature}</th><th scope="col">{m.cols.free}</th><th scope="col" className="hl">{m.cols.pro}</th></tr>
             </thead>
             {m.groups.map((g) => (
               <tbody key={g.label}>
-                <tr className="pr-grp"><th scope="colgroup" colSpan={4}>{g.label}</th></tr>
+                <tr className="pr-grp"><th scope="colgroup" colSpan={3}>{g.label}</th></tr>
                 {g.rows.map((r) => (
                   <tr key={r.label}>
                     <th scope="row">{r.label}</th>
                     <td><Value v={r.free} m={m} /></td>
                     <td className="hl"><Value v={r.pro} m={m} /></td>
-                    <td><Value v={r.life} m={m} /></td>
                   </tr>
                 ))}
               </tbody>
             ))}
           </table>
         </div>
-        <p className="pr-foot">{footnote}</p>
         <p className="pr-foot">{refill}</p>
       </div>
     </section>

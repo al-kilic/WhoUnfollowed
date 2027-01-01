@@ -5,7 +5,7 @@ import type { Account } from '@ig-tracker/core';
 import '@/styles/reveal.css';
 import { track, Events } from '@/lib/analytics';
 import { startCheckout, type CheckoutPlacement } from '@/lib/checkoutClient';
-import { proAiPricesAt, isLaunchPricing, STANDARD_PRO_AI_PRICE_USD } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import type { AppLocale } from '@/i18n/routing';
 import { getUnfollowerRevealContent } from './unfollowerReveal.content';
 
@@ -66,7 +66,7 @@ export function UnfollowerReveal({ lostFollowers, newFollowersCount, sinceLabel,
   }, [lostFollowers, n]);
   const hiddenCount = n - visible.length;
   const [placeholders] = useState(() => placeholderHandles(Math.min(4, hiddenCount)));
-  const prices = proAiPricesAt();
+  const prices = PRO_AI_PRICE_USD;
 
   useEffect(() => { track(Events.revealView, { count_bucket: countBucket(n), placement }); }, [n, placement]);
 
@@ -120,7 +120,6 @@ export function UnfollowerReveal({ lostFollowers, newFollowersCount, sinceLabel,
           <button type="button" className="rv-alt" onClick={() => void buy('pro_ai_monthly')} disabled={loading !== null}>
             {loading === 'pro_ai_monthly' ? c.redirecting : fill(c.monthly, { price: `$${prices.monthly}` })}
           </button>
-          {isLaunchPricing() && <span className="rv-launch">{fill(c.launch, { std: `$${STANDARD_PRO_AI_PRICE_USD.yearly}` })}</span>}
           {error && <p role="alert" className="rv-err">{c.error}</p>}
         </div>
       )}

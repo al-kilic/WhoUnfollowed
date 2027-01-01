@@ -16,8 +16,7 @@ import { getYouContent } from './you.content';
 import { SetRow, YouAccounts, YouLanguage } from './YouParts';
 import { YouBilling } from './YouBilling';
 import { YouHashScroll } from './YouHashScroll';
-import { earlyLifetimePricesAt, proAiPricesAt, TOPUP_PRICE_USD } from '@/lib/pricing';
-import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
+import { earlyLifetimePrices, PRO_AI_PRICE_USD, TOPUP_PRICE_USD } from '@/lib/pricing';
 import { earlyOfferCoupons } from '@/lib/launchOffers';
 import { BriefToggle, CoachPrefs, SaveNote } from './YouPrefs';
 import { PlanReminders } from '../coach/PlanReminders';
@@ -50,12 +49,12 @@ export async function YouSettings({ locale, a }: { locale: AppLocale; a: Account
     );
   }
   const { enabledOn, ...syncCopy } = ac.syncSetup;
-  // Early Lifetime sees its own prices, and the Lifetime upgrade only while it sells.
+  // Early Lifetime sees its own Pro AI prices.
   // Each offer shows only when its coupon is set, so the price shown is the price charged.
   const coupons = earlyOfferCoupons();
-  const ep = earlyLifetimePricesAt();
+  const ep = earlyLifetimePrices();
   const early = a.plan === 'earlyLifetime'
-    ? { monthly: coupons.monthly ? ep.monthly : null, yearly: coupons.yearly ? ep.yearly : null, lifetime: coupons.lifetime && (await getLifetimeAvailability()).status === 'open' ? ep.lifetime : null }
+    ? { monthly: coupons.monthly ? ep.monthly : null, yearly: coupons.yearly ? ep.yearly : null }
     : undefined;
   const value = (v: string | null) => (v ? <span>{v}</span> : <span className="s-sub-t">{t.notSet}</span>);
 
@@ -104,7 +103,7 @@ export async function YouSettings({ locale, a }: { locale: AppLocale; a: Account
 
           <section className="s-card" id="billing">
             <div className="s-hd"><h3 className="s-h3">{t.sections.billing}</h3>{a.status === 'grace' && a.graceEndsAt && <span className="s-pace warn">{ac.graceWarning(date(a.graceEndsAt))}</span>}</div>
-            <YouBilling b={{ plan: a.plan, isSubscriber: a.isSubscriber, periodEnd: a.periodEnd, cancelAt: a.cancelAt, proUntil: a.proUntil, isInsider: a.isInsider, prices: proAiPricesAt(), refillPrice: TOPUP_PRICE_USD, early }} />
+            <YouBilling b={{ plan: a.plan, isSubscriber: a.isSubscriber, periodEnd: a.periodEnd, cancelAt: a.cancelAt, proUntil: a.proUntil, isInsider: a.isInsider, prices: PRO_AI_PRICE_USD, refillPrice: TOPUP_PRICE_USD, early }} />
           </section>
 
           <section className="s-card" id="notifications">

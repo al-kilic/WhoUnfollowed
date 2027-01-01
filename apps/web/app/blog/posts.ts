@@ -65,7 +65,7 @@ export const BLOG_POSTS: BlogPost[] = [
       heading: "See who doesn't follow you back.",
       body: 'The free check still runs in your browser with no account and no upload. Drop your Instagram, Threads or TikTok export and get your list in about two minutes.',
       buttonLabel: 'Run the free check',
-      proNudge: 'Want the coach and exact unfollowers by name? Pro AI keeps your launch price for as long as you stay if you join before January 1.',
+      proNudge: 'Want the coach and exact unfollowers by name? Pro AI is $9.99 a month or $69 a year, and you can cancel any time.',
     },
     cluster: 'privacy-safety',
     title: 'What Changed When WhoUnfollowed Launched Studio, and What I Am Building Next',
@@ -117,7 +117,7 @@ Pro AI is the one plan I sell now. It adds a coach that remembers your account, 
 
 ![The Studio Today page with sample data: a note about 20 follow requests that have waited five years, the coach's read of the account and today's planned post.](/blog/launch-founder-today.jpg)
 
-It costs $9.99 a month or $69 a year until December 31. From January 1 it's $14.99 a month or $99 a year, and if you subscribe before then you keep the launch price for as long as you stay. The $499 Lifetime option closes for good when December ends. Current prices are on [the pricing page](/pricing).
+It costs $9.99 a month or $69 a year. I had planned to raise that in January 2027 and decided to keep it. The $499 Lifetime option closed at the end of December. Current prices are on [the pricing page](/pricing).
 
 The coach is in beta. Some things will break, and when one does, I fix it and tell you. If you bought the old one-time Pro unlock, you keep those features until it runs out.
 

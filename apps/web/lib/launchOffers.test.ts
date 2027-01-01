@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { boughtYearlyUnlock, checkoutDiscount, isEarlyLifetime, lifetimeUpgradeDiscount, launchDate, launchOfferEndsAt, launchOfferOpen, EARLY_LIFETIME_BEFORE } from './launchOffers';
+import { boughtYearlyUnlock, checkoutDiscount, isEarlyLifetime, launchDate, launchOfferEndsAt, launchOfferOpen, EARLY_LIFETIME_BEFORE } from './launchOffers';
 
 const ENV = { PRO_AI_LAUNCH_DATE: '2026-12-01', STRIPE_COUPON_INSIDER_MONTHLY: 'co_insider', STRIPE_COUPON_INSIDER_YEARLY: 'co_insider_y', STRIPE_COUPON_EARLY_LIFETIME_UPGRADE: 'co_upgrade', STRIPE_COUPON_YEARLY_LOYALTY: 'co_loyal', STRIPE_PRICE_UNLOCK_YEARLY: 'price_unlock_y' } as unknown as NodeJS.ProcessEnv;
 const IN_WINDOW = new Date('2026-12-15T00:00:00Z');
@@ -65,12 +65,6 @@ describe('checkoutDiscount', () => {
     expect(await checkoutDiscount(stripe, newLifetime, null, 'yearly', IN_WINDOW, ENV)).toBeNull();
     expect(list).not.toHaveBeenCalled();
   });
-  it('gives early Lifetime $100 off the Lifetime upgrade, nobody else', () => {
-    expect(lifetimeUpgradeDiscount(early, ENV)).toEqual({ coupon: 'co_upgrade', offer: 'early_lifetime_upgrade' });
-    expect(lifetimeUpgradeDiscount(newLifetime, ENV)).toBeNull();
-    expect(lifetimeUpgradeDiscount(oldPro, ENV)).toBeNull();
-    expect(lifetimeUpgradeDiscount(null, ENV)).toBeNull();
-  });
   it('gives old yearly Pro $9.99 off yearly, only inside the 90 days', async () => {
     const { stripe } = stripeWith([yearlySession]);
     expect(await checkoutDiscount(stripe, oldPro, 'a@b.co', 'yearly', IN_WINDOW, ENV)).toEqual({ coupon: 'co_loyal', offer: 'yearly_loyalty' });
@@ -99,7 +93,7 @@ describe('checkoutDiscount', () => {
 describe('earlyOfferCoupons', () => {
   it('says which early Lifetime coupons are set', async () => {
     const { earlyOfferCoupons } = await import('./launchOffers');
-    expect(earlyOfferCoupons(ENV)).toEqual({ monthly: true, yearly: true, lifetime: true });
-    expect(earlyOfferCoupons({ STRIPE_COUPON_INSIDER_MONTHLY: ' ' } as unknown as NodeJS.ProcessEnv)).toEqual({ monthly: false, yearly: false, lifetime: false });
+    expect(earlyOfferCoupons(ENV)).toEqual({ monthly: true, yearly: true });
+    expect(earlyOfferCoupons({ STRIPE_COUPON_INSIDER_MONTHLY: ' ' } as unknown as NodeJS.ProcessEnv)).toEqual({ monthly: false, yearly: false });
   });
 });

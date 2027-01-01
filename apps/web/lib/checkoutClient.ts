@@ -7,7 +7,7 @@ import { currentReturnTo } from '@/lib/checkoutReturn';
 
 // pro_ai_*: the Pro AI subscription. The old one-time unlock is no longer sold
 // (the server refuses it).
-export type CheckoutPlan = 'pro_ai_yearly' | 'pro_ai_monthly' | 'topup' | 'lifetime';
+export type CheckoutPlan = 'pro_ai_yearly' | 'pro_ai_monthly' | 'topup';
 export type CheckoutPlacement = 'results' | 'pricing' | 'reveal' | 'diff' | 'home' | 'studio';
 
 // Starts a Stripe Checkout from any page (pricing, results offer card, the
@@ -17,10 +17,9 @@ export async function startCheckout(opts: {
   plan: CheckoutPlan;
   placement: CheckoutPlacement;
   locale: AppLocale;
-  marketingOptIn?: boolean;
 }): Promise<boolean> {
   trackFunnel('Upgrade CTA Clicked', { placement: opts.placement });
-  const billing = opts.plan === 'topup' ? 'topup' : opts.plan === 'lifetime' ? 'lifetime' : opts.plan.replace(/_/g, '-');
+  const billing = opts.plan === 'topup' ? 'topup' : opts.plan.replace(/_/g, '-');
   track(Events.checkoutStart, { billing, placement: opts.placement });
 
   let acquisitionSource: string | undefined;
@@ -30,8 +29,6 @@ export async function startCheckout(opts: {
 
   const body = opts.plan === 'topup'
     ? { plan: 'topup', locale: opts.locale }
-    : opts.plan === 'lifetime'
-    ? { plan: 'lifetime', marketingOptIn: opts.marketingOptIn === true, acquisitionSource, returnTo, locale: opts.locale }
     : { plan: 'pro_ai', billing: opts.plan === 'pro_ai_yearly' ? 'yearly' : 'monthly', acquisitionSource, returnTo, locale: opts.locale };
 
   try {

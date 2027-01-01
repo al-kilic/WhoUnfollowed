@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import type Stripe from 'stripe';
-import { priceIdForProAi, shouldReplace, subscriptionFields } from './proAiBilling';
+import { priceIdForProAi, proAiPriceIds, shouldReplace, subscriptionFields } from './proAiBilling';
 
 const sub = (status: Stripe.Subscription.Status, interval: 'month' | 'year', end = 1_800_000_000) =>
   ({ status, items: { data: [{ current_period_end: end, price: { recurring: { interval } } }] } }) as unknown as Pick<Stripe.Subscription, 'status' | 'items'>;
@@ -56,8 +56,11 @@ describe('priceIdForProAi', () => {
   const ENV = process.env;
   beforeEach(() => { process.env = { ...ENV, STRIPE_PRICE_PRO_AI_MONTHLY: 'p_m', STRIPE_PRICE_PRO_AI_YEARLY: 'p_y', STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD: 'p_m_std', STRIPE_PRICE_PRO_AI_YEARLY_STANDARD: 'p_y_std' }; });
   afterEach(() => { process.env = ENV; });
-  it('uses launch prices until Jan 1 2027, then standard', () => {
-    expect(priceIdForProAi('yearly', new Date('2026-12-31T12:00:00Z'))).toBe('p_y');
-    expect(priceIdForProAi('monthly', new Date('2027-01-01T00:00:00Z'))).toBe('p_m_std');
+  it('always sells the $9.99 and $69 prices', () => {
+    expect(priceIdForProAi('monthly')).toBe('p_m');
+    expect(priceIdForProAi('yearly')).toBe('p_y');
+  });
+  it('still accepts subscriptions sold at the Jan 1 2027 prices', () => {
+    expect(proAiPriceIds()).toEqual(new Set(['p_m', 'p_y', 'p_m_std', 'p_y_std']));
   });
 });

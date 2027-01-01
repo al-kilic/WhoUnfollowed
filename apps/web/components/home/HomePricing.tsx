@@ -12,8 +12,6 @@ import { HANDLES } from './fx/data';
 // Everything priced comes from lib/pricing.ts (page.tsx).
 export interface PricingFacts {
   price: { monthly: number; yearly: number };
-  standard: { monthly: number; yearly: number } | null; // set while launch prices run
-  increaseOn: string; // the date launch prices end, already formatted
   savePct: number;
   topup: { price: number; months: number };
 }
@@ -23,7 +21,6 @@ const usd = (n: number) => `$${n}`;
 // Free and Pro AI. The Monthly / Yearly switch (HomeFx) toggles .yearly on
 // .plans; both texts are in the page, so nothing is typed in by script.
 export function HomePricing({ c, f, fx }: { c: HomeCopy['pricing']; f: PricingFacts; fx: HomeCopy['fx'] }) {
-  const note = (k: 'monthly' | 'yearly') => (f.standard ? fill(c.launchNote, { date: f.increaseOn, price: usd(f.standard[k]), per: k === 'monthly' ? c.perMonth : c.perYear }) : '');
   // Both texts share one grid cell, so the card keeps its size when the switch flips.
   const both = (m: ReactNode, y: ReactNode) => <span className="bsw"><i className="bm-m">{m}</i><i className="bm-y" aria-hidden="true">{y}</i></span>;
   return (
@@ -57,7 +54,7 @@ export function HomePricing({ c, f, fx }: { c: HomeCopy['pricing']; f: PricingFa
             <ProReel c={c.preel} />
             <Link className="see-all" href="/pricing">{c.seeAll}<Ic n="arrow" s={13} /></Link>
             <Link className="btn pbtn pri2" href="/pricing">{c.start}</Link>
-            <p className="note">{both(note('monthly'), note('yearly'))}</p>
+            <p className="note">{c.renews}</p>
           </div>
         </div>
         <p className="topup">{fill(c.topup, { p: usd(f.topup.price), m: f.topup.months })}</p>

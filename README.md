@@ -66,7 +66,6 @@ Step-by-step guide with screenshots: [How to export your Instagram data](https:/
 
 - **Free**: see who doesn't follow you back, fans, mutuals, CSV. No account.
 - **Pro AI** (beta): history across exports, Radar, and an Instagram coach in Studio. Paid subscription.
-- **Lifetime**: one-time purchase.
 
 Current prices: [whounfollowed.co/pricing](https://whounfollowed.co/pricing).
 

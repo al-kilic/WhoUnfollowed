@@ -15,8 +15,8 @@ import { UsageBar, useAllowance } from './CreditsView';
 export interface BillingInfo {
   plan: AiPlan | null; isSubscriber: boolean; periodEnd: string | null; cancelAt: string | null; proUntil: string | null; isInsider: boolean;
   prices: { monthly: number; yearly: number }; refillPrice: number;
-  // Early Lifetime prices (lib/pricing.ts); lifetime is null once Lifetime stops selling.
-  early?: { monthly: number | null; yearly: number | null; lifetime: number | null } | undefined;
+  // Early Lifetime prices for Pro AI (lib/pricing.ts).
+  early?: { monthly: number | null; yearly: number | null } | undefined;
 }
 
 // You > Settings > Plan and billing: the plan card on the left; the yearly
@@ -43,17 +43,16 @@ export function YouBilling({ b }: { b: BillingInfo }) {
 
   // Early Lifetime (bought before the coach existed): every Pro feature for
   // life, and the coach at early member prices (founder, 2026-11-29): Pro AI
-  // monthly or yearly with a coupon, or Lifetime with Pro AI for $100 less.
+  // monthly or yearly with a coupon.
   // Checkout applies the coupons on the server (lib/launchOffers.ts).
   if (b.plan === 'earlyLifetime') {
     const e = t.early;
     const p = b.early;
-    const buy = async (plan: 'pro_ai_monthly' | 'pro_ai_yearly' | 'lifetime') => { setOpening(true); setFailed(false); if (!(await startCheckout({ plan, placement: 'studio', locale }))) { setOpening(false); setFailed(true); } };
+    const buy = async (plan: 'pro_ai_monthly' | 'pro_ai_yearly') => { setOpening(true); setFailed(false); if (!(await startCheckout({ plan, placement: 'studio', locale }))) { setOpening(false); setFailed(true); } };
     type Offer = [string, string, string, () => void];
     const offers: Offer[] = [
       ...(p?.monthly != null ? [[e.monthly(usd(p.monthly)), e.monthlyBody, e.subscribe, () => void buy('pro_ai_monthly')] as Offer] : []),
       ...(p?.yearly != null ? [[e.yearly(usd(p.yearly)), e.yearlyBody, e.subscribe, () => void buy('pro_ai_yearly')] as Offer] : []),
-      ...(p?.lifetime != null ? [[e.lifetime(usd(p.lifetime)), e.lifetimeBody, e.upgrade, () => void buy('lifetime')] as Offer] : []),
     ];
     return (
       <div className="s-pad s-bill">

@@ -22,7 +22,7 @@ export interface YouContent {
   notifSub: string; checkins: string; checkinsBody: string; news: string;
   saved: string; savedList: string[]; never: string; neverList: string[]; sync: string; security: string; danger: string;
   signedOut: string; signOut: string; signOutBody: string;
-  early: { keepTitle: string; keep: string[]; offersTitle: string; offersBody: string; monthly: (p: string) => string; monthlyBody: string; yearly: (p: string) => string; yearlyBody: string; lifetime: (p: string) => string; lifetimeBody: string; subscribe: string; upgrade: string; whyTitle: string; why: string; sheet: (m: string, y: string) => string };
+  early: { keepTitle: string; keep: string[]; offersTitle: string; offersBody: string; monthly: (p: string) => string; monthlyBody: string; yearly: (p: string) => string; yearlyBody: string; subscribe: string; whyTitle: string; why: string; sheet: (m: string, y: string) => string };
 }
 
 const EN: YouContent = {
@@ -57,10 +57,7 @@ const EN: YouContent = {
     monthlyBody: '60% off, for as long as you stay subscribed.',
     yearly: (p) => `Pro AI yearly, ${p} a year`,
     yearlyBody: 'The lowest price on the coach, for as long as you stay subscribed.',
-    lifetime: (p) => `Lifetime with Pro AI, ${p} once`,
-    lifetimeBody: '$100 off, until Lifetime stops selling on December 31. The coach for life, nothing to renew.',
     subscribe: 'Subscribe',
-    upgrade: 'Upgrade',
     whyTitle: 'Why the coach costs extra',
     why: 'Reading your export and every Pro feature run in your browser, so they cost us nothing to keep forever. Every coach answer runs on servers we pay for, every month, so it needs a plan that keeps paying for it.',
     sheet: (m, y) => `Early Lifetime price: ${m} a month or ${y} a year. Applied at checkout.`,
@@ -100,10 +97,7 @@ const ES: YouContent = {
     monthlyBody: '60% de descuento, mientras sigas suscrito.',
     yearly: (p) => `Pro AI anual, ${p} al año`,
     yearlyBody: 'El precio más bajo del coach, mientras sigas suscrito.',
-    lifetime: (p) => `De por vida con Pro AI, ${p} una vez`,
-    lifetimeBody: '$100 de descuento, hasta que De por vida deje de venderse el 31 de diciembre. El coach de por vida, sin renovaciones.',
     subscribe: 'Suscribirme',
-    upgrade: 'Mejorar',
     whyTitle: 'Por qué el coach cuesta aparte',
     why: 'Leer tu exportación y todas las funciones Pro ocurre en tu navegador, así que mantenerlas para siempre no nos cuesta nada. Cada respuesta del coach corre en servidores que pagamos cada mes, así que necesita un plan que lo siga pagando.',
     sheet: (m, y) => `Precio de primer miembro De por vida: ${m} al mes o ${y} al año. Se aplica al pagar.`,
@@ -143,10 +137,7 @@ const PT: YouContent = {
     monthlyBody: '60% de desconto, enquanto você continuar assinando.',
     yearly: (p) => `Pro AI anual, ${p} por ano`,
     yearlyBody: 'O menor preço do coach, enquanto você continuar assinando.',
-    lifetime: (p) => `Vitalício com Pro AI, ${p} uma vez`,
-    lifetimeBody: 'US$ 100 de desconto, até o Vitalício sair de venda em 31 de dezembro. O coach para sempre, sem renovação.',
     subscribe: 'Assinar',
-    upgrade: 'Fazer upgrade',
     whyTitle: 'Por que o coach custa à parte',
     why: 'A leitura da sua exportação e todos os recursos Pro rodam no seu navegador, então mantê-los para sempre não nos custa nada. Cada resposta do coach roda em servidores que pagamos todo mês, então ele precisa de um plano que continue pagando por isso.',
     sheet: (m, y) => `Preço de primeiro membro Vitalício: ${m} por mês ou ${y} por ano. Aplicado no checkout.`,

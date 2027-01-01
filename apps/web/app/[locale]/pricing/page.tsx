@@ -22,7 +22,6 @@ import { getPricingFaq } from './faq';
 import { getPricingContent } from './content';
 import { getPricingMore } from './pricingMore.content';
 import { PRO_AI_PRICE_SUMMARY, PRO_AI_PRICE_SUMMARY_ES, PRO_AI_PRICE_SUMMARY_PT } from '@/lib/pricing';
-import { getLifetimeAvailability } from '@/lib/lifetimeSeats';
 import { isLifetimeMember } from '@/lib/flags';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
 
@@ -30,21 +29,21 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 
 const SEO_META: Record<AppLocale, { title: string; description: string; ogDescription: string; home: string; pricing: string }> = {
   en: {
-    title: 'Pricing: Free, Pro AI and Lifetime',
+    title: 'Pricing: Free and Pro AI',
     description: `Free to see who doesn't follow you back, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY} and adds a coach that remembers your account.`,
     ogDescription: `Free forever, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY}, with a coach that remembers your account. Cancel any time.`,
     home: 'Home',
     pricing: 'Pricing',
   },
   es: {
-    title: 'Precios: gratis, Pro AI y Lifetime',
+    title: 'Precios: gratis y Pro AI',
     description: `Gratis para ver quién no te sigue de vuelta, sin cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES} y suma un coach que recuerda tu cuenta.`,
     ogDescription: `Gratis para siempre, sin necesidad de cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES}, con un coach que recuerda tu cuenta. Cancela cuando quieras.`,
     home: 'Inicio',
     pricing: 'Precios',
   },
   pt: {
-    title: 'Preços: grátis, Pro AI e Lifetime',
+    title: 'Preços: grátis e Pro AI',
     description: `Grátis para ver quem não te segue de volta, sem conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT} e traz um coach que lembra da sua conta.`,
     ogDescription: `Grátis para sempre, sem necessidade de conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT}, com um coach que lembra da sua conta. Cancele quando quiser.`,
     home: 'Início',
@@ -89,9 +88,6 @@ export default async function PricingPage({ params }: PageProps) {
   const paymentsEnabled = isPaidFeaturesEnabled();
   const isPro = await isPaidSubscriber();
   const auth = await getAuthState();
-  const availability = await getLifetimeAvailability();
-  // Only what the card needs; the Stripe price ID stays on the server.
-  const lifetime = availability.status === 'open' ? { status: 'open' as const, offer: availability.offer } : availability;
   const lifetimeMember = await isLifetimeMember();
   const meta = SEO_META[locale];
   const faq = getPricingFaq(locale);
@@ -136,7 +132,6 @@ export default async function PricingPage({ params }: PageProps) {
         paymentsEnabled={paymentsEnabled}
         isPro={isPro}
         isLegacyPro={auth.isLegacyPro}
-        lifetime={lifetime}
         isLifetimeMember={lifetimeMember}
         content={content}
         more={getPricingMore(locale)}

@@ -6,7 +6,7 @@ import { routing, type AppLocale } from '@/i18n/routing';
 import { OG_LOCALE, ogAlternateLocales } from '@/i18n/ogLocale';
 import { getPathname } from '@/i18n/navigation';
 import { localizedSeo } from '@/i18n/seoPolicy';
-import { PRICE_INCREASE_AT, PRO_AI_PRICE_USD, isLaunchPricing } from '@/lib/pricing';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import { CoachPageView } from './CoachPageView';
 import { getCoachPageContent } from './content';
 
@@ -41,9 +41,6 @@ export default async function InstagramCoachPage({ params }: PageProps) {
   setRequestLocale(locale);
   const c = contentFor(locale as AppLocale);
   const canonical = `${SITE_URL}${getPathname({ href: PATH, locale })}`;
-  const priceValid = isLaunchPricing()
-    ? { priceValidUntil: new Date(PRICE_INCREASE_AT.getTime() - 1).toISOString().slice(0, 10) }
-    : {};
 
   // Built from the content the page renders, so they can't drift.
   const jsonLd = [
@@ -54,8 +51,8 @@ export default async function InstagramCoachPage({ params }: PageProps) {
       inLanguage: locale, description: c.meta.description,
       featureList: [...c.why, ...c.do].map((i) => i.t),
       offers: [
-        { '@type': 'Offer', name: 'Pro AI (monthly subscription)', price: String(PRO_AI_PRICE_USD.monthly), priceCurrency: 'USD', ...priceValid },
-        { '@type': 'Offer', name: 'Pro AI (yearly subscription)', price: String(PRO_AI_PRICE_USD.yearly), priceCurrency: 'USD', ...priceValid },
+        { '@type': 'Offer', name: 'Pro AI (monthly subscription)', price: String(PRO_AI_PRICE_USD.monthly), priceCurrency: 'USD' },
+        { '@type': 'Offer', name: 'Pro AI (yearly subscription)', price: String(PRO_AI_PRICE_USD.yearly), priceCurrency: 'USD' },
       ],
     },
     {

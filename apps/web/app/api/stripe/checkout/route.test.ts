@@ -5,12 +5,10 @@ import { NextRequest } from 'next/server';
 const { validateRequest } = vi.hoisted(() => ({ validateRequest: vi.fn().mockResolvedValue({ user: null }) }));
 vi.mock('@/lib/auth/session', () => ({ validateRequest }));
 
-const { profilesFindFirst, seatsSold } = vi.hoisted(() => ({ profilesFindFirst: vi.fn(), seatsSold: { n: 0 } }));
+const { profilesFindFirst } = vi.hoisted(() => ({ profilesFindFirst: vi.fn() }));
 vi.mock('@/lib/db/index', () => ({
   db: {
     query: { profiles: { findFirst: profilesFindFirst } },
-    // Lifetime seat count: select({ n: count() }).from(profiles).where(...)
-    select: () => ({ from: () => ({ where: () => Promise.resolve([{ n: seatsSold.n }]) }) }),
   },
 }));
 
@@ -53,7 +51,6 @@ const BASE_ENV = { ...process.env };
 
 describe('POST /api/stripe/checkout', () => {
   beforeEach(() => {
-    // Inside the launch-price window, so the price IDs below stay the ones used.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-01T00:00:00Z'));
     process.env = { ...BASE_ENV, STRIPE_PRICE_UNLOCK_MONTHLY: 'price_monthly', STRIPE_PRICE_UNLOCK_YEARLY: 'price_yearly' };
@@ -83,114 +80,11 @@ describe('POST /api/stripe/checkout', () => {
     expect(sessionsCreate).not.toHaveBeenCalled();
   });
 
-  describe('lifetime buyer details', () => {
-    beforeEach(() => { seatsSold.n = 0; process.env.STRIPE_PRICE_LIFETIME_499 = 'price_lifetime_499'; });
-
-    it('collects the email inline for an anonymous buyer who supplied one', async () => {
-      await POST(makeRequest({ plan: 'lifetime', email: 'guest@example.com' }));
-      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer_email: 'guest@example.com' }));
-    });
-
-    it('leaves email collection to Stripe when an anonymous buyer supplied none', async () => {
-      await POST(makeRequest({ plan: 'lifetime' }));
-      const args = sessionsCreate.mock.calls[0]![0];
-      expect(args.customer_email).toBeUndefined();
-      expect(args.customer).toBeUndefined();
-      expect(args.customer_creation).toBe('always');
-    });
-
-    it('reuses an existing Stripe customer id for a logged-in buyer who already has one', async () => {
-      validateRequest.mockResolvedValue({ user: { id: 'user_1', email: 'user@example.com' } });
-      profilesFindFirst.mockResolvedValue({ stripeCustomerId: 'cus_existing', lifetimePurchasedAt: null });
-      await POST(makeRequest({ plan: 'lifetime' }));
-      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_existing' }));
-      const args = sessionsCreate.mock.calls[0]![0];
-      // Stripe rejects customer_creation alongside an existing customer.
-      expect(args.customer_creation).toBeUndefined();
-      expect(args.metadata).toEqual(expect.objectContaining({ type: 'lifetime', userId: 'user_1' }));
-    });
-
-    it('prefills the account email for a logged-in buyer with no Stripe customer yet', async () => {
-      validateRequest.mockResolvedValue({ user: { id: 'user_2', email: 'user2@example.com' } });
-      profilesFindFirst.mockResolvedValue({ stripeCustomerId: null, lifetimePurchasedAt: null });
-      await POST(makeRequest({ plan: 'lifetime' }));
-      expect(sessionsCreate).toHaveBeenCalledWith(expect.objectContaining({ customer_email: 'user2@example.com', customer_creation: 'always' }));
-    });
-
-    it('truncates the acquisition source in the metadata', async () => {
-      await POST(makeRequest({ plan: 'lifetime', acquisitionSource: 'x'.repeat(200) }));
-      expect(sessionsCreate.mock.calls[0]![0].metadata.acquisitionSource).toHaveLength(100);
-    });
-  });
-
-  describe('lifetime plan', () => {
-    beforeEach(() => {
-      seatsSold.n = 0;
-      process.env.STRIPE_PRICE_LIFETIME_499 = 'price_lifetime_499';
-    });
-
-    afterEach(() => { vi.useRealTimers(); });
-
-    it('sells every seat at $499, counting seats sold at the old prices', async () => {
-      seatsSold.n = 2;
-      await POST(makeRequest({ plan: 'lifetime' }));
-      expect(sessionsCreate.mock.calls[0]![0].line_items).toEqual([{ price: 'price_lifetime_499', quantity: 1 }]);
-      expect(sessionsCreate.mock.calls[0]![0].metadata.lifetimePrice).toBe('499');
-    });
-
-    it('closes Lifetime once every seat is sold', async () => {
-      seatsSold.n = 40;
-      const res = await POST(makeRequest({ plan: 'lifetime' }));
-      expect(res.status).toBe(410);
-      expect(sessionsCreate).not.toHaveBeenCalled();
-    });
-
-    it('closes Lifetime after December 31, 2026, even with seats left', async () => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(new Date('2027-01-01T00:00:01Z'));
-      const res = await POST(makeRequest({ plan: 'lifetime' }));
-      expect(res.status).toBe(410);
-      expect(sessionsCreate).not.toHaveBeenCalled();
-    });
-
-    it('uses the lifetime price in payment mode with lifetime metadata and success URL', async () => {
-      await POST(makeRequest({ plan: 'lifetime', billing: 'yearly' }));
-      const args = sessionsCreate.mock.calls[0]![0];
-      expect(args.line_items).toEqual([{ price: 'price_lifetime_499', quantity: 1 }]);
-      expect(args.mode).toBe('payment');
-      expect(args.metadata.type).toBe('lifetime');
-      expect(args.metadata.unlockDuration).toBeUndefined();
-      expect(args.success_url).toContain('plan=lifetime');
-    });
-
-    it('requires the Terms and immediate-start checkbox, with localized links', async () => {
-      await POST(makeRequest({ plan: 'lifetime', locale: 'pt' }));
-      const args = sessionsCreate.mock.calls[0]![0];
-      expect(args.consent_collection).toEqual({ terms_of_service: 'required' });
-      const msg: string = args.custom_text.terms_of_service_acceptance.message;
-      expect(msg).toContain('Lifetime');
-      expect(msg).toContain('/pt/terms)');
-      expect(msg).toContain('/pt/refund)');
-      expect(msg).not.toContain('\u2014');
-    });
-
-    it('returns 500 when STRIPE_PRICE_LIFETIME_499 is unset', async () => {
-      delete process.env.STRIPE_PRICE_LIFETIME_499;
-      const res = await POST(makeRequest({ plan: 'lifetime' }));
-      expect(res.status).toBe(500);
-      expect(sessionsCreate).not.toHaveBeenCalled();
-    });
-
-    it('records marketing opt-in only for a strict boolean true', async () => {
-      await POST(makeRequest({ plan: 'lifetime', marketingOptIn: true }));
-      expect(sessionsCreate.mock.calls[0]![0].metadata.marketingOptIn).toBe('true');
-      sessionsCreate.mockClear();
-      await POST(makeRequest({ plan: 'lifetime', marketingOptIn: 'true' }));
-      expect(sessionsCreate.mock.calls[0]![0].metadata.marketingOptIn).toBeUndefined();
-      sessionsCreate.mockClear();
-      await POST(makeRequest({ plan: 'lifetime' }));
-      expect(sessionsCreate.mock.calls[0]![0].metadata.marketingOptIn).toBeUndefined();
-    });
+  it('no longer sells Lifetime, even with its old Stripe price still set', async () => {
+    process.env.STRIPE_PRICE_LIFETIME_499 = 'price_lifetime_499';
+    const res = await POST(makeRequest({ plan: 'lifetime' }));
+    expect(res.status).toBe(410);
+    expect(sessionsCreate).not.toHaveBeenCalled();
   });
 });
 

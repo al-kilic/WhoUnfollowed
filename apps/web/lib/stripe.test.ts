@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { extendUnlockExpiry, priceIdForUnlock, priceIdForLifetime, isStripeConfigured, UNLOCK_DURATION_DAYS } from './stripe';
+import { extendUnlockExpiry, priceIdForUnlock, isStripeConfigured, UNLOCK_DURATION_DAYS } from './stripe';
 
 // Pinned inside the launch-price window so these don't flip on Jan 1.
 const LAUNCH = new Date('2026-11-01T00:00:00Z');
@@ -92,22 +92,6 @@ describe('UNLOCK_DURATION_DAYS', () => {
   it('matches the advertised 30-day and 365-day unlock periods', () => {
     expect(UNLOCK_DURATION_DAYS.monthly).toBe(30);
     expect(UNLOCK_DURATION_DAYS.yearly).toBe(365);
-  });
-});
-
-describe('priceIdForLifetime', () => {
-  const ORIGINAL_ENV = process.env;
-  beforeEach(() => { process.env = { ...ORIGINAL_ENV }; });
-  afterEach(() => { process.env = ORIGINAL_ENV; });
-
-  it('returns the lifetime price id when set', () => {
-    process.env.STRIPE_PRICE_LIFETIME_499 = 'price_lifetime_1';
-    expect(priceIdForLifetime()).toBe('price_lifetime_1');
-  });
-
-  it('returns null when unset (the kill switch that hides the tier)', () => {
-    delete process.env.STRIPE_PRICE_LIFETIME_499;
-    expect(priceIdForLifetime()).toBeNull();
   });
 });
 

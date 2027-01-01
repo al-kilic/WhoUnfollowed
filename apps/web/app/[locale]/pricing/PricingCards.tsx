@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@/i18n/navigation';
-import { proAiPricesAt, isLaunchPricing, perMonth, STANDARD_PRO_AI_PRICE_USD } from '@/lib/pricing';
+import { perMonth, PRO_AI_PRICE_USD } from '@/lib/pricing';
 import type { CheckoutPlan } from '@/lib/checkoutClient';
 import { track } from '@/lib/analytics';
 import { Ic } from '@/components/home/icons';
@@ -23,7 +23,7 @@ export function CompareLink({ label }: { label: string }) {
   return <a href="#compare" className="see-all pr-cmp" onClick={() => track('pricing-see-everything-clicked')}>{label}<Ic n="arrow" s={13} /></a>;
 }
 
-export function PlanHead({ kind, name, tag }: { kind: 'free' | 'pro' | 'life'; name: string; tag?: string }) {
+export function PlanHead({ kind, name, tag }: { kind: 'free' | 'pro'; name: string; tag?: string }) {
   return <div className="pt"><span className="pt-n"><PlanMark kind={kind} /><b>{name}</b></span>{tag && <span className="pt-tag">{tag}</span>}</div>;
 }
 
@@ -44,9 +44,7 @@ export function ProCard({ c, m, billing, paymentsEnabled, userEmail, isPro, isLi
   c: PricingContent; m: PricingMore; billing: Billing; paymentsEnabled: boolean; userEmail: string | null; isPro: boolean; isLifetimeMember: boolean;
   loading: CheckoutPlan | 'portal' | null; error: string | null; onBuy: () => void; onManage: () => void;
 }) {
-  const prices = proAiPricesAt(), launch = isLaunchPricing();
-  const price = billing === 'yearly' ? prices.yearly : prices.monthly;
-  const std = billing === 'yearly' ? STANDARD_PRO_AI_PRICE_USD.yearly : STANDARD_PRO_AI_PRICE_USD.monthly;
+  const price = PRO_AI_PRICE_USD[billing];
   const cta = loading ? c.ctaRedirecting : !paymentsEnabled ? (userEmail ? c.ctaGoToDashboard : c.ctaTryProFree) : c.ctaProAi;
   return (
     <div className="plan hl">
@@ -55,12 +53,10 @@ export function ProCard({ c, m, billing, paymentsEnabled, userEmail, isPro, isLi
         {/* key: the number fades in again when the period changes */}
         <span className="p num" key={billing}><PriceNum n={price} /></span>
         <span className="pu">{billing === 'yearly' ? c.perYearShort : c.perMonthShort}</span>
-        {launch && <s className="pr-std" aria-label={`$${std}`}>${std}</s>}
       </div>
       <div className="pr-for">
-        {billing === 'yearly' && <p className="pr-pm">{fillTemplate(c.perMonthTemplate, { price: `$${perMonth(prices.yearly)}` })}</p>}
+        {billing === 'yearly' && <p className="pr-pm">{fillTemplate(c.perMonthTemplate, { price: `$${perMonth(PRO_AI_PRICE_USD.yearly)}` })}</p>}
         <p>{m.proFor}</p>
-        {launch && <p className="pr-launch"><i aria-hidden="true" />{fillTemplate(c.launchNoteTemplate, { std: `$${std} ${billing === 'yearly' ? c.perYearShort : c.perMonthShort}` })}</p>}
         <p className="pr-small">{c.proBetaNote}</p>
       </div>
       <div className="pr-act">
@@ -70,7 +66,7 @@ export function ProCard({ c, m, billing, paymentsEnabled, userEmail, isPro, isLi
             <button type="button" className="btn pbtn pri2" disabled={loading !== null} onClick={onManage}>{loading === 'portal' ? c.ctaRedirecting : c.manageBilling}</button>
             <p className="pr-small">{c.subscriberNote}</p>
           </>
-        ) : !isLifetimeMember && (
+        ) : isLifetimeMember ? <p className="pr-member">{c.memberNote}</p> : (
           <>
             <button type="button" className="btn pbtn pri2" disabled={loading !== null} onClick={onBuy}>{cta}</button>
             <p className="pr-small">{paymentsEnabled ? c.onetimeNote : c.betaNote}</p>

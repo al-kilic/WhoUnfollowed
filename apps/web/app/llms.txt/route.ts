@@ -1,7 +1,6 @@
 import { BLOG_POSTS, CLUSTERS, type ClusterId } from '../blog/posts';
 import { COMPARISONS } from '../compare/comparisons';
-import { PRO_AI_PRICE_SUMMARY, LIFETIME_PRICE_USD } from '@/lib/pricing';
-import { priceIdForLifetime } from '@/lib/stripe';
+import { PRO_AI_PRICE_SUMMARY } from '@/lib/pricing';
 import { LOCALIZED_PATHS } from '@/i18n/localizedPaths';
 
 // Generated at request time (cached like any other static route) instead of
@@ -124,7 +123,7 @@ ${comparisonsSection()}
 - Supports Instagram, Threads and TikTok. Threads exports use the same Accounts Center flow (JSON, All time, Followers and Following); only threads/followers.json, threads/following.json, and threads/recently_unfollowed_profiles.json are read.
 - TikTok: upload the file from TikTok's own Download your data (JSON or TXT, zipped or the bare user_data_tiktok.json). Only the follower and following lists are read. TikTok's download lists up to about 10,000 followers.
 - The free tier processes data entirely in the browser. Nothing is sent to a server, and no account is needed.
-- Pro AI is a subscription (${PRO_AI_PRICE_SUMMARY}), cancel any time.${priceIdForLifetime() ? ` There is also a one-time Lifetime "Insider" option with no expiry, at $${LIFETIME_PRICE_USD} once, in a limited number of seats, sold only until December 31, 2026.` : ''}
+- Pro AI is a subscription (${PRO_AI_PRICE_SUMMARY}), cancel any time.
 - Cloud snapshots, a Pro feature, are encrypted in the browser before they leave the device.
 - TOS-compliant: it does not use the Instagram or Threads API and does not scrape either app.
 - Core pages (home, pricing, compare, and a few guides) are available in English, Spanish, and Portuguese. See the Languages section above for the full list.

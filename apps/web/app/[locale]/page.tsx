@@ -9,8 +9,8 @@ import { getHomeCopy } from '@/components/home/copy';
 import { isProUser } from '@/lib/flags';
 import { getStats } from '@/lib/stats';
 import {
-  PRO_AI_PRICE_USD, STANDARD_PRO_AI_PRICE_USD, PRICE_INCREASE_AT,
-  TOPUP_PRICE_USD, TOPUP_VALID_MONTHS, isLaunchPricing,
+  PRO_AI_PRICE_USD, PRO_AI_YEARLY_SAVE_PCT,
+  TOPUP_PRICE_USD, TOPUP_VALID_MONTHS,
 } from '@/lib/pricing';
 import { routing, type AppLocale } from '@/i18n/routing';
 import { localizedSeo } from '@/i18n/seoPolicy';
@@ -83,25 +83,14 @@ export default async function HomePage({ params }: PageProps) {
 
   const [isPro, stats] = await Promise.all([isProUser(), getStats()]);
   const copy = getHomeCopy(locale);
-  // The last day of launch prices, e.g. "Dec 31".
-  const lastLaunchDay = new Date(PRICE_INCREASE_AT.getTime() - 1)
-    .toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
   const pricing: PricingFacts = {
     price: PRO_AI_PRICE_USD,
-    standard: isLaunchPricing() ? STANDARD_PRO_AI_PRICE_USD : null,
-    increaseOn: lastLaunchDay,
-    savePct: Math.round((1 - PRO_AI_PRICE_USD.yearly / (PRO_AI_PRICE_USD.monthly * 12)) * 100),
+    savePct: PRO_AI_YEARLY_SAVE_PCT,
     topup: { price: TOPUP_PRICE_USD, months: TOPUP_VALID_MONTHS },
   };
   // The FAQPage markup below is built from the same answers the page shows.
   const faq = faqItems(copy.faq, {});
   const meta = SEO_META[locale];
-  // Launch prices end with PRICE_INCREASE_AT, so search engines don't keep
-  // showing them afterwards. Static pages pick up the new prices on the next
-  // deploy (see lib/pricing.ts).
-  const priceValid = isLaunchPricing()
-    ? { priceValidUntil: new Date(PRICE_INCREASE_AT.getTime() - 1).toISOString().slice(0, 10) }
-    : {};
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -134,8 +123,8 @@ export default async function HomePage({ params }: PageProps) {
     description: meta.appDescription,
     offers: [
       { '@type': 'Offer', name: 'Free',          price: '0',    priceCurrency: 'USD' },
-      { '@type': 'Offer', name: 'Pro AI (monthly subscription)', price: String(PRO_AI_PRICE_USD.monthly), priceCurrency: 'USD', ...priceValid },
-      { '@type': 'Offer', name: 'Pro AI (yearly subscription)',  price: String(PRO_AI_PRICE_USD.yearly),  priceCurrency: 'USD', ...priceValid },
+      { '@type': 'Offer', name: 'Pro AI (monthly subscription)', price: String(PRO_AI_PRICE_USD.monthly), priceCurrency: 'USD' },
+      { '@type': 'Offer', name: 'Pro AI (yearly subscription)',  price: String(PRO_AI_PRICE_USD.yearly),  priceCurrency: 'USD' },
     ],
     featureList: [
       'Open-source web app (AGPL-3.0), auditable on GitHub',

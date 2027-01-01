@@ -129,7 +129,7 @@ export const EN = {
     pro: 'Pro AI', everything: 'Everything', perMonth: 'a month', perYear: 'a year',
     proList: ['Who unfollowed you, every export kept', 'Real fans, ghost followers, waiting requests', 'Captions and carousels in your voice', 'A score and exact fixes before you post', 'A posting plan around your best days, with reminders', 'Goal check-ins by email', 'Ask the coach anything'],
     credits: '**Generous monthly use:** resets every month', seeAll: 'See everything in Pro AI', start: 'Start Pro AI',
-    launchNote: 'Launch price until {date}, then {price} {per}. Join before and keep yours.', topup: 'Use your coach a lot? Refill a full month for half price, {p}, valid {m} months.',
+    renews: 'Renews on its own. Cancel any time in two clicks.', topup: 'Use your coach a lot? Refill a full month for half price, {p}, valid {m} months.',
   },
   // English only (search wording). es.ts and pt.ts set this to null.
   checker: {

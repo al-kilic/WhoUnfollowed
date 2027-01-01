@@ -27,10 +27,8 @@ export function getStripe(): Stripe {
 // One-time unlock durations. 'monthly'/'yearly' name the two SKUs (30 vs 365
 // days), not a recurring interval — these are one-off Stripe Prices in
 // `payment` mode. There is no recurring/subscription pricing, every purchase
-// on this site is one-time: a dated unlock (this union) or the separate,
-// never-expiring Lifetime tier (priceIdForLifetime() below, not a
-// UnlockDuration — it has no day count and doesn't fit extendUnlockExpiry()'s
-// date-math/stacking shape).
+// on this site is one-time: a dated unlock (this union). Neither the
+// unlock nor the never-expiring Lifetime tier is sold any more.
 export type UnlockDuration = 'monthly' | 'yearly';
 
 export const UNLOCK_DURATION_DAYS: Record<UnlockDuration, number> = {
@@ -51,22 +49,6 @@ export function priceIdForUnlock(duration: UnlockDuration, now: Date = new Date(
   return duration === 'yearly'
     ? (process.env.STRIPE_PRICE_UNLOCK_YEARLY_STANDARD ?? null)
     : (process.env.STRIPE_PRICE_UNLOCK_MONTHLY_STANDARD ?? null);
-}
-
-// One Stripe price per step of the Lifetime seat ladder (LIFETIME_TIERS in
-// lib/pricing.ts): one $499 step since 2026-11-11. Unset STRIPE_PRICE_LIFETIME_499
-// on the VPS to pull Lifetime from sale at any time, with no deploy. The old
-// STRIPE_PRICE_LIFETIME / _39 / _99 prices are no longer sold.
-const LIFETIME_PRICE_ENV = ['STRIPE_PRICE_LIFETIME_499'] as const;
-
-export function priceIdForLifetimeTier(tierIndex: number): string | null {
-  const key = LIFETIME_PRICE_ENV[tierIndex];
-  return key ? (process.env[key] ?? null) : null;
-}
-
-// True while Lifetime is switched on at all (the opening price is set).
-export function priceIdForLifetime(): string | null {
-  return priceIdForLifetimeTier(0);
 }
 
 // Extends from the later of "now" and any unexpired unlock already on the
