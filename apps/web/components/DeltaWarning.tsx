@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AlertTriangle, ArrowRight, Info } from 'lucide-react';
 import type { DeltaReason } from '@ig-tracker/core';
+import { REPLAY_MASK } from '@/lib/replayPrivacy';
 import '@/styles/reveal.css';
 import type { DeltaWarningContent } from './deltaWarning.content';
 
@@ -67,7 +68,7 @@ export function DeltaWarning({ reasons, followerCount, followingCount, onReExpor
 
           <div className="rv-box warn">
             <span className="rv-lab">{c.whyLabel}</span>
-            {reasons.map((r) => <span key={r} className="rv-txt">{reasonText(r, followerCount, followingCount, c)}</span>)}
+            {reasons.map((r) => <span key={r} className={`rv-txt ${REPLAY_MASK}`}>{reasonText(r, followerCount, followingCount, c)}</span>)}
           </div>
 
           <div className="rv-box">

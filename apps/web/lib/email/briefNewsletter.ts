@@ -81,7 +81,6 @@ export function briefNewsletterHtml(cards: BriefCards, o: NewsletterOpts): strin
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" /><meta name="supported-color-schemes" content="dark" />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>:root{color-scheme:dark;supported-color-schemes:dark;} body{margin:0;padding:0;background:${D.bg};}</style>
 </head>
 <body style="margin:0;padding:0;background:${D.bg};">

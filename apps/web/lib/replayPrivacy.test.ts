@@ -3,7 +3,7 @@ import { isPrivatePath } from './replayPrivacy';
 
 describe('isPrivatePath', () => {
   it('covers Studio, results and the other member pages in every locale', () => {
-    for (const p of ['/app', '/app/you', '/es/app/ask', '/pt/results', '/results', '/diff', '/welcome', '/account', '/coach/memory', '/dashboard', '/history', '/settings']) {
+    for (const p of ['/app', '/app/you', '/es/app/ask', '/pt/results', '/results', '/diff', '/welcome', '/account', '/coach/memory', '/dashboard', '/history', '/settings', '/verify-email', '/es/verify-email']) {
       expect(isPrivatePath(p)).toBe(true);
     }
   });

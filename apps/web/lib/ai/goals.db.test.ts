@@ -28,11 +28,11 @@ describe.skipIf(!run)('goals per platform on Postgres', () => {
     if (userId) await dbmod.db.execute(sql`delete from users where id = ${userId}`);
   });
 
-  it('defaults to the platform of the latest export, with no goal yet', async () => {
+  it('defaults to Instagram even when the latest export is from Threads, with no goal yet', async () => {
     const v = await mod.getGoalView(userId);
-    expect(v.platform).toBe('threads');
+    expect(v.platform).toBe('instagram');
     expect(v.goal).toBeNull();
-    expect(v.current).toBe(300);
+    expect(v.current).toBe(1200);
     expect(v.platforms.map((p) => p.platform)).toEqual(['instagram', 'threads']);
   });
 

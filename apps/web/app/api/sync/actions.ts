@@ -67,6 +67,7 @@ export async function getSyncState(): Promise<SyncState | null> {
 export async function setAutoSync(on: boolean): Promise<{ ok: boolean }> {
   const user = await proUser();
   if (!user) return { ok: false };
+  if (!checkRateLimit(`sync-switch:${user.id}`, 30).allowed) return { ok: false };
   await ensureSyncSalt(user.id);
   await db.update(syncSettings).set({ autoSync: on === true }).where(eq(syncSettings.userId, user.id));
   return { ok: true };
@@ -151,6 +152,8 @@ export async function updateSnapshotMeta(
 ): Promise<{ ok: boolean; updatedAt?: number }> {
   const user = await proUser();
   if (!user || !isId(id)) return { ok: false };
+  // One sync can touch every export twice (a key, then a rename).
+  if (!checkRateLimit(`snapshot-meta:${user.id}`, MAX_EXPORTS * 4).allowed) return { ok: false };
   const where = and(eq(cloudSnapshots.id, id), eq(cloudSnapshots.userId, user.id));
   if (text(meta.exportKey, 64)) {
     // Another row may already hold this key (uploaded twice in the past).

@@ -58,7 +58,9 @@ export function voiceStats(captions: readonly string[]): VoiceStats {
 // exemplar before it is shared.
 export function scrubCaption(text: string): string {
   return text
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
+    // Optional domain: a long run without one is consumed once, not retried
+    // from every character (quadratic time).
+    .replace(/[\w.+-]+(@[\w-]+\.[\w.-]+)?/g, (m: string, domain?: string) => (domain ? '[email]' : m))
     .replace(/(?<![\w.])@[A-Za-z0-9._]{2,30}/g, '@[account]')
     .replace(/https?:\/\/\S+|www\.\S+/gi, '[link]')
     // Nine digits or more, so dates and film speeds ("2026-11-20", "Portra 400") stay.

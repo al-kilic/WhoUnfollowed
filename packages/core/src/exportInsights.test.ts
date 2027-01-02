@@ -6,6 +6,13 @@ import { readFullExport } from './exportFull.js';
 import { AUDIENCE, INTERACTIONS, REACH, cell, post, reel, story } from './exportInsights.fixtures.js';
 
 describe('insightNumber / insightShares', () => {
+  it('stays fast on long runs of spaces', () => {
+    const start = performance.now();
+    expect(insightShares(' '.repeat(200_000))).toEqual([]);
+    expect(insightShares(`,${' '.repeat(200_000)}x`)).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('reads Meta number strings', () => {
     expect(insightNumber('1,234')).toBe(1234);
     expect(insightNumber('12.5%')).toBe(12.5);

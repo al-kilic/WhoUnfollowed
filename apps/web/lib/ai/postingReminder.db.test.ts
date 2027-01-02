@@ -18,7 +18,7 @@ describe.skipIf(!run)('posting-day reminders on Postgres', () => {
     const [u] = await dbmod.db.insert(schema.users).values({ email: `posting-test-${Date.now()}-${ids.length}@example.test`, passwordHash: 'x' }).returning({ id: schema.users.id });
     const id = u!.id;
     ids.push(id);
-    await dbmod.db.insert(schema.profiles).values({ userId: id, ...(opts.pro ? { lifetimePurchasedAt: new Date('2026-01-01') } : {}) }).onConflictDoNothing();
+    await dbmod.db.insert(schema.profiles).values({ userId: id, ...(opts.pro ? { subscriptionStatus: 'active' as const, stripeSubscriptionId: `sub_test_${id}`, currentPeriodEnd: new Date('2026-12-26') } : {}) }).onConflictDoNothing();
     await dbmod.db.insert(schema.aiProfiles).values({ userId: id, postingReminder: opts.on, postingDays: opts.days, postingRemindedFor: opts.sentFor ?? null });
     return id;
   }

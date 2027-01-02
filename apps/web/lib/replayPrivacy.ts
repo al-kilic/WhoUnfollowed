@@ -8,9 +8,10 @@
 export const REPLAY_MASK = 'rr-mask';
 export const REPLAY_BLOCK = 'rr-block';
 
-// Pages that show anything from an export, an account or Pro AI. Old pages
-// that only redirect are listed too, so nothing leaks before the redirect.
-const PRIVATE_PATH = /^(?:\/(?:es|pt))?\/(?:app|results|diff|welcome|dashboard|history|account|coach|settings)(?:\/|$)/;
+// Pages that show anything from an export, an account or Pro AI (verify-email
+// prints the member's address). Old pages that only redirect are listed too,
+// so nothing leaks before the redirect.
+const PRIVATE_PATH = /^(?:\/(?:es|pt))?\/(?:app|results|diff|welcome|dashboard|history|account|coach|settings|verify-email)(?:\/|$)/;
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PATH.test(pathname);

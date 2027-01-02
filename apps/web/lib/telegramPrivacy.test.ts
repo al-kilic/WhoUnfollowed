@@ -12,6 +12,18 @@ describe('maskEmail', () => {
 });
 
 describe('redactEmails', () => {
+  it('masks emails glued together and leaves text without one alone', () => {
+    expect(redactEmails('a@b.co%cd@gmail.com')).not.toContain('cd@');
+    expect(redactEmails('100% off, a.b-c x@nodot')).toBe('100% off, a.b-c x@nodot');
+  });
+
+  it('stays fast on a long run without an email', () => {
+    const run = '%'.repeat(200_000);
+    const start = performance.now();
+    expect(redactEmails(run)).toBe(run);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('masks every address in a message, escaped or not', () => {
     expect(redactEmails('From: Jane &lt;jane.doe+ig@gmail.com&gt; and bob@acme.io'))
       .toBe('From: Jane &lt;j•••@gmail.com&gt; and b•••@a•••.io');

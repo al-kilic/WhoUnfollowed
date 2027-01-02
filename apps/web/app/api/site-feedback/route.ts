@@ -35,8 +35,9 @@ export async function POST(req: Request) {
   const mail = await sendEmail({ to: NOTIFY_EMAIL, subject: fb.subject, html, text, ...(f.email ? { replyTo: f.email } : {}) });
   if (!mail.ok) console.error('[site-feedback] email notify failed');
 
-  // The message itself is in the inbox email above; Telegram gets a pointer.
-  const tg = [`💬 <b>${escapeTelegramHtml(fb.subject)}</b>`, ...fb.lines.slice(1).map(([k, v]) => `${k}: ${escapeTelegramHtml(v)}`), `Message: ${textPointer(f.message, 'your inbox')}`];
+  // The message and the "Where" note are the visitor's own words: they are in
+  // the inbox email above, Telegram gets a pointer.
+  const tg = [`💬 <b>${escapeTelegramHtml(fb.subject)}</b>`, ...fb.lines.slice(1).filter(([k]) => k !== 'Where').map(([k, v]) => `${k}: ${escapeTelegramHtml(v)}`), `Message: ${textPointer(f.message, 'your inbox')}`];
   const sent = await sendTelegramMessage(tg.join('\n'), 'inbox');
   if (!sent.ok) console.error('[site-feedback] telegram notify failed');
 

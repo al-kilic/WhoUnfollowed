@@ -110,12 +110,15 @@ export function insightNumber(v: unknown): number | null {
 export function insightShares(v: unknown): PlaceShare[] {
   if (typeof v !== 'string') return [];
   const out: PlaceShare[] = [];
-  for (const part of v.split(/,\s*(?=[^,]+:\s*\d)/)) {
-    const m = /^\s*(.+?):\s*(\d+(?:\.\d+)?)%\s*$/.exec(part);
-    if (!m) continue;
-    const name = m[1]!.trim();
+  // Split at the last colon rather than with one regex: long runs of spaces in
+  // a damaged file made that take quadratic time.
+  for (const part of v.split(/,(?=[^,]+:\s*\d)/)) {
+    const colon = part.lastIndexOf(':');
+    const m = /^(\d+(?:\.\d+)?)%$/.exec(part.slice(colon + 1).trim());
+    if (colon < 1 || !m) continue;
+    const name = part.slice(0, colon).trim();
     if (!/^[\p{L}][\p{L}\p{M} .'-]{0,39}$/u.test(name)) continue;
-    out.push({ name, pct: Number(m[2]) });
+    out.push({ name, pct: Number(m[1]) });
   }
   return out;
 }

@@ -29,6 +29,11 @@ describe.skipIf(!run)('memory 2E on Postgres', () => {
     data = await import('./memoryData');
     const [u] = await dbmod.db.insert(schema.users).values({ email: `memory2e-test-${Date.now()}@example.test`, passwordHash: 'x' }).returning({ id: schema.users.id });
     userId = u!.id;
+    // Only an active subscriber with this month's allowance may use AI. Routes
+    // grant it in guard.ts, which this test does not go through.
+    const periodEnd = new Date(Date.now() + 30 * 86_400_000);
+    await dbmod.db.insert(schema.profiles).values({ userId, subscriptionStatus: 'active', stripeSubscriptionId: `sub_test_${userId}`, currentPeriodEnd: periodEnd });
+    await (await import('./allowance')).ensureGrants(userId, { plan: 'monthly', periodEnd });
     await dbmod.db.insert(schema.aiProfiles).values({ userId, memoryV2At: new Date() });
   });
   afterAll(async () => {

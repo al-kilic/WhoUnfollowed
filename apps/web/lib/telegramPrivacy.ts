@@ -27,11 +27,13 @@ export function maskEmail(email: string): string {
   return `${head}@${domain[0]}${dot}${domain.slice(tld)}`;
 }
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+// The domain is optional so that a long run without one is consumed once. With
+// it required, the search restarts at every character (quadratic time).
+const EMAIL_RE = /[A-Za-z0-9._%+-]+(@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})?/g;
 
 // Masks every email address in a message, so no caller can leak one.
 export function redactEmails(text: string): string {
-  return text.replace(EMAIL_RE, (m) => maskEmail(m));
+  return text.replace(EMAIL_RE, (m: string, domain?: string) => (domain ? maskEmail(m) : m));
 }
 
 // The first characters of an id, enough to find the row in the admin panel.

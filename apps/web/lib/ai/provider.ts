@@ -14,12 +14,10 @@ import Anthropic from '@anthropic-ai/sdk';
 const TIMEOUT_MS = 120_000;
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
-// OpenRouter fallback only: hosts based in the US or EU that keep nothing and
-// don't train on it. Slugs from openrouter.ai/api/v1/providers (checked 2026-11-11).
-export const ALLOWED_HOSTS = [
-  'together', 'fireworks', 'deepinfra', 'google-vertex', 'cloudflare', 'amazon-bedrock', 'azure',
-  'nebius', 'mistral', 'parasail', 'baseten', 'coreweave', 'crusoe', 'modal', 'venice', 'novita',
-] as const;
+// The only hosts OpenRouter may pass a request to. The privacy policy names
+// these three, so a change here needs a policy change in every language.
+// Checked 2027-01-02: all three serve both models below.
+export const ALLOWED_HOSTS = ['google-vertex', 'amazon-bedrock', 'azure'] as const;
 
 // USD per million tokens (Anthropic list prices, checked 2026-11-19).
 const PRICES: Record<string, { in: number; out: number; cacheRead: number; cacheWrite: number }> = {

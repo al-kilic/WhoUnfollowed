@@ -51,6 +51,18 @@ describe('voiceStats', () => {
 });
 
 describe('scrubCaption', () => {
+  it('removes every email, also ones glued together', () => {
+    expect(scrubCaption('a@b.co+c@d.co')).not.toMatch(/@[bd]/);
+    expect(scrubCaption('1+1 a.b-c x@nodot')).toBe('1+1 a.b-c x@nodot');
+  });
+
+  it('stays fast on a long run without an email', () => {
+    const run = '+'.repeat(200_000);
+    const start = performance.now();
+    expect(scrubCaption(run)).toBe(run);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('removes handles, links, emails and phone numbers but keeps dates and film speeds', () => {
     const s = scrubCaption('With @ana.frames and @joao_lx, see https://x.co/a or mail me@site.pt or call +351 912 345 678. Portra 400, 2026-11-20.');
     expect(s).not.toMatch(/ana\.frames|joao_lx|x\.co|me@site|912/);
