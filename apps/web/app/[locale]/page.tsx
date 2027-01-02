@@ -30,21 +30,21 @@ const SEO_META: Record<AppLocale, { title: string; description: string; appDescr
     description:
       'Open-source Instagram follower and unfollower tracker. See who unfollowed you or doesn\'t follow back, from your official data export. No password.',
     appDescription:
-      'Privacy-first, open-source follower analysis for Instagram, Threads and TikTok. Upload your official data export to see who doesn\'t follow you back, free and without an account. Save snapshots over time to see who unfollowed. Pro AI adds a coach that remembers your account, drafts posts in your voice, checks a post before you share it and plans your week. No password required.',
+      'Privacy-first, open-source follower analysis for Instagram, Threads and TikTok. Upload your official data export to see who doesn\'t follow you back, free and without an account. Save snapshots over time to see who unfollowed. Pro AI adds an AI coach that answers from your own numbers, drafts posts in your voice, checks a post before you share it and plans your week. No password required.',
   },
   es: {
     title: '¿Quién te dejó de seguir en Instagram? Compruébalo gratis',
     description:
       'Descubre quién no te sigue de vuelta en Instagram, Threads o TikTok con tu export oficial de datos. Código abierto, procesado en tu navegador. Sin contraseña.',
     appDescription:
-      'Análisis de seguidores de Instagram, Threads y TikTok que respeta tu privacidad, de código abierto. Sube tu export oficial de datos para ver quién no te sigue de vuelta, gratis y sin cuenta. Guarda snapshots con el tiempo para ver quién te dejó de seguir. Pro AI añade un coach que recuerda tu cuenta, escribe borradores con tu voz, revisa un post antes de publicarlo y planifica tu semana. Sin contraseña.',
+      'Análisis de seguidores de Instagram, Threads y TikTok que respeta tu privacidad, de código abierto. Sube tu export oficial de datos para ver quién no te sigue de vuelta, gratis y sin cuenta. Guarda snapshots con el tiempo para ver quién te dejó de seguir. Pro AI añade un coach con IA que responde con tus cifras, escribe borradores con tu voz, revisa un post antes de publicarlo y planifica tu semana. Sin contraseña.',
   },
   pt: {
     title: 'Quem Deixou de te Seguir no Instagram? Confira Grátis',
     description:
       'Veja quem não te segue de volta no Instagram, no Threads ou no TikTok com seu export oficial de dados. Código aberto, processado no seu navegador. Sem senha.',
     appDescription:
-      'Análise de seguidores do Instagram, do Threads e do TikTok com privacidade em primeiro lugar, de código aberto. Envie seu export oficial de dados para ver quem não te segue de volta, grátis e sem conta. Guarde snapshots ao longo do tempo para ver quem deixou de te seguir. O Pro AI adiciona um coach que lembra da sua conta, escreve rascunhos com a sua voz, revisa um post antes de você publicar e planeja a sua semana. Sem senha.',
+      'Análise de seguidores do Instagram, do Threads e do TikTok com privacidade em primeiro lugar, de código aberto. Envie seu export oficial de dados para ver quem não te segue de volta, grátis e sem conta. Guarde snapshots ao longo do tempo para ver quem deixou de te seguir. O Pro AI adiciona um coach com IA que responde com seus números, escreve rascunhos com a sua voz, revisa um post antes de você publicar e planeja a sua semana. Sem senha.',
   },
 };
 
@@ -135,7 +135,7 @@ export default async function HomePage({ params }: PageProps) {
       'Who doesn\'t follow you back, free and without an account',
       'Follower diff and comparison: who unfollowed you between exports',
       'CSV export',
-      'Pro AI: a coach that remembers your account',
+      'Pro AI: an AI coach that answers from your own numbers',
       'Pro AI: drafts captions and carousels in your voice',
       'Pro AI: checks a post before you share it',
       'Pro AI: a posting plan around your best days, with reminders',

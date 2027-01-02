@@ -37,7 +37,7 @@ const EN: ThreadsPageContent = {
   headline: 'Who unfollowed you on Threads?',
   headlineItalic: 'Find out without your password.',
   intro:
-    "WhoUnfollowed reads the official Threads data export that Meta gives you and shows who doesn't follow you back on Threads. Save snapshots over time to see exactly who unfollowed you. It runs entirely in your browser, needs no login, and the code is open source.",
+    "WhoUnfollowed reads the official Threads data export that Meta gives you and shows who doesn't follow you back on Threads. Upload a newer one later and you see the name of everyone who unfollowed you. It runs entirely in your browser, needs no login, and the code is open source.",
   uploadCta: 'Upload your Threads ZIP',
   stats: [
     { value: '0', label: 'passwords asked' },
@@ -49,7 +49,7 @@ const EN: ThreadsPageContent = {
   whatItems: [
     { title: "Who doesn't follow you back", body: 'Every Threads account you follow that does not follow you, with the date you followed them.' },
     { title: 'Fans and mutuals', body: "People who follow you that you don't follow back, and everyone you follow each other with." },
-    { title: 'Who unfollowed you', body: 'Upload a newer export later and compare snapshots to see exactly who left. A free account keeps two exports; Pro AI keeps every one and shows the names.' },
+    { title: 'Who unfollowed you', body: 'Upload a newer export later and see who left in between. A free account keeps two exports; Pro AI keeps every one and shows the names.' },
     { title: 'Kept apart from Instagram', body: 'Threads and Instagram snapshots never mix. Radar, history, and comparisons stay per app.' },
   ],
   stepsEyebrow: 'HOW TO EXPORT',
@@ -88,7 +88,7 @@ const ES: ThreadsPageContent = {
   headline: '¿Quién te dejó de seguir en Threads?',
   headlineItalic: 'Descúbrelo sin tu contraseña.',
   intro:
-    'WhoUnfollowed lee el export oficial de datos de Threads que Meta te da y te muestra quién no te sigue de vuelta en Threads. Guarda snapshots con el tiempo para ver exactamente quién te dejó de seguir. Funciona por completo en tu navegador, no necesita inicio de sesión y el código es abierto.',
+    'WhoUnfollowed lee el export oficial de datos de Threads que Meta te da y te muestra quién no te sigue de vuelta en Threads. Sube uno más nuevo después y ves el nombre de quien te dejó de seguir. Funciona por completo en tu navegador, no necesita inicio de sesión y el código es abierto.',
   uploadCta: 'Sube tu ZIP de Threads',
   stats: [
     { value: '0', label: 'contraseñas pedidas' },
@@ -100,7 +100,7 @@ const ES: ThreadsPageContent = {
   whatItems: [
     { title: 'Quién no te sigue de vuelta', body: 'Cada cuenta de Threads que sigues y no te sigue, con la fecha en que la empezaste a seguir.' },
     { title: 'Fans y mutuos', body: 'Quienes te siguen y tú no sigues, y todas las cuentas con las que se siguen mutuamente.' },
-    { title: 'Quién te dejó de seguir', body: 'Sube un export más reciente y compara snapshots para ver exactamente quién se fue. Una cuenta gratis guarda dos exports; Pro AI guarda todos y muestra los nombres.' },
+    { title: 'Quién te dejó de seguir', body: 'Sube un export más reciente y mira quién se fue en ese tiempo. Una cuenta gratis guarda dos exports; Pro AI guarda todos y muestra los nombres.' },
     { title: 'Separado de Instagram', body: 'Los snapshots de Threads e Instagram nunca se mezclan. Radar, historial y comparaciones van por app.' },
   ],
   stepsEyebrow: 'CÓMO EXPORTAR',
@@ -139,7 +139,7 @@ const PT: ThreadsPageContent = {
   headline: 'Quem deixou de te seguir no Threads?',
   headlineItalic: 'Descubra sem sua senha.',
   intro:
-    'O WhoUnfollowed lê o export oficial de dados do Threads que a Meta te fornece e mostra quem não te segue de volta no Threads. Guarde snapshots ao longo do tempo para ver exatamente quem deixou de te seguir. Roda inteiramente no seu navegador, não precisa de login e o código é aberto.',
+    'O WhoUnfollowed lê o export oficial de dados do Threads que a Meta te fornece e mostra quem não te segue de volta no Threads. Envie um mais novo depois e veja o nome de quem deixou de te seguir. Roda inteiramente no seu navegador, não precisa de login e o código é aberto.',
   uploadCta: 'Envie seu ZIP do Threads',
   stats: [
     { value: '0', label: 'senhas pedidas' },
@@ -151,7 +151,7 @@ const PT: ThreadsPageContent = {
   whatItems: [
     { title: 'Quem não te segue de volta', body: 'Cada conta do Threads que você segue e não te segue, com a data em que você começou a seguir.' },
     { title: 'Fãs e mútuos', body: 'Quem te segue e você não segue de volta, e todo mundo com quem vocês se seguem.' },
-    { title: 'Quem deixou de te seguir', body: 'Envie um export mais recente depois e compare snapshots para ver exatamente quem saiu. Uma conta grátis guarda dois exports; o Pro AI guarda todos e mostra os nomes.' },
+    { title: 'Quem deixou de te seguir', body: 'Envie um export mais recente depois e veja quem saiu nesse tempo. Uma conta grátis guarda dois exports; o Pro AI guarda todos e mostra os nomes.' },
     { title: 'Separado do Instagram', body: 'Os snapshots do Threads e do Instagram nunca se misturam. Radar, histórico e comparações ficam por app.' },
   ],
   stepsEyebrow: 'COMO EXPORTAR',

@@ -122,15 +122,15 @@ describe('what the screens get', () => {
   });
 });
 
-describe('margin at full use (spec: at least 50% on plans)', () => {
+describe('margin at full use (spec: 50% on plans; yearly $59 accepted below it, founder 2027-01-02)', () => {
   it('monthly $9.99 keeps 73% or more', () => {
     expect(marginAtFullUse(netAfterStripe(9.99), MONTHLY_ALLOWANCE_USD)).toBeGreaterThanOrEqual(0.73);
   });
-  it('yearly $69 at launch keeps 50% or more', () => {
-    expect(marginAtFullUse(netAfterStripe(69) / 12, MONTHLY_ALLOWANCE_USD)).toBeGreaterThanOrEqual(0.5);
+  it('yearly $59 keeps 47%', () => {
+    expect(marginAtFullUse(netAfterStripe(59) / 12, MONTHLY_ALLOWANCE_USD)).toBeGreaterThanOrEqual(0.46);
   });
-  it('a $4.99 refill keeps about 44% alone and about 50% with yearly', () => {
+  it('a $4.99 refill keeps about 44% alone and about 46% with yearly', () => {
     expect(marginAtFullUse(netAfterStripe(4.99), REFILL_USD)).toBeGreaterThanOrEqual(0.43);
-    expect(marginAtFullUse(netAfterStripe(69) / 12 + netAfterStripe(4.99), MONTHLY_ALLOWANCE_USD + REFILL_USD)).toBeGreaterThanOrEqual(0.49);
+    expect(marginAtFullUse(netAfterStripe(59) / 12 + netAfterStripe(4.99), MONTHLY_ALLOWANCE_USD + REFILL_USD)).toBeGreaterThanOrEqual(0.45);
   });
 });

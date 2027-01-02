@@ -16,6 +16,7 @@ import { localizedPathname } from '@/i18n/localizedPathname';
 import { checkRateLimit, clientIpFromXff } from '@/lib/auth/rate-limit';
 import { checkoutConsent } from '@/lib/checkoutConsent';
 import { checkoutDiscount } from '@/lib/launchOffers';
+import { firstMonthCoupon } from '@/lib/firstMonth';
 import { createCheckoutSession } from '@/lib/checkoutSession';
 import { checkoutCancelPath } from '@/lib/checkoutReturn';
 
@@ -121,6 +122,13 @@ async function proAiCheckout(body: Record<string, unknown>): Promise<NextRespons
     if (offer) {
       params.discounts = [{ coupon: offer.coupon }];
       metadata.offer = offer.offer;
+    } else if (interval === 'monthly') {
+      // People who had an account before the offer: first month $4.99.
+      const coupon = await firstMonthCoupon(user);
+      if (coupon) {
+        params.discounts = [{ coupon }];
+        metadata.offer = 'first_month';
+      }
     }
   } else if (typeof body.email === 'string') {
     // Buy-first with a known email: reuse that Stripe customer, and refuse a

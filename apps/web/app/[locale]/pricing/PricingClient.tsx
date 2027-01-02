@@ -1,98 +1,95 @@
 'use client';
 
 import { useState } from 'react';
-import { getPathname } from '@/i18n/navigation';
+import { getPathname, Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
-import { PRO_AI_PRICE_USD, PRO_AI_YEARLY_SAVE_PCT, TOPUP_PRICE_USD, TOPUP_VALID_MONTHS } from '@/lib/pricing';
-import { startCheckout, type CheckoutPlan } from '@/lib/checkoutClient';
+import { FIRST_MONTH_PRICE_USD, PRO_AI_PRICE_USD, PRO_AI_YEARLY_SAVE_PCT, type ProAiInterval } from '@/lib/pricing';
+import { startCheckout } from '@/lib/checkoutClient';
 import { openBillingPortal } from '@/lib/billingPortalClient';
+import { track } from '@/lib/analytics';
 import { getStudioContent } from '@/components/studio/studio.content';
 import { getYouContent } from '@/components/studio/you/you.content';
 import type { PricingContent } from './content';
-import type { PricingMore } from './pricingMore.content';
+import type { PricingFaqItem } from './faq';
 import { fillTemplate } from './fill';
-import { FreeCard, ProCard, type Billing } from './PricingCards';
-import { PricingPrivacy, PricingFaq } from './PricingExtras';
-import { PricingPerks } from './PricingPerks';
+import { FollowerOrbit } from './FollowerOrbit';
+import { UpgradeCard, type CardMode } from './UpgradeCard';
+import { PricingExamples } from './PricingExamples';
 import { PricingCompare } from './PricingCompare';
+import { PricingFaq } from './PricingMore';
 import { PricingSticky } from './PricingSticky';
 
 interface Props {
   userEmail: string | null;
   paymentsEnabled: boolean;
   // A Pro AI subscriber: Manage billing instead of the buy button.
-  isPro?: boolean;
+  isSubscriber?: boolean;
+  // Had an account before the offer: the first month is $4.99 (lib/firstMonth.ts).
+  firstMonth?: boolean;
+  // Opened from a link that quoted the monthly price.
+  monthlyFirst?: boolean;
   // Old one-time Pro unlock still running: show the upgrade note.
   isLegacyPro?: boolean;
   // Lifetime is no longer sold; people who own it see a note, not a buy button.
   isLifetimeMember?: boolean;
   content: PricingContent;
-  more: PricingMore;
-  faq: { q: string; a: string }[];
+  faq: PricingFaqItem[];
   locale: AppLocale;
 }
 
-export { fillTemplate };
-
-// /pricing in the homepage's look (Nov 2026): Free and Pro AI, monthly or
-// yearly. Prices come from lib/pricing.ts.
-export function PricingClient({ userEmail, paymentsEnabled, isPro = false, isLegacyPro = false, isLifetimeMember = false, content, more, faq, locale }: Props) {
-  const [billing, setBilling] = useState<Billing>('yearly');
-  const [loading, setLoading] = useState<CheckoutPlan | 'portal' | null>(null);
+// /pricing (Jan 2027): one product, Pro AI, sold as the upgrade from the free
+// check. Every block fits one window (e2e/pricing.spec.ts measures it). Prices
+// come from lib/pricing.ts.
+export function PricingClient({ userEmail, paymentsEnabled, isSubscriber = false, firstMonth = false, monthlyFirst = false, isLegacyPro = false, isLifetimeMember = false, content: c, faq, locale }: Props) {
+  const [billing, setBilling] = useState<ProAiInterval>(firstMonth || monthlyFirst ? 'monthly' : 'yearly');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const mode: CardMode = isSubscriber ? 'subscriber' : isLifetimeMember ? 'lifetime' : paymentsEnabled ? 'buy' : 'beta';
 
-  async function buy() {
-    const plan: CheckoutPlan = billing === 'yearly' ? 'pro_ai_yearly' : 'pro_ai_monthly';
+  async function go(start: () => Promise<boolean>) {
+    setBusy(true); setError(null);
+    if (!(await start())) { setError(c.errorGeneric); setBusy(false); }
+  }
+  function buy() {
     if (!paymentsEnabled) { window.location.href = getPathname({ href: userEmail ? '/app' : '/signup', locale }); return; }
-    setLoading(plan); setError(null);
-    if (!(await startCheckout({ plan, placement: 'pricing', locale }))) { setError(content.errorGeneric); setLoading(null); }
-  }
-  async function manage() {
-    setLoading('portal'); setError(null);
-    if (!(await openBillingPortal(locale))) { setError(content.errorGeneric); setLoading(null); }
+    void go(() => startCheckout({ plan: billing === 'yearly' ? 'pro_ai_yearly' : 'pro_ai_monthly', placement: 'pricing', locale }));
   }
 
-  const up = getStudioContent(locale).upgradePro;
-  // Perk buttons and the phone bar only for people who can buy Pro AI here.
-  const canBuy = !isPro && !isLifetimeMember;
-  const refill = fillTemplate(content.topupNoteTemplate, { price: `$${TOPUP_PRICE_USD}`, months: TOPUP_VALID_MONTHS });
+  const price = `$${PRO_AI_PRICE_USD[billing]} ${billing === 'yearly' ? c.card.perYear : c.card.perMonth}`;
+  // The offer is on monthly only, and always says what comes after it.
+  const firstPrices = { first: `$${FIRST_MONTH_PRICE_USD}`, price: `$${PRO_AI_PRICE_USD.monthly}` };
+  const first = firstMonth && billing === 'monthly';
   return (
     <main id="top">
-      <section className="sec pr-sec">
+      <section className="pu-sec pu-top">
         <div className="wrap">
-          <div className="sec-head c">
-            {!paymentsEnabled && <span className="pill acc">{content.betaBadge}</span>}
-            {isLegacyPro && <span className="pill acc pr-wrap">{up.title}. {getYouContent(locale).upgradeProBody}</span>}
-            <h1 className="pr-h1">{content.headline}</h1>
-            <p>{content.subhead}</p>
-          </div>
-          {paymentsEnabled && (
-            <div className="bill" role="group" aria-label={content.proLabel}>
-              {(['monthly', 'yearly'] as const).map((b) => (
-                <button key={b} type="button" aria-pressed={billing === b} onClick={() => setBilling(b)}>
-                  {b === 'yearly' ? content.yearly : content.monthly}
-                  {b === 'yearly' && <span className="save">{fillTemplate(content.savePctTemplate, { pct: PRO_AI_YEARLY_SAVE_PCT })}</span>}
-                </button>
-              ))}
+          {!paymentsEnabled && <p className="pu-notice">{c.betaBadge}</p>}
+          {isLegacyPro && <p className="pu-notice">{getStudioContent(locale).upgradePro.title}. {getYouContent(locale).upgradeProBody}</p>}
+          {firstMonth && !isLegacyPro && <p className="pu-notice">{fillTemplate(c.first.notice, firstPrices)}</p>}
+          <div className="pu-hero">
+            <div className="pu-intro">
+              <h1>{c.headline}</h1>
+              <p className="pu-lead">{c.subhead}</p>
+              <p className="pu-free">{c.freeAsk} <Link href="/" onClick={() => track('pricing-use-free-clicked')}>{c.freeCta}</Link></p>
+              <FollowerOrbit alt={c.orbitAlt} label={c.unfollowed} />
             </div>
-          )}
-          <div id="plans" className="plans">
-            <FreeCard c={content} m={more} />
-            <ProCard
-              c={content} m={more} billing={billing} paymentsEnabled={paymentsEnabled} userEmail={userEmail} isPro={isPro}
-              isLifetimeMember={isLifetimeMember} loading={loading} error={error} onBuy={() => void buy()} onManage={() => void manage()}
-            />
+            <UpgradeCard c={c} mode={mode} billing={billing} onBilling={setBilling} busy={busy} error={error} signedIn={!!userEmail} firstMonth={firstMonth}
+              onBuy={buy} onManage={() => void go(() => openBillingPortal(locale))} />
           </div>
         </div>
       </section>
-      <PricingPerks m={more} cta={content.ctaProAi} onBuy={() => void buy()} showBuy={canBuy} />
-      <PricingCompare m={more} refill={refill} />
-      <PricingPrivacy c={content} />
-      <PricingFaq title={content.faqTitle} faq={faq} />
-      {canBuy && paymentsEnabled && (
-        <PricingSticky label={content.ctaProAi} price={`$${PRO_AI_PRICE_USD[billing]} ${billing === 'yearly' ? content.perYearShort : content.perMonthShort}`}
-          note={more.stickyNote} disabled={loading !== null} onBuy={() => void buy()} />
+      <PricingExamples c={c} />
+      <PricingCompare c={c.compare} />
+      <PricingFaq title={c.faqTitle} faq={faq} />
+      {mode === 'buy' && (
+        <section className="pu-end" id="pu-end">
+          <h2>{c.endTitle}</h2>
+          <p>{first ? `${fillTemplate(c.first.bar, firstPrices)}. ${fillTemplate(c.first.note, firstPrices)}` : fillTemplate(c.endNote, { price })}</p>
+          <button type="button" className="btn pu-btn" disabled={busy} onClick={buy}>{busy ? c.redirecting : c.upgrade}</button>
+        </section>
       )}
+      {mode === 'buy' && <PricingSticky label={busy ? c.redirecting : c.ctaShort} price={`$${first ? FIRST_MONTH_PRICE_USD : PRO_AI_PRICE_USD[billing]}`} per={first ? c.first.bar.replace('{first}', '').trim() : billing === 'yearly' ? c.card.perYear : c.card.perMonth}
+        save={billing === 'yearly' ? fillTemplate(c.card.save, { pct: PRO_AI_YEARLY_SAVE_PCT }) : null} note={first ? fillTemplate(c.first.then, firstPrices) : c.cancelNote} disabled={busy} onBuy={buy} />}
     </main>
   );
 }

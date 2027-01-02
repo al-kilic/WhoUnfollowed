@@ -19,11 +19,11 @@ describe('launch pricing', () => {
 });
 
 describe('Pro AI prices', () => {
-  it('is $9.99 a month or $69 a year, whatever the date', () => {
-    expect(PRO_AI_PRICE_USD).toEqual({ monthly: 9.99, yearly: 69 });
-    expect(PRO_AI_YEARLY_SAVE_PCT).toBe(42);
+  it('is $9.99 a month or $59 a year, whatever the date', () => {
+    expect(PRO_AI_PRICE_USD).toEqual({ monthly: 9.99, yearly: 59 });
+    expect(PRO_AI_YEARLY_SAVE_PCT).toBe(51);
   });
-  it('is $4 a month and $45 a year for early Lifetime members', () => {
-    expect(earlyLifetimePrices()).toEqual({ monthly: 4, yearly: 45 });
+  it('is $4 a month and $38.48 a year for early Lifetime members', () => {
+    expect(earlyLifetimePrices()).toEqual({ monthly: 4, yearly: 38.48 });
   });
 });

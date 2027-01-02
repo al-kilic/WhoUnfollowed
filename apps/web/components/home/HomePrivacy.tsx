@@ -10,7 +10,7 @@ export function HomePrivacy({ c }: { c: HomeCopy['privacy'] }) {
   return (
     <section className="sec" id="privacy" style={{ paddingTop: 0 }}>
       <div className="wrap">
-        <div className="sec-head rv"><span className="lab">{c.lab}</span><h2>{c.h2} <span style={{ color: 'var(--accent)' }}>{c.never}</span></h2></div>
+        <div className="sec-head rv"><span className="lab">{c.lab}</span><h2>{c.h2} <span style={{ color: 'var(--accent)' }}>{c.never}</span></h2><p>{c.why}</p></div>
         <div className="priv-wrap"><div className="priv-aura" aria-hidden="true"><i /><i /><i /></div><div className="priv rv" id="priv"><div className="priv-in">
           <div className="side them">
             <div className="who"><Ic n="x" s={16} style={{ color: 'var(--bad)' }} /><span>{c.them}</span></div>

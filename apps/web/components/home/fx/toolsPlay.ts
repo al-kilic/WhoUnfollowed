@@ -18,11 +18,11 @@ function playResults(x: FxCtx, sc: SceneEl) {
   const stampAll = (list: HTMLElement[], t0: number) => list.forEach((r, i) => play(x, sc, () => {
     r.classList.add('stamped'); sn++; if (sorted) sorted.textContent = String(Math.min(23, Math.round((sn * 23) / rows.length)));
   }, t0 + i * 260));
-  const ghosts = rows.filter((r) => (r.dataset.t ?? '').includes('ghost')), rest = rows.filter((r) => !(r.dataset.t ?? '').includes('ghost'));
-  play(x, sc, () => filterRows(x, sc, 'ghost'), 1300);
-  stampAll(ghosts, 1900);
-  play(x, sc, () => filterRows(x, sc, 'all'), 1900 + ghosts.length * 260 + 500);
-  stampAll(rest, 1900 + ghosts.length * 260 + 900);
+  const olds = rows.filter((r) => (r.dataset.t ?? '').includes('old')), rest = rows.filter((r) => !(r.dataset.t ?? '').includes('old'));
+  play(x, sc, () => filterRows(x, sc, 'old'), 1300);
+  stampAll(olds, 1900);
+  play(x, sc, () => filterRows(x, sc, 'all'), 1900 + olds.length * 260 + 500);
+  stampAll(rest, 1900 + olds.length * 260 + 900);
 }
 
 function playRadar(x: FxCtx, sc: SceneEl) {

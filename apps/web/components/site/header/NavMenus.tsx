@@ -27,7 +27,7 @@ export function NavMenus({ c, open, setOpen }: {
           <Link className="ml" role="menuitem" href="/privacy" onClick={close}>{c.privTitle}</Link>
         </div>
       </div>
-      <Link className="nb" href="/#coach"><span>{c.coach}</span><span className="chip">{c.proAi}</span></Link>
+      <Link className="nb" href="/instagram-coach"><span>{c.coach}</span><span className="chip">{c.proAi}</span></Link>
       <Link className="nb" href="/pricing">{c.pricing}</Link>
       <div className={`ni${open === 'guides' ? ' open' : ''}`}>
         <button className="nb" type="button" aria-haspopup="true" aria-expanded={open === 'guides'} onClick={toggle('guides')}><span>{c.guides}</span><Ic n="ch" className="ch" /></button>

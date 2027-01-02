@@ -68,6 +68,7 @@ export interface StudioContent {
     perMonth: (price: string) => string;
     perYear: (price: string) => string;
     yearlyNote: (perMonth: string) => string;
+    firstMonth: (first: string) => string;
     cancel: string;
     privacy: string;
     start: string;
@@ -140,9 +141,9 @@ const EN: StudioContent = {
   sheet: {
     eyebrow: 'PRO AI',
     titles: {
-      radar: 'See the full Radar',
-      history: 'See who left between your checks',
-      coach: 'Get a coach that knows your account',
+      radar: 'See how you grow and what to fix first',
+      history: 'See the name of everyone who left',
+      coach: 'Get answers from your own numbers',
       create: 'Write posts in your own voice',
       plan: 'Get your 30-day post plan',
       ask: 'Ask your coach anything',
@@ -154,15 +155,16 @@ const EN: StudioContent = {
     leftCount: (n) => `${n} people left between your two exports. See every name, and who leaves next time.`,
     leftHidden: 'Names hidden until you upgrade',
     bullets: [
-      'Every Radar chart, fix and list unlocked',
-      'Compare any two exports and see who left',
-      'An AI coach that reads each export and plans your posts',
+      'Radar: your growth and what to fix first',
+      'The name of everyone who unfollowed you, on your phone and iPad too',
+      'An AI coach that answers from your numbers, scores your posts and plans 30 days',
     ],
     monthly: 'Monthly',
     yearly: 'Yearly',
     perMonth: (p) => `${p} a month`,
     perYear: (p) => `${p} a year`,
     yearlyNote: (m) => `About ${m} a month`,
+    firstMonth: (p) => `Your first month is ${p}`,
     cancel: 'Cancel any time.',
     privacy: 'Your followers never leave your browser. The coach only gets counts and dates, never usernames.',
     start: 'Continue to checkout',
@@ -228,9 +230,9 @@ const ES: StudioContent = {
   sheet: {
     eyebrow: 'PRO AI',
     titles: {
-      radar: 'Mira el Radar completo',
-      history: 'Mira quién se fue entre tus revisiones',
-      coach: 'Un coach que conoce tu cuenta',
+      radar: 'Mira cómo creces y qué arreglar primero',
+      history: 'Mira el nombre de todos los que se fueron',
+      coach: 'Recibe respuestas con tus propias cifras',
       create: 'Escribe publicaciones con tu propia voz',
       plan: 'Tu plan de publicaciones de 30 días',
       ask: 'Pregúntale lo que quieras a tu coach',
@@ -242,15 +244,16 @@ const ES: StudioContent = {
     leftCount: (n) => `${n} personas se fueron entre tus dos exportaciones. Mira cada nombre, y quién se va la próxima vez.`,
     leftHidden: 'Nombres ocultos hasta que mejores tu plan',
     bullets: [
-      'Todos los gráficos, arreglos y listas del Radar',
-      'Compara dos exportaciones y mira quién se fue',
-      'Un coach con IA que lee cada exportación y planifica tus publicaciones',
+      'Radar: cómo creces y qué arreglar primero',
+      'El nombre de quien te dejó de seguir, también en tu móvil y iPad',
+      'Un coach con IA que responde con tus cifras, puntúa tus posts y planifica 30 días',
     ],
     monthly: 'Mensual',
     yearly: 'Anual',
     perMonth: (p) => `${p} al mes`,
     perYear: (p) => `${p} al año`,
     yearlyNote: (m) => `Unos ${m} al mes`,
+    firstMonth: (p) => `Tu primer mes cuesta ${p}`,
     cancel: 'Cancela cuando quieras.',
     privacy: 'Tus seguidores nunca salen de tu navegador. El coach solo recibe cifras y fechas, nunca nombres de usuario.',
     start: 'Continuar al pago',
@@ -316,9 +319,9 @@ const PT: StudioContent = {
   sheet: {
     eyebrow: 'PRO AI',
     titles: {
-      radar: 'Veja o Radar completo',
-      history: 'Veja quem saiu entre suas verificações',
-      coach: 'Um coach que conhece sua conta',
+      radar: 'Veja seu crescimento e o que ajustar primeiro',
+      history: 'Veja o nome de todos que saíram',
+      coach: 'Receba respostas com seus próprios números',
       create: 'Escreva posts com a sua voz',
       plan: 'Seu plano de posts de 30 dias',
       ask: 'Pergunte o que quiser ao seu coach',
@@ -330,15 +333,16 @@ const PT: StudioContent = {
     leftCount: (n) => `${n} pessoas saíram entre as suas duas exportações. Veja cada nome, e quem sai da próxima vez.`,
     leftHidden: 'Nomes ocultos até você fazer o upgrade',
     bullets: [
-      'Todos os gráficos, ajustes e listas do Radar',
-      'Compare duas exportações e veja quem saiu',
-      'Um coach com IA que lê cada exportação e planeja seus posts',
+      'Radar: seu crescimento e o que ajustar primeiro',
+      'O nome de quem deixou de te seguir, também no celular e no iPad',
+      'Um coach com IA que responde com seus números, dá nota aos posts e planeja 30 dias',
     ],
     monthly: 'Mensal',
     yearly: 'Anual',
     perMonth: (p) => `${p} por mês`,
     perYear: (p) => `${p} por ano`,
     yearlyNote: (m) => `Cerca de ${m} por mês`,
+    firstMonth: (p) => `Seu primeiro mês custa ${p}`,
     cancel: 'Cancele quando quiser.',
     privacy: 'Seus seguidores nunca saem do seu navegador. O coach só recebe números e datas, nunca nomes de usuário.',
     start: 'Continuar para o pagamento',

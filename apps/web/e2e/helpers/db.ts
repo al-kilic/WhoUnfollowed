@@ -13,7 +13,7 @@ export interface TestUser { id: string; email: string; sessionId: string; custom
 
 const DAY = 86_400_000;
 
-export async function createUser(plan: Plan = 'none', opts: { locale?: string } = {}): Promise<TestUser> {
+export async function createUser(plan: Plan = 'none', opts: { locale?: string; createdAt?: Date } = {}): Promise<TestUser> {
   const id = randomUUID();
   const tag = id.slice(0, 8);
   const email = `e2e-${tag}@example.test`;
@@ -21,7 +21,7 @@ export async function createUser(plan: Plan = 'none', opts: { locale?: string } 
   const customerId = `cus_e2e_${tag}`;
   const subscriptionId = `sub_e2e_${tag}`;
   // Not a usable password: tests sign in with a session row instead.
-  await sql`insert into users (id, email, password_hash, email_verified_at) values (${id}, ${email}, ${'e2e-no-login'}, now())`;
+  await sql`insert into users (id, email, password_hash, email_verified_at, created_at) values (${id}, ${email}, ${'e2e-no-login'}, now(), ${opts.createdAt ?? new Date()})`;
   await sql`insert into sessions (id, user_id, expires_at) values (${sessionId}, ${id}, ${new Date(Date.now() + 30 * DAY)})`;
   const now = Date.now();
   const base = { user_id: id, locale: opts.locale ?? 'en' } as Record<string, unknown>;

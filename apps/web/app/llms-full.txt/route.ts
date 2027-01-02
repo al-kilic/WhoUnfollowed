@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
 
   const body = `# WhoUnfollowed, full text
 
-> WhoUnfollowed shows who unfollowed you and who doesn't follow you back on Instagram, Threads and TikTok, from the official data export you download yourself. No password, and the export is read in your browser. The web app is open source (AGPL-3.0) and so is the parser (MPL-2.0). Seeing who doesn't follow you back is free with no account. Pro AI (${PRO_AI_PRICE_SUMMARY}, cancel any time) adds who unfollowed you by name, every export kept, and a coach that remembers your account.
+> WhoUnfollowed shows who unfollowed you and who doesn't follow you back on Instagram, Threads and TikTok, from the official data export you download yourself. No password, and the export is read in your browser. The web app is open source (AGPL-3.0) and so is the parser (MPL-2.0). Seeing who doesn't follow you back is free with no account. Pro AI (${PRO_AI_PRICE_SUMMARY}, cancel any time) adds who unfollowed you by name, every export kept, and an AI coach that answers from your own numbers.
 
 The short index is at ${SITE_URL}/llms.txt. This file holds the full text.
 

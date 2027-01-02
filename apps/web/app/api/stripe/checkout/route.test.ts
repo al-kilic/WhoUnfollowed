@@ -35,6 +35,9 @@ vi.mock('@/lib/ai/access', () => ({ getProAiAccess }));
 const { canBuyRefill, hasPaidPlan } = vi.hoisted(() => ({ canBuyRefill: vi.fn(), hasPaidPlan: vi.fn() }));
 vi.mock('@/lib/ai/allowance', () => ({ canBuyRefill, hasPaidPlan }));
 
+const { firstMonthCoupon } = vi.hoisted(() => ({ firstMonthCoupon: vi.fn().mockResolvedValue(null) }));
+vi.mock('@/lib/firstMonth', () => ({ firstMonthCoupon }));
+
 import { POST } from './route';
 
 // Unique IP per request so tests never share the route's per-IP rate-limit bucket.
@@ -239,7 +242,7 @@ describe('POST /api/stripe/checkout (Pro AI subscription)', () => {
   });
 
   describe('launch offers', () => {
-    const offerEnv = { STRIPE_PRICE_PRO_AI_MONTHLY: 'price_pro_ai_m', STRIPE_PRICE_PRO_AI_YEARLY: 'price_pro_ai_y', PRO_AI_LAUNCH_DATE: '2026-11-20', STRIPE_COUPON_INSIDER_MONTHLY: 'co_insider', STRIPE_COUPON_YEARLY_LOYALTY: 'co_loyal' };
+    const offerEnv = { STRIPE_PRICE_PRO_AI_MONTHLY: 'price_pro_ai_m', STRIPE_PRICE_PRO_AI_YEARLY_59: 'price_pro_ai_y', PRO_AI_LAUNCH_DATE: '2026-11-20', STRIPE_COUPON_INSIDER_MONTHLY: 'co_insider', STRIPE_COUPON_YEARLY_LOYALTY: 'co_loyal' };
     beforeEach(() => {
       process.env = { ...BASE_ENV, ...offerEnv };
       validateRequest.mockResolvedValue({ user: { id: 'u1', email: 'a@b.co' } });
@@ -271,6 +274,19 @@ describe('POST /api/stripe/checkout (Pro AI subscription)', () => {
       const args = sessionsCreate.mock.calls[0]![0];
       expect(args.discounts).toBeUndefined();
       expect(args.allow_promotion_codes).toBeUndefined();
+    });
+
+    it('takes the first month down for an existing free account, monthly only', async () => {
+      profilesFindFirst.mockResolvedValue({ stripeCustomerId: null, lifetimePurchasedAt: null, subscriptionExpiresAt: null });
+      firstMonthCoupon.mockResolvedValueOnce('co_first');
+      await POST(makeRequest({ plan: 'pro_ai', billing: 'monthly', locale: 'en' }));
+      const args = sessionsCreate.mock.calls[0]![0];
+      expect(args.discounts).toEqual([{ coupon: 'co_first' }]);
+      expect(args.metadata.offer).toBe('first_month');
+      firstMonthCoupon.mockClear();
+      await POST(makeRequest({ plan: 'pro_ai', billing: 'yearly', locale: 'en' }));
+      expect(firstMonthCoupon).not.toHaveBeenCalled();
+      expect(sessionsCreate.mock.calls[1]![0].discounts).toBeUndefined();
     });
 
     it('gives signed-out buyers no automatic discount', async () => {

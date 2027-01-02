@@ -17,7 +17,7 @@ export function MobileNav({ c, open, close }: { c: HomeCopy['nav']; open: boolea
     <div className={`mnav${open ? ' open' : ''}`} id="mnav">
       <span className="lab">WhoUnfollowed</span>
       <nav className="m-main" aria-label={c.menu}>
-        <Link href="/#coach" onClick={close}>{c.coach}<span className="chip">{c.proAi}</span></Link>
+        <Link href="/instagram-coach" onClick={close}>{c.coach}<span className="chip">{c.proAi}</span></Link>
         <Link href="/pricing" onClick={close}>{c.pricing}</Link>
         <Link href="/app" onClick={close} className="m-studio">{c.openStudio}<span aria-hidden="true">→</span></Link>
         <a href={GITHUB} target="_blank" rel="noopener noreferrer" onClick={close}>{c.mGithub}</a>

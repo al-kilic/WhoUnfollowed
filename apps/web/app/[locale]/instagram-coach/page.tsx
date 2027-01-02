@@ -9,6 +9,9 @@ import { localizedSeo } from '@/i18n/seoPolicy';
 import { PRO_AI_PRICE_USD } from '@/lib/pricing';
 import { CoachPageView } from './CoachPageView';
 import { getCoachPageContent } from './content';
+import { getPricingContent } from '../pricing/content';
+import { COACH_STEPS } from './steps';
+import { getCoachTry } from './coachTry.content';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const PATH = '/instagram-coach';
@@ -40,6 +43,7 @@ export default async function InstagramCoachPage({ params }: PageProps) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const c = contentFor(locale as AppLocale);
+  const pricing = getPricingContent(locale);
   const canonical = `${SITE_URL}${getPathname({ href: PATH, locale })}`;
 
   // Built from the content the page renders, so they can't drift.
@@ -49,7 +53,7 @@ export default async function InstagramCoachPage({ params }: PageProps) {
       '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'WhoUnfollowed Pro AI', url: canonical,
       isPartOf: { '@id': `${SITE_URL}/#software` }, applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
       inLanguage: locale, description: c.meta.description,
-      featureList: [...c.why, ...c.do].map((i) => i.t),
+      featureList: [...pricing.features.items.filter((f) => COACH_STEPS.includes(f.kind)).map((f) => f.h), ...c.why.map((i) => i.t)],
       offers: [
         { '@type': 'Offer', name: 'Pro AI (monthly subscription)', price: String(PRO_AI_PRICE_USD.monthly), priceCurrency: 'USD' },
         { '@type': 'Offer', name: 'Pro AI (yearly subscription)', price: String(PRO_AI_PRICE_USD.yearly), priceCurrency: 'USD' },
@@ -67,7 +71,7 @@ export default async function InstagramCoachPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <CoachPageView c={c} />
+      <CoachPageView c={c} p={pricing} t={getCoachTry(locale)} />
     </>
   );
 }

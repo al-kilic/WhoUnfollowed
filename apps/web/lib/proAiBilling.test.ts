@@ -54,13 +54,17 @@ describe('shouldReplace', () => {
 
 describe('priceIdForProAi', () => {
   const ENV = process.env;
-  beforeEach(() => { process.env = { ...ENV, STRIPE_PRICE_PRO_AI_MONTHLY: 'p_m', STRIPE_PRICE_PRO_AI_YEARLY: 'p_y', STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD: 'p_m_std', STRIPE_PRICE_PRO_AI_YEARLY_STANDARD: 'p_y_std' }; });
+  beforeEach(() => { process.env = { ...ENV, STRIPE_PRICE_PRO_AI_MONTHLY: 'p_m', STRIPE_PRICE_PRO_AI_YEARLY_59: 'p_y', STRIPE_PRICE_PRO_AI_YEARLY: 'p_y_69', STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD: 'p_m_std', STRIPE_PRICE_PRO_AI_YEARLY_STANDARD: 'p_y_std' }; });
   afterEach(() => { process.env = ENV; });
-  it('always sells the $9.99 and $69 prices', () => {
+  it('always sells the $9.99 and $59 prices', () => {
     expect(priceIdForProAi('monthly')).toBe('p_m');
     expect(priceIdForProAi('yearly')).toBe('p_y');
   });
-  it('still accepts subscriptions sold at the Jan 1 2027 prices', () => {
-    expect(proAiPriceIds()).toEqual(new Set(['p_m', 'p_y', 'p_m_std', 'p_y_std']));
+  it('stops yearly checkout when only the old $69 price is set', () => {
+    delete process.env.STRIPE_PRICE_PRO_AI_YEARLY_59;
+    expect(priceIdForProAi('yearly')).toBeNull();
+  });
+  it('still accepts subscriptions sold at $69 and at the Jan 1 2027 prices', () => {
+    expect(proAiPriceIds()).toEqual(new Set(['p_m', 'p_y', 'p_y_69', 'p_m_std', 'p_y_std']));
   });
 });

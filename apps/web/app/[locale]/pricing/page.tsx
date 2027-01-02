@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { validateRequest } from '@/lib/auth/session';
-import { isPaidFeaturesEnabled, isPaidSubscriber } from '@/lib/flags';
+import { isLifetimeMember, isPaidFeaturesEnabled } from '@/lib/flags';
+import { getProAiAccess } from '@/lib/ai/access';
+import { firstMonthCoupon } from '@/lib/firstMonth';
 import { hasLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { routing, type AppLocale } from '@/i18n/routing';
@@ -20,9 +22,7 @@ import { getHomeCopy } from '@/components/home/copy';
 import { HM_FONTS } from '@/components/home/fonts';
 import { getPricingFaq } from './faq';
 import { getPricingContent } from './content';
-import { getPricingMore } from './pricingMore.content';
 import { PRO_AI_PRICE_SUMMARY, PRO_AI_PRICE_SUMMARY_ES, PRO_AI_PRICE_SUMMARY_PT } from '@/lib/pricing';
-import { isLifetimeMember } from '@/lib/flags';
 import { DEFAULT_OG_IMAGES } from '@/lib/seo/ogImage';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
@@ -30,22 +30,22 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://whounfollowed.co';
 const SEO_META: Record<AppLocale, { title: string; description: string; ogDescription: string; home: string; pricing: string }> = {
   en: {
     title: 'Pricing: Free and Pro AI',
-    description: `Free to see who doesn't follow you back, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY} and adds a coach that remembers your account.`,
-    ogDescription: `Free forever, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY}, with a coach that remembers your account. Cancel any time.`,
+    description: `Free to see who doesn't follow you back, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY} and adds an AI coach that answers from your own numbers.`,
+    ogDescription: `Free forever, no account needed. Pro AI is ${PRO_AI_PRICE_SUMMARY}, with an AI coach that answers from your own numbers. Cancel any time.`,
     home: 'Home',
     pricing: 'Pricing',
   },
   es: {
     title: 'Precios: gratis y Pro AI',
-    description: `Gratis para ver quién no te sigue de vuelta, sin cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES} y suma un coach que recuerda tu cuenta.`,
-    ogDescription: `Gratis para siempre, sin necesidad de cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES}, con un coach que recuerda tu cuenta. Cancela cuando quieras.`,
+    description: `Gratis para ver quién no te sigue de vuelta, sin cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES} y suma un coach con IA que responde con tus cifras.`,
+    ogDescription: `Gratis para siempre, sin necesidad de cuenta. Pro AI cuesta ${PRO_AI_PRICE_SUMMARY_ES}, con un coach con IA que responde con tus cifras. Cancela cuando quieras.`,
     home: 'Inicio',
     pricing: 'Precios',
   },
   pt: {
     title: 'Preços: grátis e Pro AI',
-    description: `Grátis para ver quem não te segue de volta, sem conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT} e traz um coach que lembra da sua conta.`,
-    ogDescription: `Grátis para sempre, sem necessidade de conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT}, com um coach que lembra da sua conta. Cancele quando quiser.`,
+    description: `Grátis para ver quem não te segue de volta, sem conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT} e traz um coach com IA que responde com seus números.`,
+    ogDescription: `Grátis para sempre, sem necessidade de conta. O Pro AI custa ${PRO_AI_PRICE_SUMMARY_PT}, com um coach com IA que responde com seus números. Cancele quando quiser.`,
     home: 'Início',
     pricing: 'Preços',
   },
@@ -53,6 +53,7 @@ const SEO_META: Record<AppLocale, { title: string; description: string; ogDescri
 
 interface PageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ plan?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -78,15 +79,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function PricingPage({ params }: PageProps) {
+export default async function PricingPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   // Lets locale-aware Links read the locale without request headers (static rendering).
   setRequestLocale(locale);
 
+  // /instagram-coach quotes the monthly price, so its links open with monthly chosen.
+  const monthlyFirst = (await searchParams).plan === 'monthly';
   const { user } = await validateRequest();
   const paymentsEnabled = isPaidFeaturesEnabled();
-  const isPro = await isPaidSubscriber();
+  // Only a running Pro AI subscription counts: someone on the old Pro, or an
+  // early Lifetime owner, must not be told they already have Pro AI.
+  const access = user ? await getProAiAccess(user.id).catch(() => null) : null;
+  const isSubscriber = access?.plan === 'monthly' || access?.plan === 'yearly';
+  const firstMonth = paymentsEnabled && !!(await firstMonthCoupon(user).catch(() => null));
   const auth = await getAuthState();
   const lifetimeMember = await isLifetimeMember();
   const meta = SEO_META[locale];
@@ -130,11 +137,12 @@ export default async function PricingPage({ params }: PageProps) {
       <PricingClient
         userEmail={user?.email ?? null}
         paymentsEnabled={paymentsEnabled}
-        isPro={isPro}
+        isSubscriber={isSubscriber}
+        firstMonth={firstMonth}
+        monthlyFirst={monthlyFirst}
         isLegacyPro={auth.isLegacyPro}
         isLifetimeMember={lifetimeMember}
         content={content}
-        more={getPricingMore(locale)}
         faq={faq}
         locale={locale}
       />

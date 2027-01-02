@@ -103,7 +103,7 @@ const orgJsonLd = {
       founder: { '@id': `${SITE_URL}/author/alan-kilic#person` },
       logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` },
       description:
-        'Privacy-first, open-source follower analysis for Instagram, Threads and TikTok, plus Pro AI, a coach that remembers your account, drafts posts in your voice and checks them before you share. AGPL-3.0 web app, MPL-2.0 parser, no password required, exports read in your browser.',
+        'Privacy-first, open-source follower analysis for Instagram, Threads and TikTok, plus Pro AI, an AI coach that answers from your own numbers, drafts posts in your voice and checks them before you share. AGPL-3.0 web app, MPL-2.0 parser, no password required, exports read in your browser.',
       sameAs: ['https://github.com/al-kilic/WhoUnfollowed'],
       // Homepage, /pricing, /compare, and a handful of other marketing pages
       // (see i18n/localizedPaths.ts) now ship in all three; most of the site

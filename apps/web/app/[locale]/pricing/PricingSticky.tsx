@@ -1,33 +1,36 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Link } from '@/i18n/navigation';
+import { Ic } from '@/components/home/icons';
 
-// Phones only: once the plan cards are out of view, a slim bar keeps the Pro AI
-// price and button at hand. No timer, no close button needed, it just stays
-// out of the way of the content above it.
-export function PricingSticky({ label, price, note, disabled, onBuy }: { label: string; price: string; note: string; disabled: boolean; onBuy: () => void }) {
+// Whenever no buy button is on screen, this bar is: one tap to checkout from
+// anywhere on the page, on phones and computers. On /instagram-coach it is a
+// link to the plans instead.
+export function PricingSticky({ label, price, per, save, note, disabled, onBuy, href }: { label: string; price: string; per?: string; save?: string | null; note: string; disabled?: boolean; onBuy?: () => void; href?: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const cards = document.getElementById('plans');
-    const faq = document.getElementById('faq');
-    if (!cards || typeof IntersectionObserver === 'undefined') return;
-    let cardsVisible = true, faqVisible = false;
-    const update = () => setShow(!cardsVisible && !faqVisible && cards.getBoundingClientRect().top < 0);
+    const buttons = document.querySelectorAll('#pu-buy, #pu-end .pu-btn');
+    if (!buttons.length || typeof IntersectionObserver === 'undefined') return;
+    const seen = new Set<Element>();
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        if (e.target === cards) cardsVisible = e.isIntersecting;
-        if (e.target === faq) faqVisible = e.isIntersecting;
+        if (e.intersectionRatio >= 0.6) seen.add(e.target);
+        else seen.delete(e.target);
       }
-      update();
-    });
-    io.observe(cards);
-    if (faq) io.observe(faq);
+      setShow(seen.size === 0);
+      // A button mostly hidden under the 62px header does not count as on screen.
+    }, { rootMargin: '-62px 0px 0px 0px', threshold: [0, 0.6] });
+    buttons.forEach((b) => io.observe(b));
     return () => io.disconnect();
   }, []);
+  const text = <span>{label}<Ic n="arrow" s={17} /></span>;
   return (
-    <div className={`pr-sticky${show ? ' on' : ''}`} aria-hidden={!show}>
-      <div><b>{price}</b><span>{note}</span></div>
-      <button type="button" className="btn pbtn pri2" tabIndex={show ? 0 : -1} disabled={disabled} onClick={onBuy}>{label}</button>
+    <div className={`pu-bar${show ? ' on' : ''}${href ? ' link' : ''}`} aria-hidden={!show}>
+      <span className="pu-bar-t"><span><b>{price}</b> {per}{save && <i>{save}</i>}</span><small>{note}</small></span>
+      {href
+        ? <Link className="btn pu-btn" href={href} tabIndex={show ? 0 : -1}>{text}</Link>
+        : <button type="button" className="btn pu-btn" tabIndex={show ? 0 : -1} disabled={disabled} onClick={onBuy}>{text}</button>}
     </div>
   );
 }

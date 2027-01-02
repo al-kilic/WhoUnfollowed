@@ -1,84 +1,89 @@
 import '@/styles/home-base.css';
 import '@/styles/home-page.css';
 import '@/styles/pillar.css';
-import type { ReactNode } from 'react';
+import '@/styles/pricing.css';
+import '@/styles/coach-page.css';
 import { Link } from '@/i18n/navigation';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
-import { Ic } from '@/components/home/icons';
+import { Ic, type IconName } from '@/components/home/icons';
+import { SampleView } from '@/components/pro/SampleView';
+import { PRO_AI_PRICE_USD } from '@/lib/pricing';
+import type { PricingContent } from '../pricing/content';
+import { fillTemplate } from '../pricing/fill';
+import { PricingFaq } from '../pricing/PricingMore';
+import { PricingSticky } from '../pricing/PricingSticky';
+import { CoachTry } from './CoachTry';
+import type { CoachTryContent } from './coachTry.content';
 import type { CoachPageContent } from './content';
+import { COACH_STEPS } from './steps';
 
-// The public coach page, in the same pillar look as /instagram. Server
-// rendered, so every answer is visible to readers and crawlers.
-export function CoachPageView({ c }: { c: CoachPageContent }) {
+const PLANS = '/pricing?plan=monthly';
+const STAY_ICONS: IconName[] = ['bell', 'chart', 'mail'];
+
+// The public coach page: try the coach, then the three things it does, each
+// next to a working example. Server rendered, so crawlers read all of it.
+export function CoachPageView({ c, p, t }: { c: CoachPageContent; p: PricingContent; t: CoachTryContent }) {
+  const steps = COACH_STEPS.map((kind) => p.features.items.find((f) => f.kind === kind)!);
+  const cta = `${fillTemplate(p.card.cta, { price: `$${PRO_AI_PRICE_USD.monthly}` })} ${p.card.perMonth}`;
   return (
-    <div className="hm hm-page pl">
+    <div className="hm hm-page pl pr-page cp">
       <SiteHeader />
       <main>
-        <section className="wrap pl-hero">
-          <span className="lab">{c.eyebrow}</span>
-          <h1>{c.h1}<span className="pl-h1sub">{c.h1Sub}</span></h1>
-          <p className="pl-lead">{c.intro}</p>
-          <div className="pl-ctas">
-            <Link className="btn pri" href="/app">{c.ctaStudio}<Ic n="arrow" s={14} /></Link>
-            <Link className="btn sec" href="/pricing">{c.ctaPricing}</Link>
+        <section className="wrap cp-hero">
+          <div>
+            <h1>{c.h1}</h1>
+            <p className="cp-lead">{c.h1Sub}</p>
+            <div className="pl-ctas">
+              <Link className="btn pu-btn" id="pu-buy" href={PLANS}>{cta}</Link>
+              <Link className="btn sec" href="/app/results?sample=1">{c.trySample}</Link>
+            </div>
+            <ul className="pl-chips">{c.chips.map((t) => <li key={t}><Ic n="check" s={13} />{t}</li>)}</ul>
           </div>
-          <ul className="pl-chips">{c.chips.map((t) => <li key={t}><Ic n="check" s={13} />{t}</li>)}</ul>
+          <CoachTry t={t} sample={p.sample} />
         </section>
 
-        <Block lab={c.whyLab} h={c.whyH}>
-          <div className="pl-grid">{c.why.map((i) => <div key={i.t} className="gl pl-card"><b>{i.t}</b><p>{i.b}</p></div>)}</div>
-        </Block>
+        <ol className="wrap cp-steps">
+          {steps.map((s, i) => (
+            <li key={s.kind}>
+              <div><b className="cp-n" aria-hidden="true">{i + 1}</b><h2>{s.h}</h2><p>{s.p}</p></div>
+              <div className={`cp-panel pu-${s.kind}-c`}><SampleView kind={s.kind} s={p.sample} /></div>
+            </li>
+          ))}
+        </ol>
+        <p className="wrap cp-sample">{p.features.note}</p>
 
-        <Block lab={c.doLab} h={c.doH}>
-          <div className="pl-grid">{c.do.map((i) => <div key={i.t} className="gl pl-card"><b>{i.t}</b><p>{i.b}</p></div>)}</div>
-        </Block>
+        <section className="wrap cp-stay">
+          <h2>{c.stayH}</h2>
+          <ul>{c.stay.map((s, i) => <li key={s.t}><span><Ic n={STAY_ICONS[i] ?? 'check'} s={20} /></span><div><b>{s.t}</b><p>{s.b}</p></div></li>)}</ul>
+        </section>
 
-        <Block lab={c.stayLab} h={c.stayH}>
-          <div className="pl-grid">{c.stay.map((i) => <div key={i.t} className="pl-limit"><b>{i.t}</b><p>{i.b}</p></div>)}</div>
-          <Link className="pl-more" href="/instagram-updates">{c.more.brief} →</Link>
-        </Block>
+        <section className="wrap cp-why">
+          <h2>{c.whyH}</h2>
+          <ul>{c.why.map((w) => <li key={w.t}><Ic n="check" s={18} />{w.t}</li>)}</ul>
+        </section>
 
-        <Block lab={c.seesLab} h={c.seesH}>
-          <p className="pl-p">{c.sees}</p>
-          <p className="pl-p">{c.never}</p>
-        </Block>
+        <section className="wrap cp-sees">
+          <Ic n="lock" s={26} />
+          <div><h2>{c.seesH}</h2><p>{c.sees}</p><p>{c.never}</p></div>
+        </section>
 
-        <Block lab={c.priceLab} h={c.priceH}>
-          <p className="pl-p">{c.priceBody}</p>
-          <p className="pl-note">{c.priceFree}</p>
-          <Link className="pl-more" href="/pricing">{c.ctaPricing} →</Link>
-        </Block>
+        <PricingFaq title={c.faqH} faq={c.faq} />
 
-        <Block lab={c.faqLab} h={c.faqH}>
-          <div className="pl-faq">{c.faq.map((f) => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}</div>
-        </Block>
-
-        <Block lab={c.moreLab} h={c.moreH}>
-          <div className="pl-links">
-            <Link href="/instagram" className="gl">{c.more.instagram}<Ic n="arrow" s={13} /></Link>
-            <Link href="/instagram-updates" className="gl">{c.more.brief}<Ic n="arrow" s={13} /></Link>
-            <Link href="/pricing" className="gl">{c.more.pricing}<Ic n="arrow" s={13} /></Link>
-            <Link href="/compare" className="gl">{c.more.compare}<Ic n="arrow" s={13} /></Link>
-          </div>
-        </Block>
-
-        <section className="wrap pl-final gl">
+        <section className="pu-end" id="pu-end">
           <h2>{c.finalH}</h2>
-          <p>{c.finalSub}</p>
-          <Link className="btn pri" href="/app">{c.ctaStudio}<Ic n="arrow" s={14} /></Link>
+          <p>{c.priceH}</p>
+          <Link className="btn pu-btn" href={PLANS}>{cta}</Link>
         </section>
+
+        <nav className="wrap pl-links cp-links" aria-label={c.moreH}>
+          <Link href="/instagram" className="gl">{c.more.instagram}<Ic n="arrow" s={13} /></Link>
+          <Link href="/instagram-updates" className="gl">{c.more.brief}<Ic n="arrow" s={13} /></Link>
+          <Link href="/compare" className="gl">{c.more.compare}<Ic n="arrow" s={13} /></Link>
+        </nav>
       </main>
+      <PricingSticky href={PLANS} label={cta} price="Pro AI" note={p.cancelNote} />
       <SiteFooter />
     </div>
-  );
-}
-
-function Block({ lab, h, children }: { lab: string; h: string; children: ReactNode }) {
-  return (
-    <section className="wrap pl-sec">
-      <div className="pl-head"><span className="lab">{lab}</span><h2>{h}</h2></div>
-      {children}
-    </section>
   );
 }

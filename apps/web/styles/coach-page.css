@@ -1,0 +1,80 @@
+/* /instagram-coach. Uses the sample views and buy bar from pricing.css (the
+   page carries .pr-page for them); only the page's own layout lives here. */
+.hm.cp{
+  .cp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;min-height:min(720px,var(--room));padding-block:36px}
+  .cp-hero h1{font-size:clamp(38px,4.9vw,68px);letter-spacing:-.05em;line-height:1}
+  .cp-lead{max-width:40ch;margin-top:16px;font-size:clamp(17px,1.5vw,19.5px);line-height:1.45;color:var(--ink2)}
+  .pl-ctas{margin-top:24px}
+  .pl-ctas .btn{width:auto;height:52px;padding:0 24px;border-radius:15px;font-size:16.5px}
+  .pl-chips{margin-top:18px}
+  .cp-panel{--t:var(--accent);padding:clamp(20px,2.6vw,36px);border-radius:32px;background:color-mix(in oklab,var(--t) 24%,var(--surface))}
+  .pu-radar-c{--t:var(--good)}
+  .pu-check-c{--t:var(--vio)}
+  .pu-plan-c{--t:var(--amber)}
+  .cp-try{margin-bottom:14px;font:700 22px/1.15 var(--display);letter-spacing:-.035em}
+  /* Ask, create, reminders. One height, so switching never moves the page. */
+  .cp-panes{display:grid}
+  .cp-panes>div{grid-area:1/1;min-width:0;visibility:hidden}
+  .cp-panes>.on{visibility:visible}
+  .cp-box .pu-answer{min-height:0}
+  .cp-box .pu-view{margin:0}
+  .cp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:22px;padding:5px;border-radius:17px;background:color-mix(in oklab,var(--accent) 16%,var(--surface))}
+  .cp-tabs button{height:44px;padding:0 6px;border:0;border-radius:13px;background:none;font:600 15.5px var(--ui);color:var(--ink2);cursor:pointer}
+  .cp-tabs [aria-pressed=true]{background:var(--ink);color:var(--surface)}
+  .cp-hooks{display:grid;gap:8px}
+  .cp-hooks button{padding:11px 16px;border:1.5px solid color-mix(in oklab,var(--ink) 22%,transparent);border-radius:15px;background:none;text-align:left;font:500 15px/1.3 var(--ui);color:var(--ink);cursor:pointer}
+  .cp-hooks [aria-pressed=true]{border-color:var(--ink);background:var(--surface);font-weight:600}
+  .cp-post{display:flex;gap:14px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:20px;background:var(--surface)}
+  .cp-post img{flex:none;width:96px;height:120px;border-radius:13px;object-fit:cover}
+  .cp-post p{font-size:15px;line-height:1.45;color:var(--ink2)}
+  .cp-post b{font-weight:600;color:var(--ink)}
+  .cp-rem{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+  .cp-rem li{display:flex;gap:13px;align-items:center;padding:14px;border-radius:20px;background:var(--surface);font-size:14.5px;line-height:1.35;color:var(--ink2)}
+  .cp-rem li>span{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--acc-soft);color:var(--accent)}
+  .cp-rem b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+  .cp-rem em{margin-left:auto;align-self:flex-start;font-style:normal;font-size:12.5px;white-space:nowrap;color:var(--mute)}
+  .cp-steps{display:grid;gap:clamp(56px,8vw,104px);list-style:none;margin-block:clamp(40px,6vw,80px) 0;padding-block:0}
+  .cp-steps>li{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:64px;align-items:center}
+  .cp-steps>li:nth-child(even)>:first-child{order:2}
+  .cp-steps>li:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,.72fr)}
+  .cp-steps h2,.cp-stay h2,.cp-why h2{font-size:clamp(30px,3.6vw,50px);letter-spacing:-.045em;line-height:1.04}
+  .cp-steps p:not(.pu-count){max-width:42ch}
+  .cp-steps>li>div:not(.cp-panel)>p{margin-top:12px;font-size:17.5px;line-height:1.5;color:var(--ink2)}
+  .cp-n{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 20px var(--display)}
+  .cp-sample{margin-top:22px;font-size:13px;color:var(--mute)}
+  .cp-stay,.cp-why{padding-top:clamp(64px,9vw,120px)}
+  .cp-stay h2{max-width:18ch}
+  .cp-stay ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:28px 0 0;padding:0}
+  .cp-stay li{display:flex;gap:14px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+  .cp-stay li>span{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--acc-soft);color:var(--accent)}
+  .cp-stay b{font-size:16.5px;font-weight:600}
+  .cp-stay p{margin-top:3px;font-size:15px;line-height:1.45;color:var(--ink2)}
+  .cp-why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+  .cp-why ul{display:grid;list-style:none;margin:0;padding:0}
+  .cp-why li{display:flex;gap:13px;align-items:center;padding:15px 0;border-top:1px solid var(--line2);font-size:18px;font-weight:500;line-height:1.3}
+  .cp-why li:last-child{border-bottom:1px solid var(--line2)}
+  .cp-why svg,.cp-sees>svg{flex:none;color:var(--accent)}
+  .cp-sees{display:flex;gap:20px;align-items:flex-start;max-width:min(1140px,calc(100% - 40px));margin-top:clamp(56px,8vw,100px);padding:clamp(20px,3vw,34px);border-radius:28px;background:color-mix(in oklab,var(--accent) 13%,var(--surface))}
+  .cp-sees h2{font-size:clamp(23px,2.4vw,31px);letter-spacing:-.035em}
+  .cp-sees p{max-width:78ch;margin-top:8px;font-size:16px;line-height:1.5;color:var(--ink2)}
+  .pu-sec{min-height:0;padding-block:clamp(64px,9vw,120px)}
+  .cp-links{margin-top:36px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:860px){
+    .cp-hero{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0;padding-block:28px 8px}
+    .cp-panel{padding:20px 16px;border-radius:26px}
+    .cp-tabs{margin-bottom:18px}
+    .cp-hooks button{padding:10px 13px;font-size:14.5px}
+    .cp-post img{width:76px;height:96px}
+    .cp-post p{font-size:14.5px}
+    .cp-rem li{flex-wrap:wrap;padding:12px;gap:4px 12px}
+    .cp-rem li>div{flex:1;min-width:0}
+    .cp-rem em{order:-1;width:100%;margin:0}
+    .pl-ctas .btn{flex:1 1 auto;padding:0 18px}
+    .cp-steps>li,.cp-steps>li:nth-child(even){grid-template-columns:minmax(0,1fr);gap:20px}
+    .cp-steps>li:nth-child(even)>:first-child{order:0}
+    .cp-n{width:36px;height:36px;margin-bottom:12px;font-size:17px}
+    .cp-stay ul,.cp-why,.cp-links{grid-template-columns:minmax(0,1fr)}
+    .cp-why{gap:22px}
+    .cp-why li{font-size:16.5px}
+  }
+}

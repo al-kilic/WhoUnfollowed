@@ -65,7 +65,7 @@ export const BLOG_POSTS: BlogPost[] = [
       heading: "See who doesn't follow you back.",
       body: 'The free check still runs in your browser with no account and no upload. Drop your Instagram, Threads or TikTok export and get your list in about two minutes.',
       buttonLabel: 'Run the free check',
-      proNudge: 'Want the coach and exact unfollowers by name? Pro AI is $9.99 a month or $69 a year, and you can cancel any time.',
+      proNudge: 'Want the coach and exact unfollowers by name? Pro AI is $9.99 a month or $59 a year, and you can cancel any time.',
     },
     cluster: 'privacy-safety',
     title: 'What Changed When WhoUnfollowed Launched Studio, and What I Am Building Next',
@@ -113,11 +113,11 @@ About 70% of checks happen on a phone, so a lot of the launch work went into the
 
 ## What changed: a paid plan with a coach
 
-Pro AI is the one plan I sell now. It adds a coach that remembers your account, writes drafts in your voice from your own past captions, checks a post before you share it and builds a 30-day post plan. It also keeps every export you add, so each new one shows exactly who unfollowed you since the last.
+Pro AI is the one plan I sell now. It adds an AI coach that answers from your own numbers, writes drafts in your voice from your own past captions, checks a post before you share it and builds a 30-day post plan. It also keeps every export you add, so each new one shows exactly who unfollowed you since the last.
 
 ![The Studio Today page with sample data: a note about 20 follow requests that have waited five years, the coach's read of the account and today's planned post.](/blog/launch-founder-today.jpg)
 
-It costs $9.99 a month or $69 a year. I had planned to raise that in January 2027 and decided to keep it. The $499 Lifetime option closed at the end of December. Current prices are on [the pricing page](/pricing).
+It costs $9.99 a month or $59 a year. I had planned to raise the price in January 2027. I kept the monthly price and lowered the yearly one from $69 instead. The $499 Lifetime option closed at the end of December. Current prices are on [the pricing page](/pricing).
 
 The coach is in beta. Some things will break, and when one does, I fix it and tell you. If you bought the old one-time Pro unlock, you keep those features until it runs out.
 
@@ -802,7 +802,7 @@ If a tool asks for your Instagram login to do this, close the tab. The file Inst
       heading: 'Surface your likely ghosts.',
       body: 'WhoUnfollowed reads your own export in your browser to map your real, reciprocal audience and separate it from dead weight. No password needed.',
       buttonLabel: 'Analyze your audience free',
-      proNudge: 'Pro AI approximates ghost followers by flagging long-tenure accounts that never engaged back.',
+      proNudge: 'Pro AI lists the accounts you have followed for years that never followed you back, so you can clear them first.',
     },
     cluster: 'account-health',
     title: 'Instagram Ghost Followers: How to Find and Remove Them',

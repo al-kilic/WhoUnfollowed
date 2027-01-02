@@ -10,6 +10,7 @@ import { getAuthState } from '@/lib/auth/getAuthState';
 import { isUserVerified } from '@/lib/auth/verification';
 import { StudioProvider } from '@/components/studio/StudioContext';
 import { earlyOfferCoupons } from '@/lib/launchOffers';
+import { firstMonthCoupon } from '@/lib/firstMonth';
 import { StudioShell } from '@/components/studio/StudioShell';
 import { getStudioContent } from '@/components/studio/studio.content';
 import { StudioFrame } from '@/components/studio/StudioFrame';
@@ -33,10 +34,12 @@ export default async function StudioLayout({ children, params }: LayoutProps) {
   setRequestLocale(locale);
   const auth = await getAuthState();
   if (auth.userId && !(await isUserVerified(auth.userId))) redirect({ href: '/verify-email', locale });
+  const firstMonth = auth.userId && auth.memberSince && !auth.hasProAi
+    ? !!(await firstMonthCoupon({ id: auth.userId, createdAt: new Date(auth.memberSince * 1000) }).catch(() => null)) : false;
   return (
     <AuthProvider value={auth}>
       <StudioFrame>
-        <StudioProvider locale={locale as AppLocale} earlyCoupons={auth.isInsider && !auth.hasProAi ? earlyOfferCoupons() : null}>
+        <StudioProvider locale={locale as AppLocale} earlyCoupons={auth.isInsider && !auth.hasProAi ? earlyOfferCoupons() : null} firstMonth={firstMonth}>
           <StudioShell>{children}</StudioShell>
         </StudioProvider>
       </StudioFrame>

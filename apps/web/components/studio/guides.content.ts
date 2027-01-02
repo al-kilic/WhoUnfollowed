@@ -46,7 +46,7 @@ const en: Pack = {
       good: 'Radar works for Instagram, Threads and TikTok. Some tiles need data only Instagram exports include.',
     },
     '/app/radar/fixes': {
-      lead: 'Concrete clean ups ranked by impact: ghost followers, old follow requests and accounts that never followed back.',
+      lead: 'Concrete clean ups ranked by impact: old follows, waiting follow requests and accounts that never followed back.',
       steps: ['Take the top fix first: it moves your numbers the most.', 'Open the list behind a fix and work through it in Results.', 'Mark a fix done when you finish it.'],
       good: 'Nothing is changed on your account for you. You decide and do every unfollow yourself, at a safe pace.',
     },
@@ -172,7 +172,7 @@ const es: Pack = {
       good: 'Radar funciona con Instagram, Threads y TikTok. Algunos indicadores necesitan datos que solo traen las exportaciones de Instagram.',
     },
     '/app/radar/fixes': {
-      lead: 'Limpiezas concretas ordenadas por impacto: seguidores fantasma, solicitudes viejas y cuentas que nunca te siguieron de vuelta.',
+      lead: 'Limpiezas concretas ordenadas por impacto: follows antiguos, solicitudes viejas y cuentas que nunca te siguieron de vuelta.',
       steps: ['Haz primero el arreglo de arriba: es el que más mueve tus números.', 'Abre la lista de un arreglo y trabájala en Resultados.', 'Marca un arreglo como hecho cuando lo termines.'],
       good: 'Nada se cambia en tu cuenta por ti. Tú decides y haces cada dejar de seguir, a un ritmo seguro.',
     },
@@ -298,7 +298,7 @@ const pt: Pack = {
       good: 'O Radar funciona com Instagram, Threads e TikTok. Alguns indicadores precisam de dados que só as exportações do Instagram trazem.',
     },
     '/app/radar/fixes': {
-      lead: 'Limpezas concretas ordenadas por impacto: seguidores fantasma, solicitações antigas e contas que nunca te seguiram de volta.',
+      lead: 'Limpezas concretas ordenadas por impacto: follows antigos, solicitações antigas e contas que nunca te seguiram de volta.',
       steps: ['Faça primeiro o ajuste do topo: é o que mais move seus números.', 'Abra a lista de um ajuste e trabalhe nela em Resultados.', 'Marque um ajuste como feito quando terminar.'],
       good: 'Nada é alterado na sua conta por você. Você decide e faz cada deixar de seguir, num ritmo seguro.',
     },

@@ -33,6 +33,7 @@ const I: Record<string, [string, string]> = {
   mail: ['0 0 16 16', '<rect x="1.8" y="3.4" width="12.4" height="9.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m2.4 4.6 5.6 4.2 5.6-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'],
   redo: ['0 0 16 16', '<path d="M13.2 7.8A5.2 5.2 0 1 1 11.6 4M13.2 2.6V6H9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'],
   cal: ['0 0 16 16', '<rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.6h12M5.4 1.8v2.6M10.6 1.8v2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'],
+  gauge: ['0 0 24 24', '<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
   code: ['0 0 16 16', '<path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'],
 };
 

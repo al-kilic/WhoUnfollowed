@@ -341,7 +341,7 @@ const EN: HomeContent = {
     proDescYearlyTemplate: 'billed yearly · save {pct}%',
     proBullets: [
       'Everything in Free',
-      'A coach that remembers your account',
+      'An AI coach that answers from your own numbers',
       'Drafts hooks, captions and Reel scripts in your voice',
       'Checks a post before you share it, with fixes',
       'A 30-day post plan for your niche',
@@ -392,7 +392,7 @@ const EN: HomeContent = {
       ],
       billing: [
         ['How much does Pro AI cost?',
-         'Pro AI is {price}, and you can cancel any time. The free plan stays free and needs no account. You get your full non-followers list, mutuals, and fans every time you upload. Everyone also gets the Radar overview and the 3-month wrap. Pro AI adds a coach that remembers your account, drafts posts in your voice and checks them before you share, plus the names behind every change, saved snapshot history, growth charts, and encrypted cloud sync across your devices.'],
+         'Pro AI is {price}, and you can cancel any time. The free plan stays free and needs no account. You get your full non-followers list, mutuals, and fans every time you upload. Everyone also gets the Radar overview and the 3-month wrap. Pro AI adds an AI coach that answers from your own numbers, drafts posts in your voice and checks them before you share, plus the names behind every change, saved snapshot history, growth charts, and encrypted cloud sync across your devices.'],
         ['Is there a limit on the coach?',
          'Yes, a generous monthly one that most people never reach. Asking, drafts, post checks and plans all come from the same monthly use, and a short question uses much less than a long post check. If you reach it, it resets with your plan, or you can refill a full month for half price.'],
         ['What happens if I cancel?',
@@ -573,7 +573,7 @@ const ES: HomeContent = {
     proDescYearlyTemplate: 'pago anual · ahorra {pct}%',
     proBullets: [
       'Todo lo del plan Gratis',
-      'Un coach que recuerda tu cuenta',
+      'Un coach con IA que responde con tus cifras',
       'Escribe ganchos, textos y guiones de Reels con tu voz',
       'Revisa un post antes de publicarlo, con arreglos',
       'Un plan de publicaciones de 30 días para tu nicho',
@@ -624,7 +624,7 @@ const ES: HomeContent = {
       ],
       billing: [
         ['¿Cuánto cuesta Pro AI?',
-         'Pro AI cuesta {price}, y puedes cancelar cuando quieras. El plan gratis sigue siendo gratis y no necesita cuenta. Obtienes tu lista completa de no-seguidores, mutuos y fans cada vez que subes un export. Todos tienen también el resumen del Radar y el resumen de 3 meses. Pro AI añade un coach que recuerda tu cuenta, escribe posts con tu voz y los revisa antes de publicarlos, además de los nombres detrás de cada cambio, historial de snapshots guardado, gráficos de crecimiento y sincronización cifrada en la nube entre tus dispositivos.'],
+         'Pro AI cuesta {price}, y puedes cancelar cuando quieras. El plan gratis sigue siendo gratis y no necesita cuenta. Obtienes tu lista completa de no-seguidores, mutuos y fans cada vez que subes un export. Todos tienen también el resumen del Radar y el resumen de 3 meses. Pro AI añade un coach con IA que responde con tus cifras, escribe posts con tu voz y los revisa antes de publicarlos, además de los nombres detrás de cada cambio, historial de snapshots guardado, gráficos de crecimiento y sincronización cifrada en la nube entre tus dispositivos.'],
         ['¿El coach tiene un límite?',
          'Sí, uno mensual y generoso que la mayoría nunca alcanza. Preguntar, los borradores, las revisiones de posts y los planes salen del mismo uso mensual, y una pregunta corta usa mucho menos que una revisión larga. Si llegas al límite, se renueva con tu plan, o puedes recargar un mes completo a mitad de precio.'],
         ['¿Qué pasa si cancelo?',
@@ -805,7 +805,7 @@ const PT: HomeContent = {
     proDescYearlyTemplate: 'cobrança anual · economize {pct}%',
     proBullets: [
       'Tudo do plano Grátis',
-      'Um coach que lembra da sua conta',
+      'Um coach com IA que responde com seus números',
       'Escreve ganchos, legendas e roteiros de Reels com a sua voz',
       'Checa um post antes de você publicar, com ajustes',
       'Um plano de posts de 30 dias para o seu nicho',
@@ -856,7 +856,7 @@ const PT: HomeContent = {
       ],
       billing: [
         ['Quanto custa o Pro AI?',
-         'O Pro AI custa {price}, e você pode cancelar quando quiser. O plano grátis continua grátis e não precisa de conta. Você tem sua lista completa de não-seguidores, mútuos e fãs toda vez que envia um export. Todos também têm o resumo do Radar e a retrospectiva de 3 meses. O Pro AI adiciona um coach que lembra da sua conta, escreve posts com a sua voz e checa antes de você publicar, além dos nomes por trás de cada mudança, histórico de snapshots salvo, gráficos de crescimento e sincronização criptografada na nuvem entre seus dispositivos.'],
+         'O Pro AI custa {price}, e você pode cancelar quando quiser. O plano grátis continua grátis e não precisa de conta. Você tem sua lista completa de não-seguidores, mútuos e fãs toda vez que envia um export. Todos também têm o resumo do Radar e a retrospectiva de 3 meses. O Pro AI adiciona um coach com IA que responde com seus números, escreve posts com a sua voz e checa antes de você publicar, além dos nomes por trás de cada mudança, histórico de snapshots salvo, gráficos de crescimento e sincronização criptografada na nuvem entre seus dispositivos.'],
         ['O coach tem um limite?',
          'Sim, um limite mensal generoso que a maioria nunca alcança. Perguntar, rascunhos, revisões de posts e planos saem do mesmo uso mensal, e uma pergunta curta usa bem menos que uma revisão longa. Se você chegar ao limite, ele renova com o seu plano, ou você pode recarregar um mês inteiro pela metade do preço.'],
         ['O que acontece se eu cancelar?',

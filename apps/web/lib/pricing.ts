@@ -51,17 +51,23 @@ export function perMonth(yearlyPrice: number): string {
 
 // ─── Pro AI (subscription, 2026-11) ─────────────────────────────────────────
 // Display prices. One price with no end date (founder, 2027-01-02): the planned
-// Jan 1 rise to $14.99 / $99 ran for about a day and was taken back. Stripe
-// charges what STRIPE_PRICE_PRO_AI_MONTHLY and _YEARLY point at; keep these in
-// sync BY HAND.
+// Jan 1 rise to $14.99 / $99 ran for about a day and was taken back. Yearly
+// went from $69 to $59 the same day. Stripe charges what
+// STRIPE_PRICE_PRO_AI_MONTHLY and STRIPE_PRICE_PRO_AI_YEARLY_59 point at; keep
+// these in sync BY HAND.
 export type ProAiInterval = 'monthly' | 'yearly';
 
-export const PRO_AI_PRICE_USD: Record<ProAiInterval, number> = { monthly: 9.99, yearly: 69 };
+export const PRO_AI_PRICE_USD: Record<ProAiInterval, number> = { monthly: 9.99, yearly: 59 };
+
+// First month of Pro AI for people who already had an account (founder,
+// 2027-01-02; lib/firstMonth.ts decides who). Stripe takes $5 off once with
+// STRIPE_COUPON_FIRST_MONTH; keep the two in sync BY HAND.
+export const FIRST_MONTH_PRICE_USD = 4.99;
 
 // What a year costs less than twelve months, in whole percent.
 export const PRO_AI_YEARLY_SAVE_PCT = Math.round((1 - PRO_AI_PRICE_USD.yearly / (PRO_AI_PRICE_USD.monthly * 12)) * 100);
 
-// "$9.99 a month or $69 a year": for metadata, structured data and llms.txt.
+// "$9.99 a month or $59 a year": for metadata, structured data and llms.txt.
 export const PRO_AI_PRICE_SUMMARY = `$${PRO_AI_PRICE_USD.monthly} a month or $${PRO_AI_PRICE_USD.yearly} a year`;
 // The same phrase for Spanish and Portuguese copy.
 export const PRO_AI_PRICE_SUMMARY_ES = `$${PRO_AI_PRICE_USD.monthly} al mes o $${PRO_AI_PRICE_USD.yearly} al año`;
@@ -69,7 +75,7 @@ export const PRO_AI_PRICE_SUMMARY_PT = `$${PRO_AI_PRICE_USD.monthly} por mês ou
 
 // ─── Early Lifetime offers (founder, 2026-11-29) ─────────────────────────────
 // For Lifetime bought before Pro AI existed (lib/launchOffers.ts decides who):
-// Pro AI monthly 60% off and yearly 34.78% off ($4 and $45). Stripe applies them as coupons with these same numbers.
+// Pro AI monthly 60% off and yearly 34.78% off ($4 and $38.48). Stripe applies them as coupons with these same numbers.
 export const EARLY_LIFETIME_OFF = { monthlyPct: 60, yearlyPct: 34.78 } as const;
 
 // Stripe rounds a percent coupon to the nearest cent of the discount.

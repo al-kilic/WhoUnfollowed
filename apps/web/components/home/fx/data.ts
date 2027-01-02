@@ -14,8 +14,9 @@ export const POST_PHOTOS = Array.from({ length: 10 }, (_, i) => `/home/post/ph${
 // The hero deck's sample accounts: [don't follow back, you follow, change since last export, last export date].
 export const SETS: [number, number, number, string][] = [[84, 1046, 6, '2026-10-02'], [127, 1388, 9, '2026-09-28'], [46, 612, 3, '2026-10-09'], [213, 2140, 14, '2026-09-30']];
 
-// Who left, week by week (12 in 7 weeks; the spike is the week with no posts).
-export const WEEKS: [string, number][] = [['2026-10-07', 1], ['2026-10-14', 2], ['2026-10-21', 1], ['2026-10-28', 5], ['2026-11-04', 1], ['2026-11-11', 1], ['2026-11-18', 1]];
+// Who left, export by export (12 over 7 exports; the spike is when nothing was
+// posted). Exports carry no unfollow date, so never claim the day someone left.
+export const WEEKS: [string, number][] = [['2026-10-07', 1], ['2026-10-14', 2], ['2026-10-21', 1], ['2026-10-28', 5], ['2026-11-04', 1], ['2026-11-11', 1], ['2026-11-19', 1]];
 
 // The growth chart's x positions and month ticks.
 export const CHART_MONTHS: [number, string][] = [[40, '2026-04-15'], [174, '2026-06-15'], [308, '2026-09-15'], [442, '2026-10-15'], [488, '2026-11-15']];

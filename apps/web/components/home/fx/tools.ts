@@ -38,7 +38,7 @@ export function filterRows(x: FxCtx, sc: HTMLElement, f: string) {
   x.$$('.rr2', sc).forEach((r) => {
     const t = (r.dataset.t ?? '').split(' ');
     r.classList.toggle('out', f !== 'all' && !t.includes(f));
-    r.classList.toggle('hl', f === 'ghost' && t.includes('ghost'));
+    r.classList.toggle('hl', f === 'old' && t.includes('old'));
   });
 }
 

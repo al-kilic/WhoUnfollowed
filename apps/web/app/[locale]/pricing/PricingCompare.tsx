@@ -1,39 +1,31 @@
 import { Ic } from '@/components/home/icons';
-import type { Cell, PricingMore } from './pricingMore.content';
+import type { Cell, PricingContent } from './content';
 
-// Every feature of every plan in one table. On phones the table scrolls
-// inside its own box, the feature column stays put.
-function Value({ v, m }: { v: Cell; m: PricingMore }) {
-  if (v === true) return <span className="pr-yes"><Ic n="check" s={15} /><span className="sr-only">{m.yes}</span></span>;
-  if (v === false) return <span className="pr-no" aria-label={m.no}>·</span>;
-  return <span className="pr-txt">{v}</span>;
+function Value({ v, c }: { v: Cell; c: PricingContent['compare'] }) {
+  if (typeof v === 'string') return <>{v}</>;
+  return v
+    ? <><Ic n="check" s={19} /><span className="sr-only">{c.yes}</span></>
+    : <><span className="pu-no" aria-hidden="true" /><span className="sr-only">{c.no}</span></>;
 }
 
-export function PricingCompare({ m, refill }: { m: PricingMore; refill: string }) {
+// The free check next to Pro AI. Every column fits a phone, no sideways scroll.
+export function PricingCompare({ c }: { c: PricingContent['compare'] }) {
   return (
-    <section className="sec pr-compare" id="compare" aria-labelledby="pr-compare-h">
+    <section className="pu-sec" id="compare" aria-labelledby="pu-compare-h">
       <div className="wrap">
-        <div className="sec-head c"><h2 id="pr-compare-h">{m.compareTitle}</h2></div>
-        <div className="pr-tbl-wrap" tabIndex={0} role="region" aria-labelledby="pr-compare-h">
-          <table className="pr-tbl">
-            <thead>
-              <tr><th scope="col">{m.cols.feature}</th><th scope="col">{m.cols.free}</th><th scope="col" className="hl">{m.cols.pro}</th></tr>
-            </thead>
-            {m.groups.map((g) => (
-              <tbody key={g.label}>
-                <tr className="pr-grp"><th scope="colgroup" colSpan={3}>{g.label}</th></tr>
-                {g.rows.map((r) => (
-                  <tr key={r.label}>
-                    <th scope="row">{r.label}</th>
-                    <td><Value v={r.free} m={m} /></td>
-                    <td className="hl"><Value v={r.pro} m={m} /></td>
-                  </tr>
+        <div className="pu-compare">
+          <h2 id="pu-compare-h">{c.title}</h2>
+          <div className="pu-table">
+            <table>
+              <thead><tr><td /><th scope="col">{c.free}</th><th scope="col" className="pro">{c.pro}</th></tr></thead>
+              <tbody>
+                {c.rows.map((r) => (
+                  <tr key={r.label}><th scope="row">{r.label}</th><td><Value v={r.free} c={c} /></td><td className="pro"><Value v={r.pro} c={c} /></td></tr>
                 ))}
               </tbody>
-            ))}
-          </table>
+            </table>
+          </div>
         </div>
-        <p className="pr-foot">{refill}</p>
       </div>
     </section>
   );

@@ -1166,47 +1166,24 @@ html.light .hm .up-ic{color:var(--accent);background:linear-gradient(160deg,#fff
 @keyframes whyDrift{to{transform:translate(6%,-8%) scale(1.08)}}
 .hm .why .wrap{position:relative}
 
-/* the pipeline */
-.hm .why-pipe{list-style:none;margin:0 0 clamp(28px,4vw,44px);padding:18px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative}
-.hm .why-pipe::before{content:"";position:absolute;left:4%;right:4%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-b) 8%,var(--glass-b) 92%,transparent)}
-.hm .why-pipe::after{content:"";position:absolute;top:-3px;left:4%;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px 3px color-mix(in oklab,var(--accent) 70%,transparent);animation:whyRun 9s linear infinite}
-@keyframes whyRun{0%{left:4%;opacity:0}4%{opacity:1}92%{opacity:1}100%{left:96%;opacity:0}}
-.hm .why-n{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-b);box-shadow:inset 0 1px 0 color-mix(in oklab,var(--glass-hi) 60%,transparent);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);animation:whyLit 9s var(--ease) infinite;animation-delay:calc(var(--i) * 1.45s)}
-@keyframes whyLit{0%,14%,100%{border-color:var(--glass-b);box-shadow:inset 0 1px 0 color-mix(in oklab,var(--glass-hi) 60%,transparent)}5%{border-color:color-mix(in oklab,var(--accent) 55%,transparent);box-shadow:inset 0 1px 0 var(--glass-hi),0 0 0 1px color-mix(in oklab,var(--accent) 30%,transparent),0 18px 40px -18px color-mix(in oklab,var(--accent) 60%,transparent)}}
-.hm .why-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--accent);background:var(--surface);border:1px solid var(--glass-b);position:relative;z-index:1}
-.hm .why-k{position:absolute;top:16px;right:14px;font:11px var(--mono);color:var(--faint)}
-.hm .why-n b{font:600 15px/1.25 var(--ui);color:var(--ink);margin-top:4px}
-.hm .why-b{font-size:13px;line-height:1.45;color:var(--ink2)}
-.hm .why-tag{justify-self:start;margin-top:auto;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:10.5px/1.35 var(--mono);letter-spacing:.02em;color:var(--accent);background:var(--acc-soft);padding:3px 8px;border-radius:999px}
-
-/* what keeps running behind every answer */
-.hm .why-build{border-radius:20px;padding:clamp(18px,2.4vw,28px);margin:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px clamp(20px,3vw,40px);align-items:start}
-.hm .why-h3{display:block;font:600 clamp(18px,1.8vw,21px)/1.25 var(--display);color:var(--ink)}
-.hm .why-build p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;line-height:1.55}
-.hm .why-build ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
-.hm .why-build li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ink2)}
-.hm .why-build li svg{flex:none;margin-top:2px;color:var(--accent)}
-.hm .why-build .why-or{grid-column:1/-1;margin-top:8px;padding-top:14px;border-top:1px solid var(--glass-b);color:var(--ink);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.hm .why-build .why-or p{margin:0}
-
-@media (max-width:1080px){
-  .hm .why-pipe{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0}
-  .hm .why-pipe::before,.hm .why-pipe::after{display:none}
+/* three sample numbers and what to do about each */
+.hm .why-tips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hm .why-tips li{display:flex;flex-direction:column;padding:22px;border-radius:22px}
+.hm .why-k{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.hm .why-k i{font:11px var(--mono);color:var(--mute)}
+.hm .why-tips b{margin-top:14px;font:700 clamp(52px,6vw,76px)/1 var(--display);letter-spacing:-.05em;color:var(--ink)}
+.hm .why-tips p{margin:6px 0 20px;font-size:16px;line-height:1.35;color:var(--ink2)}
+.hm .why-do{display:flex;gap:12px;align-items:center;margin-top:auto;padding:13px 15px;border-radius:15px;background:var(--acc-soft);font-size:16px;font-weight:600;line-height:1.3;color:var(--ink)}
+.hm .why-do svg{flex:none;color:var(--accent)}
+.hm .why-do small{display:block;font-size:12.5px;font-weight:400;color:var(--accent)}
+.hm .why-cta{display:grid;justify-items:center;margin-top:28px}
+@media (max-width:860px){
+  .hm .why-tips{grid-template-columns:minmax(0,1fr);gap:12px}
+  .hm .why-tips li{padding:18px}
+  .hm .why-tips b{margin-top:8px;font-size:48px}
+  .hm .why-tips p{margin-bottom:14px}
 }
-@media (max-width:760px){
-  .hm .why-pipe{grid-template-columns:minmax(0,1fr);gap:8px}
-  .hm .why-n{display:grid;align-content:start;grid-template-columns:34px minmax(0,1fr);column-gap:12px;row-gap:4px;padding:12px 14px}
-  .hm .why-ic{grid-row:span 3}
-  .hm .why-n b{margin-top:0}
-  .hm .why-build,.hm .why-build ul{grid-template-columns:minmax(0,1fr)}
-}
-@media (prefers-reduced-motion:reduce){
-  .hm .why-aura i,.hm .why-n,.hm .why-pipe::after{animation:none}
-  .hm .why-pipe::after{display:none}
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .hm .why-n,.hm .why-build{background:var(--surface)}
-}
+@media (prefers-reduced-motion:reduce){.hm .why-aura i{animation:none}}
 
 /* Pro price: the monthly/yearly swap sits in a span inside .p, so the
    general `.price span` label style (14px, muted) must not reach it. */

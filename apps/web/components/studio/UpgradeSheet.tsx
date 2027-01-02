@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Check, Lock, Sparkles, X } from 'lucide-react';
-import { PRO_AI_PRICE_USD, perMonth } from '@/lib/pricing';
+import { FIRST_MONTH_PRICE_USD, PRO_AI_PRICE_USD, perMonth } from '@/lib/pricing';
 import { getYouContent } from './you/you.content';
 import { startCheckout } from '@/lib/checkoutClient';
 import { useStudio } from './StudioContext';
@@ -15,7 +15,7 @@ type Billing = 'monthly' | 'yearly';
 // The one upgrade surface in Studio. Its title matches what was clicked; the
 // offer is always Pro AI (the old Pro is no longer sold).
 export function UpgradeSheet({ feature, count, onClose, container }: { feature: SheetFeature | null; count?: number | undefined; onClose: () => void; container: HTMLElement | null }) {
-  const { c, locale, tier, coach, earlyPrices } = useStudio();
+  const { c, locale, tier, coach, earlyPrices, firstMonth } = useStudio();
   const s = c.sheet;
   // Early Lifetime members pay less for Pro AI (coupons applied at checkout,
   // lib/launchOffers.ts), so the sheet says so.
@@ -28,8 +28,8 @@ export function UpgradeSheet({ feature, count, onClose, container }: { feature: 
   // Phones start on monthly: since launch, phone visitors opened this sheet
   // 26 times and never started a checkout with $99 a year preselected.
   useEffect(() => {
-    if (feature) setBilling(window.matchMedia('(max-width: 640px)').matches ? 'monthly' : 'yearly');
-  }, [feature]);
+    if (feature) setBilling(window.matchMedia('(max-width: 640px)').matches || firstMonth ? 'monthly' : 'yearly');
+  }, [feature, firstMonth]);
   // Opened from who left: lead with their real count and that bullet.
   const left = feature === 'history' && typeof count === 'number' && count > 0 ? count : null;
   const order = s.bullets.map((b, i) => ({ b, i }));
@@ -87,6 +87,7 @@ export function UpgradeSheet({ feature, count, onClose, container }: { feature: 
                   <span className="s-lab">{b === 'yearly' ? s.yearly : s.monthly}</span>
                   <b style={{ fontSize: 15 }}>{b === 'yearly' ? s.perYear(`$${price.yearly}`) : s.perMonth(`$${price.monthly}`)}</b>
                   {b === 'yearly' && <span className="s-sub-t" style={{ fontSize: 12 }}>{s.yearlyNote(`$${perMonth(price.yearly)}`)}</span>}
+                  {b === 'monthly' && firstMonth && <span className="s-sub-t" style={{ fontSize: 12 }}>{s.firstMonth(`$${FIRST_MONTH_PRICE_USD}`)}</span>}
                 </button>
               ))}
             </div>

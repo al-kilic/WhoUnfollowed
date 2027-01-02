@@ -44,7 +44,7 @@ export function HomePage({ locale, isPro, stats, legacy, pricing, faq }: {
         <HomeCoach c={c.coach} fx={c.fx} locale={locale} />
         <HomeFlow c={c.flow} />
         <HomePrivacy c={c.privacy} />
-        <HomeBeyond c={c.beyond} price={`$${pricing.price.monthly}`} />
+        <HomeBeyond c={c.beyond} />
         <HomePricing c={c.pricing} f={pricing} fx={c.fx} />
         <HomeChecker c={c.checker} />
         <HomeFaq c={c.faq} items={faq} g={getGuidesSectionContent(locale)} />

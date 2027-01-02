@@ -9,15 +9,18 @@ import type { ProAiInterval } from './pricing';
 // Pro AI is the only recurring subscription on the site. Everything about it
 // that touches Stripe objects lives here, so the webhook route stays readable.
 
-// The $9.99 and $69 Stripe Prices. Without them checkout answers "not configured".
+// The $9.99 and $59 Stripe Prices. Without them checkout answers "not
+// configured". The $59 price has its own setting on purpose: a server still
+// missing it stops yearly checkout instead of charging the old $69.
 export function priceIdForProAi(interval: ProAiInterval): string | null {
-  return process.env[interval === 'yearly' ? 'STRIPE_PRICE_PRO_AI_YEARLY' : 'STRIPE_PRICE_PRO_AI_MONTHLY'] ?? null;
+  return process.env[interval === 'yearly' ? 'STRIPE_PRICE_PRO_AI_YEARLY_59' : 'STRIPE_PRICE_PRO_AI_MONTHLY'] ?? null;
 }
 
-// Every Pro AI price this deploy sells or has sold. The *_STANDARD ones
+// Every Pro AI price this deploy sells or has sold. STRIPE_PRICE_PRO_AI_YEARLY
+// is the $69 one, sold until Jan 2, 2027. The *_STANDARD ones
 // ($14.99 / $99) were on sale on Jan 1 and 2, 2027: keep them here, or members
 // who bought then would lose Pro AI.
-const PRO_AI_PRICE_KEYS = ['STRIPE_PRICE_PRO_AI_MONTHLY', 'STRIPE_PRICE_PRO_AI_YEARLY', 'STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD', 'STRIPE_PRICE_PRO_AI_YEARLY_STANDARD'] as const;
+const PRO_AI_PRICE_KEYS = ['STRIPE_PRICE_PRO_AI_MONTHLY', 'STRIPE_PRICE_PRO_AI_YEARLY_59', 'STRIPE_PRICE_PRO_AI_YEARLY', 'STRIPE_PRICE_PRO_AI_MONTHLY_STANDARD', 'STRIPE_PRICE_PRO_AI_YEARLY_STANDARD'] as const;
 
 export function proAiPriceIds(env: NodeJS.ProcessEnv = process.env): Set<string> {
   return new Set(PRO_AI_PRICE_KEYS.map((k) => env[k]?.trim()).filter((v): v is string => !!v));

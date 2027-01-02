@@ -36,11 +36,13 @@ interface StudioValue {
   // Early Lifetime Pro AI prices, only when both coupons are set on the server
   // (lib/launchOffers.ts earlyOfferCoupons); null for everyone else.
   earlyPrices: { monthly: number; yearly: number } | null;
+  // Checkout will take the first month down to $4.99 (lib/firstMonth.ts).
+  firstMonth: boolean;
 }
 
 const Ctx = createContext<StudioValue | null>(null);
 
-export function StudioProvider({ locale, earlyCoupons = null, children }: { locale: AppLocale; earlyCoupons?: { monthly: boolean; yearly: boolean } | null; children: ReactNode }) {
+export function StudioProvider({ locale, earlyCoupons = null, firstMonth = false, children }: { locale: AppLocale; earlyCoupons?: { monthly: boolean; yearly: boolean } | null; firstMonth?: boolean; children: ReactNode }) {
   const auth = useAuth();
   const [sheet, setSheet] = useState<{ feature: SheetFeature; count?: number | undefined } | null>(null);
   // The sheet's portal lands inside the .studio wrapper so it gets Studio's styles.
@@ -77,7 +79,8 @@ export function StudioProvider({ locale, earlyCoupons = null, children }: { loca
     openUpgrade,
     portal,
     earlyPrices: earlyCoupons?.monthly && earlyCoupons.yearly ? earlyLifetimePrices() : null,
-  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, auth.memberSince, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly]);
+    firstMonth,
+  }), [locale, tier, hasProAi, realProAi, sample, auth.userId, auth.memberSince, coach, openUpgrade, portal, earlyCoupons?.monthly, earlyCoupons?.yearly, firstMonth]);
 
   return (
     <Ctx.Provider value={value}>

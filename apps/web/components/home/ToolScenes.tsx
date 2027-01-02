@@ -11,11 +11,11 @@ const DOT_COLORS = ['#7a3b3b', '#3b5a7a', '#5a7a3b', '#6b4060', '#7a5c3b', '#3b6
 type T = HomeCopy['tools'];
 // The Results list's sample rows: handle, avatar colour, filter tags, stamp colour.
 const ROWS: [string, string, string, string][] = [
-  ['mio.travels', '#4b5a7a', 'ghost old', 'bad'], ['oak.and.ash', '#7a5c3b', 'brand', 'good'], ['kaito.film', '#4a6b44', 'ghost old', 'bad'],
-  ['lena.frames', '#3b6e6c', '', 'acc'], ['rue.studio', '#6b4060', 'ghost', 'bad'],
+  ['mio.travels', '#4b5a7a', 'old', 'bad'], ['oak.and.ash', '#7a5c3b', 'keep', 'good'], ['kaito.film', '#4a6b44', 'old', 'bad'],
+  ['lena.frames', '#3b6e6c', 'new', 'acc'], ['rue.studio', '#6b4060', 'old', 'bad'],
 ];
-const CHIP_KEYS = ['all', 'ghost', 'brand', 'old'];
-const CHIP_N = [84, 19, 11, 30];
+const CHIP_KEYS = ['all', 'old', 'keep', 'new'];
+const CHIP_N = [84, 30, 11, 19];
 
 export function SceneResults({ c }: { c: T['r'] }) {
   return (
@@ -23,7 +23,7 @@ export function SceneResults({ c }: { c: T['r'] }) {
       <div className="sh sg"><span className="oc"><Ic n="check" s={13} />{c.oc}</span><span className="sh-n">{c.sh}</span></div>
       <div className="kpis sg" style={cv({ '--d': 120 })}>
         <div className="kp gl"><b className="num" data-cnt="84">0</b><small>{c.kpi[0]}</small></div>
-        <div className="kp gl"><b className="num ghost-n" data-cnt="19">0</b><small>{c.kpi[1]}</small></div>
+        <div className="kp gl"><b className="num ghost-n" data-cnt="30">0</b><small>{c.kpi[1]}</small></div>
         <div className="kp gl"><b className="num" data-sorted="">0</b><small>{c.kpi[2]}</small></div>
       </div>
       <div className="fchips sg" style={cv({ '--d': 220 })} role="group" aria-label={c.filterAria}>
@@ -36,7 +36,7 @@ export function SceneResults({ c }: { c: T['r'] }) {
             <div key={h} className="rr2" data-t={tags}>
               <span className="av ph" style={{ background: bg }}><Photo i={20 + i} /></span>
               <span className="rn"><b>@{h}</b><small>{sub}</small></span>
-              <span className={`gb${tags === 'brand' ? ' br' : ''}`}>{gb}</span>
+              <span className={`gb${tags === 'keep' ? ' br' : ''}`}>{gb}</span>
               <span className={`pill ${tone} stamp`}>{stamp}</span>
             </div>
           );
